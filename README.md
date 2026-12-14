@@ -1,1 +1,72 @@
-# tulos-ja-taktiikkalabra
+# Rink & Pitch
+
+Oma urheilusovellus puhelimeen: jääkiekko (NHL, Liiga, suomalaiset NHL:ssä) ja jalkapallo (Valioliiga, Championship, La Liga, Serie A, Bundesliiga, Ligue 1, Mestarien liiga, Eurooppa-liiga, Konferenssiliiga, MLS). Suosikit: Chicago Blackhawks, Manchester United ja LA Galaxy.
+
+Mukana on myös **Rink & Pitch Lab** (`lab.html`): jalkapallon syvädata ja taktiikka viidestä suuresta sarjasta, Manchester United etusijalla.
+
+## Miten se toimii
+
+1. GitHub Actions ajaa noin 15 minuutin välein skriptin `scripts/build-data.mjs`, joka hakee tulokset, sarjataulukot, tilastot ja uutiset (ESPN, NHL:n oma rajapinta, Liiga, The Athletic, BBC, Sky Sports, The Guardian, Yle, Iltalehti, Ilta-Sanomat ym.) ja laskee kuumimmat ja kylmimmät joukkueet sekä syvädatan nostot.
+2. Samassa ajossa `scripts/build-lab.mjs` päivittää Labin syvädatan, mutta vain jos edellinen haku on yli 6 tuntia vanha. Syvädata muuttuu vain otteluiden jälkeen, joten tiheämpi haku ei toisi mitään uutta.
+3. Kaikki julkaistaan GitHub Pagesiin. Puhelimessa sovellus lataa uusimman datan aina kun avaat sen.
+4. Koneella (yli 1024 pikselin levyinen ikkuna) sekä Rink & Pitch että Lab avautuvat työpöytäversiona: välilehdet ovat vasemmassa sivupalkissa ja sisältö kahdessa tai kolmessa palstassa. Yli 2000 pikselin näytöillä (esim. 2K) sisältö levenee koko ruudulle neljään palstaan ja teksti ja kaaviot suurenevat hieman. Puhelimessa näkymä pysyy mobiiliversiona.
+
+## Rink & Pitch Lab
+
+Avaa Lab sovelluksen yläkulman **Lab**-napista tai suoraan osoitteesta `https://KÄYTTÄJÄNIMESI.github.io/rink-and-pitch/lab.html`. Labin voi lisätä kotinäytölle omaksi kuvakkeekseen samalla tavalla kuin pääsovelluksen.
+
+- **United:** pisteet verrattuna odotettuihin pisteisiin, xG-trendi, taktinen sormenjälki, seuraavan vastustajan ennakko, pelitilanteet, muodostelmat ja manageriaikakaudet kaudesta 2014/15.
+- **Teams:** tyylikartta, joukkueiden sormenjäljet, lähimmät tyylivastineet viidestä sarjasta ja odotettujen pisteiden taulukko.
+- **Matches:** Unitedin otteluraportit: xG-kulku, laukauskartat ja pelitapamittarit.
+- **Players:** kahden pelaajan vertailu prosenttipisteinä, viimeistely ja pelaajaprofiilit. Pelaaja B valitaan oletuksena tilastollisesti lähimmäksi vastineeksi.
+- **Learn:** kahdeksan oppituntia, Leverkusenin 2023/24-kauden heatmapit ja syöttöverkosto sekä sanasto.
+
+Datalähteet:
+
+- **Understat:** xG, PPDA, syvät syötöt, laukaukset ja pelaajatilastot viidestä sarjasta.
+- **Fantasy Premier League:** Valioliigan pelaajien puolustustilastot ja Optan xG.
+- **StatsBomb open data:** Leverkusenin kausi 2023/24 (valmiiksi laskettu tiedostoon `lab/studio.json`). StatsBomb pyytää mainitsemaan lähteen ja käyttämään heidän logoaan, kun datan pohjalta julkaistaan jotain. Lataa logo StatsBombin Media Packista ja tallenna se nimellä `lab/statsbomb-logo.png`, niin se näkyy oppitunneissa automaattisesti.
+
+Haluatko hakea syvädatan heti? **Actions → Update data and publish → Run workflow**, ja ruksaa *Hae Labin syvädata heti uudelleen*.
+
+## Käyttöönotto (noin 15 min)
+
+1. Luo ilmainen tili osoitteessa github.com (jos sinulla ei vielä ole).
+2. Oikean yläkulman **+** → **New repository**. Nimeksi esim. `rink-and-pitch`, valitse **Public** ja paina **Create repository**.
+3. Pura zip-tiedosto koneellesi. Valitse uudessa repossa **uploading an existing file** ja raahaa **zipin sisältö** (ei itse kansiota) sivulle. Paina **Commit changes**.
+4. Tarkista, että repossa näkyy kansio `.github/workflows`. Jos ei näy (Mac piilottaa pisteellä alkavat kansiot), luo tiedosto käsin: **Add file → Create new file**, nimeksi `.github/workflows/update.yml`, liitä sisältö zipin samasta tiedostosta ja tallenna. Tee sama tiedostolle `keepalive.yml`.
+5. **Settings → Pages → Build and deployment → Source:** valitse **GitHub Actions**.
+6. **Actions**-välilehti → hyväksy työnkulut, jos GitHub kysyy → valitse **Update data and publish** → **Run workflow**. Ensimmäinen ajo kestää 2-3 minuuttia, koska Labin syvädata haetaan ensimmäistä kertaa.
+7. Sovellus löytyy osoitteesta `https://KÄYTTÄJÄNIMESI.github.io/rink-and-pitch/` (näkyy myös Settings → Pages).
+8. Avaa osoite puhelimessa ja lisää se kotinäytölle:
+   - **iPhone (Safari):** Jaa-painike → **Lisää Koti-valikkoon**
+   - **Android (Chrome):** kolme pistettä → **Lisää aloitusnäyttöön**
+
+## Päivitys aiemmasta versiosta
+
+Jos Rink & Pitch on jo käytössä, lataa repoon nämä uudet ja muuttuneet tiedostot (**Add file → Upload files**, samat polut kuin zipissä):
+
+- uudet: `lab.html`, `lab.webmanifest`, `lab/studio.json`, `scripts/build-lab.mjs`, `scripts/lab-config.mjs`
+- muuttuneet: `index.html`, `scripts/build-data.mjs`, `scripts/config.mjs`, `.github/workflows/update.yml`, `README.md`
+
+Kansiot (`lab/`, `scripts/`, `.github/workflows/`) säilyvät, kun raahaat zipin sisällön kerralla. Aja sen jälkeen **Run workflow** kerran.
+
+## Muokkaaminen
+
+- `scripts/config.mjs`: Rink & Pitchin liigat, suosikkijoukkueet, uutislähteet, avainsanat ja Liigan ottelumäärä.
+- `scripts/lab-config.mjs`: Labin sarjat, suosikkijoukkue, päivitysväli ja manageriaikakausien päivämäärät. Tarkista uusimpien managerien aloituspäivät ja korjaa tarvittaessa.
+
+Muokkaa tiedostoa suoraan GitHubissa (kynä-ikoni) ja tallenna. Muutos päivittyy sovellukseen seuraavassa ajossa.
+
+## Jos jokin ei toimi
+
+- **Rink & Pitchin Today-näkymän** ja **Labin United-näkymän** alareunassa näkyy, mitkä lähteet toimivat viimeisimmässä päivityksessä.
+- **Actions-välilehdeltä** näet jokaisen ajon lokin. Rivi `failed:` kertoo, mikä lähde ei vastannut.
+- Yksittäinen rikkinäinen lähde ei kaada muuta sovellusta. Jos Labin haku epäonnistuu kokonaan, edellinen data jää voimaan.
+- ESPN:n, Liigan, Understatin ja FPL:n rajapinnat ovat julkisia mutta dokumentoimattomia, joten niiden muoto voi joskus muuttua. Silloin kyseinen osio tyhjenee, kunnes skripti päivitetään.
+
+## Huomioita
+
+- Repo on julkinen, joten kuka tahansa osoitteen tietävä voi avata sivun. Siinä ei ole mitään henkilökohtaista tietoa suosikkijoukkueita lukuun ottamatta.
+- GitHub voi viivästyttää ajastettuja ajoja ruuhka-aikoina, joten päivitysväli vaihtelee käytännössä 15-30 minuutin välillä.
+- `keepalive.yml` tekee kerran kuussa pienen commitin, koska GitHub pysäyttää ajastetut ajot 60 päivän hiljaisuuden jälkeen.
