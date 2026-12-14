@@ -1,28 +1,3 @@
-name: Keep schedule alive
-
-# GitHub pysäyttää ajastetut ajot, jos repossa ei ole ollut toimintaa 60 päivään.
-# Tämä tekee kerran kuussa pienen commitin, jotta päivitykset jatkuvat.
-on:
-  schedule:
-    - cron: "23 4 1 * *"
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-jobs:
-  keepalive:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - run: |
-          date -u +"%Y-%m-%dT%H:%M:%SZ" > .keepalive
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .keepalive
-          git commit -m "Keep scheduled updates alive" || echo "Nothing to commit"
-          git push
-
 name: Update data and publish
 
 on:
