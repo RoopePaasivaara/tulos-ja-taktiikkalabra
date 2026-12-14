@@ -1,0 +1,93 @@
+name: Keep schedule alive
+
+# GitHub pysäyttää ajastetut ajot, jos repossa ei ole ollut toimintaa 60 päivään.
+# Tämä tekee kerran kuussa pienen commitin, jotta päivitykset jatkuvat.
+on:
+  schedule:
+    - cron: "23 4 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .keepalive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .keepalive
+          git commit -m "Keep scheduled updates alive" || echo "Nothing to commit"
+          git push
+
+name: Update data and publish
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # noin 15 min välein (GitHub voi viivästyttää ajoja)
+  workflow_dispatch:          # "Run workflow" -nappi Actions-välilehdellä
+    inputs:
+      force_lab:
+        description: "Hae Labin syvädata heti uudelleen"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/configure-pages@v5
+        id: pages
+
+      - name: Fetch scores, tables and news
+        run: node scripts/build-data.mjs data.json
+
+      - name: Restore Lab data from the live site
+        run: curl -fsSL "${{ steps.pages.outputs.base_url }}/lab/data.json" -o prev-lab.json || echo "No previous Lab data yet"
+
+      - name: Lab deep data (refreshed every 6 hours)
+        continue-on-error: true
+        env:
+          FORCE_LAB: ${{ github.event.inputs.force_lab }}
+        run: node scripts/build-lab.mjs --prev prev-lab.json --out _site/lab/data.json
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site/lab
+          cp index.html lab.html manifest.webmanifest lab.webmanifest icon-192.png icon-512.png apple-touch-icon.png data.json _site/
+          cp lab/studio.json _site/lab/
+          if [ -f lab/statsbomb-logo.png ]; then cp lab/statsbomb-logo.png _site/lab/; fi
+          if [ ! -s _site/lab/data.json ] && [ -s prev-lab.json ]; then cp prev-lab.json _site/lab/data.json; fi
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
