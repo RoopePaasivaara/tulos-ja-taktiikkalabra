@@ -85,20 +85,59 @@ export function parseUnderstatHtml(html) {
   return out;
 }
 
+// Understat vaatii nykyään istuntoevästeen: ensin haetaan etusivu, sen evästeet
+// lähetetään mukana rajapintakutsuissa (sama tapa kuin soccerdata-kirjastossa).
+const usJar = new Map();
+let usReady = null;
+function usStoreCookies(res) {
+  const list = typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : [];
+  for (const c of list) { const kv = c.split(';')[0]; const i = kv.indexOf('='); if (i > 0) usJar.set(kv.slice(0, i).trim(), kv.slice(i + 1).trim()); }
+}
+const usCookieHeader = () => [...usJar].map(([k, v]) => `${k}=${v}`).join('; ');
+const pageTitle = (html) => ((html.match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] || '').trim().slice(0, 60);
+
+async function usGet(path, headers) {
+  let last;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
+    try {
+      const h = { 'User-Agent': UA, 'Accept-Language': 'en-GB,en;q=0.9', ...headers };
+      if (usJar.size) h.Cookie = usCookieHeader();
+      const res = await fetch(`${US}/${path}`, { signal: ctrl.signal, headers: h });
+      clearTimeout(timer);
+      usStoreCookies(res);
+      const text = await res.text();
+      if (res.status === 429) { await sleep(4000 * (attempt + 1)); throw new Error('HTTP 429'); }
+      return { status: res.status, text };
+    } catch (e) { clearTimeout(timer); last = e; await sleep(700 * (attempt + 1)); }
+  }
+  throw last;
+}
+function usSession() {
+  if (!usReady) usReady = usGet('', { Accept: 'text/html,application/xhtml+xml,*/*;q=0.8' })
+    .then(r => console.log(`Understat session: HTTP ${r.status}, ${usJar.size} cookies${r.status !== 200 ? `, page "${pageTitle(r.text)}"` : ''}`))
+    .catch(e => console.warn(`! Understat homepage: ${e.message}`));
+  return usReady;
+}
+
 async function understat(kind, pagePath, apiPath) {
+  await usSession();
   await usThrottle();
+  let why;
   try {
-    const txt = await fetchRaw(`${US}/${apiPath}`, { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json, text/javascript, */*', Referer: `${US}/${pagePath}` });
-    const j = JSON.parse(txt);
+    const r = await usGet(apiPath, { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json, text/javascript, */*; q=0.01', Referer: `${US}/${pagePath}` });
+    if (r.status !== 200) throw new Error(`HTTP ${r.status}${pageTitle(r.text) ? ` "${pageTitle(r.text)}"` : ''}`);
+    if (/^\s*</.test(r.text)) throw new Error(`HTML instead of JSON${pageTitle(r.text) ? ` "${pageTitle(r.text)}"` : ''}`);
+    const j = JSON.parse(r.text);
     if (j && typeof j === 'object' && Object.keys(j).length) return j;
     throw new Error('empty');
-  } catch (e) {
-    await usThrottle();
-    const html = await fetchRaw(`${US}/${pagePath}`, { Accept: 'text/html' });
-    const v = parseUnderstatHtml(html);
-    if (!Object.keys(v).length) throw new Error(`no data on ${pagePath} (${e.message})`);
-    return v;
-  }
+  } catch (e) { why = e.message; }
+  await usThrottle();
+  const r = await usGet(pagePath, { Accept: 'text/html,application/xhtml+xml,*/*;q=0.8' });
+  const v = parseUnderstatHtml(r.text);
+  if (!Object.keys(v).length) throw new Error(`no data on ${pagePath} (api: ${why}; page: HTTP ${r.status} "${pageTitle(r.text)}")`);
+  return v;
 }
 
 const usLeague = async (key, season) => {
