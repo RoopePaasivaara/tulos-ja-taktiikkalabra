@@ -216,25 +216,27 @@ function base(g, lg, sport) {
 }
 
 // ---------- pääfunktio ----------
-export async function buildGameDetails({ data, outDir, fetchJSON, now = new Date() }) {
+export async function buildGameDetails({ data, outDir, fetchJSON, now = new Date(), extraGames = [] }) {
   const dir = `${outDir}/games`;
   await mkdir(dir, { recursive: true });
   const cand = new Map();
   const add = (lg, g) => {
     if (!g?.id || !g.t) return;
     const t = new Date(g.t).getTime();
-    const ok = ((g.s === 'in' || g.s === 'post') && t >= now - 3 * DAY) || (g.s === 'pre' && t <= now.getTime() + 2 * DAY && t >= now - 6 * HOUR);
+    const ok = ((g.s === 'in' || g.s === 'post') && t >= now - 7 * DAY) || (g.s === 'pre' && t <= now.getTime() + 2 * DAY && t >= now - 6 * HOUR);
     if (ok) cand.set(`${lg}_${g.id}`, { lg, g });
   };
   for (const [k, L] of Object.entries(data.football?.leagues || {})) for (const g of L.games || []) add(k, g);
   for (const g of data.hockey?.nhl?.games || []) add('nhl', g);
   for (const g of data.hockey?.liiga?.games || []) add('liiga', g);
   for (const F of data.favorites || []) for (const g of [F.last, F.next]) if (g?.lg) add(g.lg, g);
+  for (const g of extraGames) if (g?.lg) add(g.lg, g);
 
   // aiempi indeksi julkaistulta sivustolta
   const site = siteBase();
-  let prev = {};
-  if (site) { try { prev = await fetchJSON(`${site}/games/index.json`); } catch { prev = {}; } }
+  // aiemmin rakennetut tiedot yhtenä tiedostona (yksi haku per ajo)
+  let bundle = {};
+  if (site) { try { bundle = await fetchJSON(`${site}/games/bundle.json`); } catch { bundle = {}; } }
 
   // NHL: ESPN:n ottelutunnukset -> NHL:n omat tunnukset (päivä + joukkueen nimi)
   const nhlNeed = [...cand.values()].filter(c => c.lg === 'nhl' && !/^20\d{8}$/.test(String(c.g.id)));
@@ -249,14 +251,12 @@ export async function buildGameDetails({ data, outDir, fetchJSON, now = new Date
   }
   for (const c of cand.values()) if (c.lg === 'nhl' && /^20\d{8}$/.test(String(c.g.id))) c.nhlId = c.g.id;
 
-  const index = {};
+  const index = {}, nextBundle = {};
   let built = 0, reused = 0, failed = 0;
   await pool([...cand.entries()], 6, async ([key, c]) => {
-    const p = prev[key], t = new Date(c.g.t).getTime();
-    const fresh = p && ((p.s === 'post' && c.g.s === 'post' && new Date(p.gen) - t > 3 * HOUR) || (p.s === 'pre' && c.g.s === 'pre' && now - new Date(p.gen) < 3 * HOUR));
-    if (fresh && site) {
-      try { const old = await fetchJSON(`${site}/games/${encodeURIComponent(key)}.json`); await writeFile(`${dir}/${key}.json`, JSON.stringify(old)); index[key] = p; reused++; return; } catch { /* rakennetaan uudelleen */ }
-    }
+    const p = bundle[key], t = new Date(c.g.t).getTime();
+    const fresh = p && ((p.state === 'post' && c.g.s === 'post' && new Date(p.gen) - t > 3 * HOUR) || (p.state === 'pre' && c.g.s === 'pre' && now - new Date(p.gen) < 3 * HOUR));
+    if (fresh) { await writeFile(`${dir}/${key}.json`, JSON.stringify(p)); index[key] = { s: p.state, gen: p.gen }; nextBundle[key] = p; reused++; return; }
     try {
       let d;
       if (c.lg === 'nhl') {
@@ -273,11 +273,13 @@ export async function buildGameDetails({ data, outDir, fetchJSON, now = new Date
       } else {
         d = parseFootball(await fetchJSON(`${ESPN}/soccer/${c.lg}/summary?event=${c.g.id}`), c.g, c.lg);
       }
+      d.state = d.state || c.g.s;
       await writeFile(`${dir}/${key}.json`, JSON.stringify(d));
-      index[key] = { s: c.g.s, gen: d.gen };
+      index[key] = { s: d.state, gen: d.gen }; nextBundle[key] = d;
       built++;
     } catch { failed++; }
   });
   await writeFile(`${dir}/index.json`, JSON.stringify(index));
+  await writeFile(`${dir}/bundle.json`, JSON.stringify(nextBundle));
   return { built, reused, failed, total: cand.size };
 }

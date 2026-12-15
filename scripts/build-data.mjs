@@ -6,6 +6,8 @@
 import { writeFile } from 'node:fs/promises';
 import { FOOTBALL_LEAGUES, FAVORITES, FEEDS, ESPN_NEWS, KEYWORDS, LIIGA_GAMES } from './config.mjs';
 import { buildGameDetails } from './game-details.mjs';
+import { fetchSchedule, scheduleGames, writeSchedule } from './schedule-days.mjs';
+let SCHED = null; // päiväkohtaiset tulokset (ESPN ei enää hyväksy päivämääräväliä)
 
 const OUT = process.argv[2] || 'data.json';
 const NOW = new Date();
@@ -110,6 +112,7 @@ function normEspnEvent(ev, lg) {
 }
 
 async function espnScoreboard(path, from, to, lg) {
+  if (SCHED) { const gs = scheduleGames(SCHED, lg, from, to); if (gs.length) return gs; }
   // 1) date range in one request (normal case)
   let err = null;
   try {
@@ -712,6 +715,8 @@ async function buildNews() {
 // ---------- main ----------
 async function main() {
   console.log('Building data at', NOW.toISOString());
+  SCHED = await track('Daily scores (ESPN)', () => fetchSchedule({ fetchJSON, now: NOW, leagues: FOOTBALL_LEAGUES, normEspnEvent }));
+  if (SCHED) console.log(`Daily scores: ${SCHED.fetched} day requests, ${SCHED.failed} failed`);
   const [leagues, nhl, liiga, news] = await Promise.all([
     buildFootball(), buildNhl(), track('Liiga', buildLiiga), buildNews(),
   ]);
@@ -739,9 +744,18 @@ async function main() {
   console.log(`Done: ${ok}/${status.length} sources ok, ${news.length} news items, ${insights.length} insights. Wrote ${OUT} (${Math.round(JSON.stringify(data).length / 1024)} kB)`);
   for (const s of status.filter(s => !s.ok)) console.log(`  failed: ${s.name} (${s.error})`);
 
+  // päivänvalitsin ja joukkuesivut: _site/days/*.json, _site/teams/*.json
+  if (SCHED) {
+    try {
+      const r = await writeSchedule(SCHED, { outDir: process.env.SITE_DIR || '_site', now: NOW, liigaAll: liiga?._all });
+      console.log(`Schedule: ${r.days} days, ${r.teams} teams, ${r.games} games`);
+    } catch (e) { console.log('Schedule files failed:', e.message); }
+  }
+
   // klikattavat ottelunäkymät: _site/games/*.json
   try {
-    const r = await buildGameDetails({ data, outDir: process.env.SITE_DIR || '_site', fetchJSON, now: NOW });
+    const extraGames = SCHED ? Object.values(SCHED.src).flatMap(x => Object.values(x).flat()) : [];
+    const r = await buildGameDetails({ data, outDir: process.env.SITE_DIR || '_site', fetchJSON, now: NOW, extraGames });
     console.log(`Game details: ${r.built} built, ${r.reused} reused from the live site, ${r.failed} failed (${r.total} games)`);
   } catch (e) { console.log('Game details failed:', e.message); }
 }
