@@ -9,11 +9,13 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { LAB_LEAGUES, FOCUS, MANAGERS, ERA_FIRST_SEASON, REFRESH_HOURS, FPL_TEAM_ALIASES } from './lab-config.mjs';
+import { buildOpen } from './lab-open.mjs';
 
 const args = process.argv.slice(2);
 const arg = (name, def = null) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : def; };
 const OUT = arg('--out', 'lab-data.json');
 const PREV = arg('--prev');
+const CACHE_IN = arg('--cache-in');
 const FORCE = args.includes('--force') || process.env.FORCE_LAB === 'true';
 const NOW = new Date();
 const SEASON = NOW.getUTCMonth() + 1 >= 7 ? NOW.getUTCFullYear() : NOW.getUTCFullYear() - 1;
@@ -481,6 +483,29 @@ async function buildEras(prev, currentTd) {
   return { list: eras, seasons };
 }
 
+// ---------- ESPN + FPL -varalähteen apurit ----------
+const CACHE_OUT = `${dirname(OUT)}/cache.json`;
+const getJSON = async (url) => JSON.parse(await fetchRaw(url, { Accept: 'application/json' }));
+function openCtx() {
+  return { getJSON, track, pool, status, percentile, r2, num, norm, SEASON, NOW, LAB_LEAGUES, FOCUS, MANAGERS, ERA_FIRST_SEASON };
+}
+// Otteluiden välimuisti julkaistaan sivustolle (lab/cache.json), jotta seuraava ajo hakee vain uudet ottelut.
+async function loadCache() {
+  try {
+    if (CACHE_IN) return JSON.parse(await readFile(CACHE_IN, 'utf8'));
+    const url = process.env.LAB_CACHE_URL || (() => {
+      const [owner, repo] = String(process.env.GITHUB_REPOSITORY || '').split('/');
+      if (!owner || !repo) return null;
+      const host = `${owner.toLowerCase()}.github.io`;
+      return repo.toLowerCase() === host ? `https://${host}/lab/cache.json` : `https://${host}/${repo}/lab/cache.json`;
+    })();
+    if (!url) return null;
+    const c = await getJSON(url);
+    console.log(`Match cache: ${Object.keys(c.m || {}).length} matches from the live site`);
+    return c;
+  } catch (e) { console.log(`Match cache: none yet (${e.message})`); return null; }
+}
+
 // ---------- main ----------
 async function main() {
   let prev = null;
@@ -491,6 +516,7 @@ async function main() {
     const ageH = (NOW - new Date(prev.generatedAt)) / 3600000;
     if (ageH < REFRESH_HOURS) {
       await writeFile(OUT, JSON.stringify(prev));
+      if (prev.source === 'open') { const c = await loadCache(); if (c) await writeFile(CACHE_OUT, JSON.stringify(c)); }
       console.log(`Lab data is ${ageH.toFixed(1)} h old (refresh every ${REFRESH_HOURS} h). Reused it.`);
       return;
     }
@@ -499,17 +525,32 @@ async function main() {
   console.log(`Building Lab data for season ${SEASON}/${String(SEASON + 1).slice(2)} at ${NOW.toISOString()}`);
   const fpl = await track('FPL bootstrap-static', async () => JSON.parse(await fetchRaw('https://fantasy.premierleague.com/api/bootstrap-static/', { Accept: 'application/json' })));
   const leagues = [];
-  for (const L of LAB_LEAGUES) leagues.push(await buildLeague(L, true));
+  // Understat kokeillaan ensimmäisellä sarjalla. Jos se ei vastaa, käytetään ESPN + FPL -varalähdettä.
+  const first = await buildLeague(LAB_LEAGUES[0], true);
+  if (first) { leagues.push(first); for (const L of LAB_LEAGUES.slice(1)) leagues.push(await buildLeague(L, true)); }
+  else {
+    console.log('Understat is not answering. Building the Lab from ESPN and Fantasy Premier League instead.');
+    const prevCache = await loadCache();
+    const res = await buildOpen(openCtx(), prev?.source === 'open' ? prev : null, prevCache, fpl);
+    if (res) {
+      await writeFile(OUT, JSON.stringify(res.out));
+      await writeFile(CACHE_OUT, JSON.stringify(res.cache));
+      const ok = status.filter(s => s.ok).length;
+      console.log(`Done (ESPN + FPL): ${ok}/${status.length} steps ok, ${res.out.leagues.length} leagues, ${res.nPlayers} players, ${res.out.focus?.matches?.length ?? 0} ${FOCUS.short} matches. Wrote ${OUT} (${Math.round(JSON.stringify(res.out).length / 1024)} kB), cache ${Math.round(JSON.stringify(res.cache).length / 1024)} kB`);
+      for (const s of status.filter(s => !s.ok)) console.log(`  failed: ${s.name}${s.error ? ` (${s.error})` : ''}`);
+      return;
+    }
+  }
 
   if (!leagues.some(Boolean)) {
     if (prev) {
       prev.stale = true; prev.status = status;
       await writeFile(OUT, JSON.stringify(prev));
-      console.log('All Understat requests failed. Kept the previous Lab data.');
+      console.log('All data sources failed. Kept the previous Lab data.');
       return;
     }
     await writeFile(OUT, JSON.stringify({ generatedAt: null, season: SEASON, leagues: [], players: [], focus: null, status }));
-    console.log('All Understat requests failed and there is no previous data.');
+    console.log('All data sources failed and there is no previous data.');
     return;
   }
 
