@@ -86,22 +86,35 @@ function normEvent(e) {
 }
 
 // ---------- haku ----------
+// Ottelulista: ensin joukkueiden otteluohjelmat (ESPN ei enää hyväksy päivämääräväliä
+// sarjan tulostaululle), varalla päiväkohtaiset tulostaulut.
 async function leagueEvents(ctx, slug) {
-  const { getJSON, SEASON, NOW } = ctx;
-  const end = new Date(NOW.getTime() + 75 * 864e5);
-  const chunks = [];
-  for (let t = new Date(Date.UTC(SEASON, 6, 1)); t < end; t = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 1))) {
-    const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0));
-    chunks.push([t, last < end ? last : end]);
+  const { getJSON, pool, SEASON, NOW } = ctx;
+  const map = new Map();
+  const add = (list) => { for (const e of list || []) if (e?.id != null) map.set(String(e.id), e); };
+  let why = '';
+  try {
+    const tj = await getJSON(`${ESPN}/${slug}/teams`);
+    const teams = (tj.sports?.[0]?.leagues?.[0]?.teams || []).map(t => t.team?.id).filter(Boolean);
+    if (!teams.length) throw new Error('no teams');
+    let fails = 0;
+    await pool(teams, 4, async (id) => {
+      for (const q of [`season=${SEASON}`, 'fixture=true']) {
+        try { add((await getJSON(`${ESPN}/${slug}/teams/${id}/schedule?${q}`)).events); } catch { fails++; }
+      }
+    });
+    if (fails) console.warn(`! ESPN ${slug}: ${fails} of ${teams.length * 2} team schedules failed`);
+  } catch (e) { why = e.message; }
+  if (!map.size) {
+    console.warn(`! ESPN ${slug}: team schedules gave nothing (${why || 'empty'}), trying day by day`);
+    const days = [];
+    for (let t = Date.UTC(SEASON, 6, 15); t < NOW.getTime() + 45 * 864e5; t += 864e5) days.push(new Date(t));
+    let fails = 0, last = null;
+    await pool(days, 6, async (d) => { try { add((await getJSON(`${ESPN}/${slug}/scoreboard?dates=${ymd(d)}`)).events); } catch (e) { fails++; last = e; } });
+    if (!map.size && last) throw last;
   }
-  const map = new Map(); let fails = 0, lastErr = null;
-  for (const [a, b] of chunks) {
-    try { const j = await getJSON(`${ESPN}/${slug}/scoreboard?dates=${ymd(a)}-${ymd(b)}&limit=1000`); for (const e of j.events || []) map.set(String(e.id), e); }
-    catch (e) { fails++; lastErr = e; }
-  }
-  if (!map.size && lastErr) throw lastErr;
-  if (fails) console.warn(`! ESPN ${slug}: ${fails} of ${chunks.length} months failed`);
-  return [...map.values()].map(normEvent).filter(Boolean).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const evs = [...map.values()].map(normEvent).filter(e => e && (!e.league || !e.league.includes('.') || e.league === slug));
+  return evs.sort((a, b) => String(a.date).localeCompare(String(b.date)));
 }
 
 function parseSummary(j, ev) {
@@ -497,7 +510,7 @@ async function buildFocusOpen(epl, x, cache, xgByEvent, prev, ctx) {
     if (!s && teamId) {
       const j = await track(`ESPN ${FOCUS.short} ${y}/${String(y + 1).slice(2)}`, () => getJSON(`${ESPN}/eng.1/teams/${teamId}/schedule?season=${y}`));
       if (j) {
-        const ms = (j.events || []).map(normEvent).filter(e => e && e.done && (!e.league || e.league === 'eng.1')).map(e => {
+        const ms = (j.events || []).map(normEvent).filter(e => e && e.done && (!e.league || !e.league.includes('.') || e.league === 'eng.1')).map(e => {
           const home = e.home.id === String(teamId);
           return [String(e.date).slice(0, 10), null, null, home ? e.home.score : e.away.score, home ? e.away.score : e.home.score];
         });

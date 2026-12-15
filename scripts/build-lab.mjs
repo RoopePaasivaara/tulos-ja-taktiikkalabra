@@ -39,9 +39,14 @@ async function fetchRaw(url, headers = {}, timeout = 20000) {
       const res = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': UA, 'Accept-Language': 'en', ...headers } });
       clearTimeout(timer);
       if (res.status === 429) { await sleep(4000 * (attempt + 1)); throw new Error('HTTP 429'); }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const body = (await res.text().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 140);
+        const err = new Error(`HTTP ${res.status}${body ? ` ${body}` : ''}`);
+        if (res.status >= 400 && res.status < 500 && res.status !== 408) err.final = true;
+        throw err;
+      }
       return await res.text();
-    } catch (e) { clearTimeout(timer); last = e; await sleep(700 * (attempt + 1)); }
+    } catch (e) { clearTimeout(timer); last = e; if (e.final) break; await sleep(700 * (attempt + 1)); }
   }
   throw last;
 }
