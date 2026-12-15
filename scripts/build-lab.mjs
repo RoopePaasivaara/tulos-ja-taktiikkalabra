@@ -10,12 +10,17 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { LAB_LEAGUES, FOCUS, MANAGERS, ERA_FIRST_SEASON, REFRESH_HOURS, FPL_TEAM_ALIASES } from './lab-config.mjs';
 import { buildOpen } from './lab-open.mjs';
+import { buildHockey } from './lab-hockey.mjs';
 
 const args = process.argv.slice(2);
 const arg = (name, def = null) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : def; };
 const OUT = arg('--out', 'lab-data.json');
 const PREV = arg('--prev');
 const CACHE_IN = arg('--cache-in');
+const HOCKEY_IN = arg('--hockey-prev');
+const HOCKEY_CACHE_IN = arg('--hockey-cache-in');
+const SKIP_HOCKEY = args.includes('--no-hockey');
+const SKIP_FOOTBALL = args.includes('--no-football');
 const FORCE = args.includes('--force') || process.env.FORCE_LAB === 'true';
 const NOW = new Date();
 const SEASON = NOW.getUTCMonth() + 1 >= 7 ? NOW.getUTCFullYear() : NOW.getUTCFullYear() - 1;
@@ -495,24 +500,24 @@ function openCtx() {
   return { getJSON, track, pool, status, percentile, r2, num, norm, SEASON, NOW, LAB_LEAGUES, FOCUS, MANAGERS, ERA_FIRST_SEASON };
 }
 // Otteluiden välimuisti julkaistaan sivustolle (lab/cache.json), jotta seuraava ajo hakee vain uudet ottelut.
-async function loadCache() {
+async function loadCache(file = 'cache.json', localIn = CACHE_IN) {
   try {
-    if (CACHE_IN) return JSON.parse(await readFile(CACHE_IN, 'utf8'));
-    const url = process.env.LAB_CACHE_URL || (() => {
+    if (localIn) return JSON.parse(await readFile(localIn, 'utf8'));
+    const url = (file === 'cache.json' && process.env.LAB_CACHE_URL) || (() => {
       const [owner, repo] = String(process.env.GITHUB_REPOSITORY || '').split('/');
       if (!owner || !repo) return null;
       const host = `${owner.toLowerCase()}.github.io`;
-      return repo.toLowerCase() === host ? `https://${host}/lab/cache.json` : `https://${host}/${repo}/lab/cache.json`;
+      return repo.toLowerCase() === host ? `https://${host}/lab/${file}` : `https://${host}/${repo}/lab/${file}`;
     })();
     if (!url) return null;
     const c = await getJSON(url);
-    console.log(`Match cache: ${Object.keys(c.m || {}).length} matches from the live site`);
+    console.log(`${file}: loaded from the live site`);
     return c;
-  } catch (e) { console.log(`Match cache: none yet (${e.message})`); return null; }
+  } catch (e) { console.log(`${file}: none yet (${String(e.message).slice(0, 40)})`); return null; }
 }
 
 // ---------- main ----------
-async function main() {
+async function footballMain() {
   let prev = null;
   if (PREV) { try { prev = JSON.parse(await readFile(PREV, 'utf8')); } catch { prev = null; } }
   await mkdir(dirname(OUT), { recursive: true }).catch(() => {});
@@ -596,6 +601,38 @@ async function main() {
   const ok = status.filter(s => s.ok).length;
   console.log(`Done: ${ok}/${status.length} requests ok, ${out.leagues.length} leagues, ${players.length} players, ${focus?.matches?.length ?? 0} ${FOCUS.short} matches. Wrote ${OUT} (${Math.round(JSON.stringify(out).length / 1024)} kB)`);
   for (const s of status.filter(s => !s.ok)) console.log(`  failed: ${s.name}${s.error ? ` (${s.error})` : ''}`);
+}
+
+// ---------- jääkiekko ----------
+async function hockeyMain() {
+  const HOUT = `${dirname(OUT)}/hockey.json`, HCACHE = `${dirname(OUT)}/hockey-cache.json`;
+  const prev = await loadCache('hockey.json', HOCKEY_IN);
+  if (prev?.generatedAt && !FORCE) {
+    const ageH = (NOW - new Date(prev.generatedAt)) / 3600000;
+    if (ageH < REFRESH_HOURS) {
+      await writeFile(HOUT, JSON.stringify(prev));
+      const c = await loadCache('hockey-cache.json', HOCKEY_CACHE_IN); if (c) await writeFile(HCACHE, JSON.stringify(c));
+      console.log(`Hockey Lab data is ${ageH.toFixed(1)} h old. Reused it.`);
+      return;
+    }
+  }
+  const res = await buildHockey({ getJSON, pool, percentile, r2, NOW }, await loadCache('hockey-cache.json', HOCKEY_CACHE_IN));
+  if (!res) {
+    if (prev) { await writeFile(HOUT, JSON.stringify(prev)); console.log('Hockey sources failed. Kept the previous hockey data.'); }
+    else console.log('Hockey sources failed and there is no previous hockey data.');
+    return;
+  }
+  await writeFile(HOUT, JSON.stringify(res.out));
+  await writeFile(HCACHE, JSON.stringify(res.cache));
+  const st = res.out.status, ok = st.filter(s => s.ok).length;
+  console.log(`Hockey done: ${ok}/${st.length} steps ok, ${res.out.leagues.map(l => `${l.key} ${l.teams.length} teams`).join(', ')}, ${res.out.players.rows.length} players, ${res.out.focus?.games?.length ?? 0} Blackhawks games. ${Math.round(JSON.stringify(res.out).length / 1024)} kB, cache ${Math.round(JSON.stringify(res.cache).length / 1024)} kB`);
+  for (const s of st.filter(s => !s.ok)) console.log(`  failed: ${s.name}${s.error ? ` (${s.error})` : ''}`);
+}
+
+async function main() {
+  await mkdir(dirname(OUT), { recursive: true }).catch(() => {});
+  if (!SKIP_FOOTBALL) { try { await footballMain(); } catch (e) { console.error('Football Lab failed:', e); } }
+  if (!SKIP_HOCKEY) { console.log('--- Hockey ---'); try { await hockeyMain(); } catch (e) { console.error('Hockey Lab failed:', e); } }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { console.error(e); process.exit(1); });
