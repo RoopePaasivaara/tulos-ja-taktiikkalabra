@@ -23,6 +23,7 @@
   --mun: #DA291C; --mun-soft: #FCEBEA; --mun-ink: #8C2A20;
   --pitch: #1D7A4A; --pitch-ink: #145A36; --pitch-soft: #E7F2EC; --pitchline: #9BC3AC;
   --hot: #D9690A; --hot-soft: #FDF0E6; --hot-ink: #A84F06; --pos: #2263A8; --pos-soft: #E8F0F9; --avg: #8A97A3;
+  --rink: #F9FBFD; --rinkred: #D9534F; --rinkblue: #3F72B8;
   --cond: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
   --body: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   box-sizing: border-box;
@@ -34,6 +35,7 @@
     --mun: #FF5A4E; --mun-soft: #3A1D20; --mun-ink: #FFB4AC;
     --pitch: #4FBF84; --pitch-ink: #8FD9B0; --pitch-soft: #163327; --pitchline: #2F5A45;
     --hot: #F2913A; --hot-soft: #3A2716; --hot-ink: #F7B474; --pos: #6EA8E8; --pos-soft: #1A3048; --avg: #7D8C99;
+    --rink: #172A38; --rinkred: #C85A57; --rinkblue: #5B8FD0;
   }
 }
 :root[data-theme="dark"] {
@@ -42,6 +44,7 @@
   --mun: #FF5A4E; --mun-soft: #3A1D20; --mun-ink: #FFB4AC;
   --pitch: #4FBF84; --pitch-ink: #8FD9B0; --pitch-soft: #163327; --pitchline: #2F5A45;
   --hot: #F2913A; --hot-soft: #3A2716; --hot-ink: #F7B474; --pos: #6EA8E8; --pos-soft: #1A3048; --avg: #7D8C99;
+    --rink: #172A38; --rinkred: #C85A57; --rinkblue: #5B8FD0;
 }
 *, *::before, *::after { box-sizing: inherit; }
 html { -webkit-text-size-adjust: 100%; }
@@ -57,6 +60,10 @@ a { color: var(--pitch); }
 .brand { font: 700 24px/1 var(--cond); white-space: nowrap; }
 .brand .amp { color: var(--muted); font-weight: 500; }
 .top-right { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
+.top .sportrow { height: auto; justify-content: flex-start; padding-bottom: 8px; }
+.seg { display: flex; gap: 6px; width: 100%; max-width: 420px; }
+.seg button { flex: 1; padding: 8px 0; border-radius: 999px; border: 1px solid var(--line); background: var(--board); font: 600 15px/1 var(--cond); color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--board); }
 .top-right a { font: 600 14px var(--cond); text-decoration: none; padding: 8px 10px; border-radius: 999px; background: var(--board); border: 1px solid var(--line); color: var(--ink); }
 main { padding: 8px 0 calc(88px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; }
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--board); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -193,13 +200,14 @@ details.src li.bad { color: var(--hot-ink); }
     <div class="brand">Rink <span class="amp">&amp;</span> Pitch Lab</div>
     <div class="top-right"><span id="stamp"></span><a href="index.html">Scores</a></div>
   </div>
+  <div class="wrap sportrow"><div class="seg" role="group" aria-label="Sport"><button data-act="sport" data-v="football">Football</button><button data-act="sport" data-v="hockey">Hockey</button></div></div>
 </header>
 <main class="wrap" id="view" aria-live="polite"><p class="empty">Loading the Lab…</p></main>
 <nav class="tabs" aria-label="Lab sections">
   <div class="wrap">
     <button data-act="tab" data-v="united"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/></svg><span id="tab-focus">United</span></button>
     <button data-act="tab" data-v="teams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>Teams</button>
-    <button data-act="tab" data-v="matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5"/></svg>Matches</button>
+    <button data-act="tab" data-v="matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5"/></svg><span id="tab-games">Matches</span></button>
     <button data-act="tab" data-v="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Players</button>
     <button data-act="tab" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7"/></svg>Learn</button>
   </div>
@@ -216,10 +224,11 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('rpl.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('rpl.' + k, JSON.stringify(v)); } catch { /* blocked */ } },
 };
-const S = Object.assign({ tab: 'united', league: null, team: null, match: null, side: 'us', pa: null, pb: null, lesson: 0 }, store.get('state', {}));
-const save = () => store.set('state', { tab: S.tab, league: S.league, lesson: S.lesson, side: S.side });
-let D = null, ST = null, PL = [];
+const S = Object.assign({ sport: 'football', tab: 'united', league: null, team: null, match: null, side: 'us', pa: null, pb: null, lesson: 0, hleague: 'NHL', hgame: null, hpa: null, hpb: null, hlesson: 0 }, store.get('state', {}));
+const save = () => store.set('state', { sport: S.sport, tab: S.tab, league: S.league, lesson: S.lesson, side: S.side, hleague: S.hleague, hlesson: S.hlesson });
+let D = null, ST = null, PL = [], FD = null, HD = null, PLF = [], PLH = [], hockeyTried = false;
 let done = new Set(store.get('lessons', []));
+let hdone = new Set(store.get('hlessons', []));
 
 // ---------- utils ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -732,12 +741,355 @@ function viewLearn() {
   return h;
 }
 
+// ================= HOCKEY =================
+const isHockey = () => S.sport === 'hockey';
+const hShort = (t) => { for (const l of D?.leagues || []) { const x = l.teams.find(z => z.title === t); if (x) return x.short || t; } return t; };
+const HGROUPS = { F: 'forward', D: 'defenceman', G: 'goalie' };
+const pct1 = (v) => (v == null ? '–' : `${(v * 100).toFixed(1)}%`);
+const sv3 = (v) => (v == null ? '–' : Number(v).toFixed(3).replace(/^0/, ''));
+
+// ---------- kaukalo ----------
+// koordinaatit jalkoina: x 0 = keskiviiva, 89 = maaliviiva, 100 = pääty; y -42.5..42.5
+function rinkHalf(inner, label, opts = {}) {
+  const k = 3.1, X = (x) => 8 + x * k, Y = (y) => 10 + (42.5 - y) * k, r = 28 * k;
+  const id = `rk${++heatId}`;
+  const outline = `M${X(0)} ${Y(42.5)} H${X(72)} A${r} ${r} 0 0 1 ${X(100)} ${Y(14.5)} V${Y(-14.5)} A${r} ${r} 0 0 1 ${X(72)} ${Y(-42.5)} H${X(0)} Z`;
+  let s = `<svg class="chart" viewBox="0 0 326 284" role="img" aria-label="${esc(label)}"><defs><clipPath id="${id}"><path d="${outline}"/></clipPath>${opts.defs || ''}</defs>`;
+  s += `<path d="${outline}" fill="var(--rink)" stroke="var(--line)" stroke-width="1.5"/><g clip-path="url(#${id})">`;
+  s += opts.under || '';
+  s += `<line x1="${X(0)}" y1="${Y(42.5)}" x2="${X(0)}" y2="${Y(-42.5)}" stroke="var(--rinkred)" stroke-width="4"/><line x1="${X(25)}" y1="${Y(42.5)}" x2="${X(25)}" y2="${Y(-42.5)}" stroke="var(--rinkblue)" stroke-width="5"/><line x1="${X(89)}" y1="${Y(42.5)}" x2="${X(89)}" y2="${Y(-42.5)}" stroke="var(--rinkred)" stroke-width="1.5"/>`;
+  for (const cy of [22, -22]) s += `<circle cx="${X(69)}" cy="${Y(cy)}" r="${15 * k}" fill="none" stroke="var(--rinkred)" stroke-width="1.2"/><circle cx="${X(69)}" cy="${Y(cy)}" r="3" fill="var(--rinkred)"/><circle cx="${X(20)}" cy="${Y(cy)}" r="3" fill="var(--rinkred)"/>`;
+  s += `<path d="M${X(89)} ${Y(6)} A${6 * k} ${6 * k} 0 0 0 ${X(89)} ${Y(-6)}" fill="var(--rinkblue)" fill-opacity="0.15" stroke="var(--rinkred)" stroke-width="1.2"/><rect x="${X(89)}" y="${Y(3)}" width="${3.3 * k}" height="${6 * k}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  s += `${inner}</g></svg>`;
+  return s;
+}
+function rinkFull(inner, label) {
+  const k = 1.55, X = (x) => 163 + x * k, Y = (y) => 10 + (42.5 - y) * k, r = 28 * k;
+  const outline = `M${X(-72)} ${Y(42.5)} H${X(72)} A${r} ${r} 0 0 1 ${X(100)} ${Y(14.5)} V${Y(-14.5)} A${r} ${r} 0 0 1 ${X(72)} ${Y(-42.5)} H${X(-72)} A${r} ${r} 0 0 1 ${X(-100)} ${Y(-14.5)} V${Y(14.5)} A${r} ${r} 0 0 1 ${X(-72)} ${Y(42.5)} Z`;
+  let s = `<svg class="chart" viewBox="0 0 326 152" role="img" aria-label="${esc(label)}"><path d="${outline}" fill="var(--rink)" stroke="var(--line)" stroke-width="1.5"/>`;
+  s += `<line x1="${X(0)}" y1="${Y(42.5)}" x2="${X(0)}" y2="${Y(-42.5)}" stroke="var(--rinkred)" stroke-width="2.5"/>`;
+  for (const bx of [-25, 25]) s += `<line x1="${X(bx)}" y1="${Y(42.5)}" x2="${X(bx)}" y2="${Y(-42.5)}" stroke="var(--rinkblue)" stroke-width="3"/>`;
+  for (const gx of [-89, 89]) s += `<line x1="${X(gx)}" y1="${Y(42.5)}" x2="${X(gx)}" y2="${Y(-42.5)}" stroke="var(--rinkred)" stroke-width="1"/>`;
+  s += `<circle cx="${X(0)}" cy="${Y(0)}" r="${15 * k}" fill="none" stroke="var(--rinkblue)" stroke-width="1"/>`;
+  for (const fx of [-69, 69]) for (const fy of [-22, 22]) s += `<circle cx="${X(fx)}" cy="${Y(fy)}" r="${15 * k}" fill="none" stroke="var(--rinkred)" stroke-width="0.8"/>`;
+  return s + inner + '</svg>';
+}
+function rinkShots(game) {
+  const k = 1.55, X = (x) => 163 + x * k, Y = (y) => 10 + (42.5 - y) * k;
+  const sh = game.shots.slice().sort((a, b) => b[3] - a[3]);
+  let s = '';
+  for (const [us, x, y, xg, res, sec, str, name] of sh) {
+    const px = us ? x : -x, py = us ? y : -y, goal = res === 3, c = us ? 'var(--mun)' : 'var(--ink)';
+    s += `<circle cx="${X(px).toFixed(1)}" cy="${Y(py).toFixed(1)}" r="${(1.6 + Math.sqrt(xg) * 9).toFixed(1)}" fill="${c}" fill-opacity="${goal ? 1 : 0.22}" stroke="${c}" stroke-width="${goal ? 1.5 : 1}"><title>${esc(`${name || ''} ${Math.floor(sec / 60)}', xG ${f(xg)}${goal ? ', goal' : ''}`)}</title></circle>`;
+  }
+  return rinkFull(s, `Shot map: ${D.focus.short} attack to the right, ${game.opp} to the left`);
+}
+function rinkHeat(grid, max, label, color) {
+  const k = 3.1, X = (x) => 8 + x * k, Y = (y) => 10 + (42.5 - y) * k, id = `hh${++heatId}`;
+  const ch = 85 / 9;
+  let cells = '';
+  grid.forEach((row, r) => row.forEach((v, c) => { const o = Math.min(1, v / (max || 1)); if (o > 0.03) cells += `<rect x="${(X(25 + c * 7.5) - 2).toFixed(1)}" y="${(Y(-42.5 + (r + 1) * ch) - 2).toFixed(1)}" width="${(7.5 * k + 4).toFixed(1)}" height="${(ch * k + 4).toFixed(1)}" fill-opacity="${(o * o * 0.95).toFixed(2)}"/>`; }));
+  return rinkHalf('', label, { defs: `<filter id="${id}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="8"/></filter>`, under: `<g fill="${color}" filter="url(#${id})">${cells}</g>` });
+}
+const slotShare = (g) => { if (!g) return null; let tot = 0, slot = 0; g.forEach((row, r) => row.forEach((v, c) => { tot += v; if (c >= 6 && c <= 8 && r >= 3 && r <= 5) slot += v; })); return tot ? slot / tot : null; };
+const gridSum = (g) => (g ? g.flat().reduce((a, b) => a + b, 0) : null);
+
+function hFlow(g) {
+  const us = g.shots.filter(s => s[0] === 1).sort((a, b) => a[5] - b[5]), th = g.shots.filter(s => s[0] === 0).sort((a, b) => a[5] - b[5]);
+  const maxMin = Math.max(60, ...g.shots.map(s => s[5] / 60));
+  const cum = (arr) => { let c = 0; return arr.map(s => (c += s[3], [s[5] / 60, c, s[4]])); };
+  const cu = cum(us), ct = cum(th);
+  const top = Math.max(1, Math.ceil(Math.max(cu.at(-1)?.[1] || 0, ct.at(-1)?.[1] || 0) * 2 + 0.3) / 2);
+  const L = 30, Rr = 316, T = 8, B = 150, x = (m) => L + (m / maxMin) * (Rr - L), y = (v) => B - (v / top) * (B - T);
+  const goals = [...us.filter(s => s[4] === 3).map(s => [s[5] / 60, 1]), ...th.filter(s => s[4] === 3).map(s => [s[5] / 60, -1])].sort((a, b) => a[0] - b[0]);
+  let s = '<svg class="chart" viewBox="0 0 326 176" role="img" aria-label="Cumulative expected goals through the game">';
+  let diff = 0, from = 0;
+  const band = (a, b, d) => (d === 0 || b <= a ? '' : `<rect x="${x(a).toFixed(1)}" y="${T}" width="${(x(b) - x(a)).toFixed(1)}" height="${B - T}" fill="${d > 0 ? 'var(--mun-soft)' : 'var(--board-2)'}"/>`);
+  for (const [m, d] of goals) { s += band(from, m, diff); diff += d; from = m; }
+  s += band(from, maxMin, diff);
+  for (let v = 0; v <= top + 1e-9; v += 0.5) s += `<line x1="${L}" y1="${y(v).toFixed(1)}" x2="${Rr}" y2="${y(v).toFixed(1)}" stroke="var(--grid)"/>${v % 1 === 0 ? `<text x="0" y="${(y(v) + 4).toFixed(1)}" font-size="10" fill="var(--muted)">${v.toFixed(1)}</text>` : ''}`;
+  for (const pm of [20, 40, 60]) if (pm < maxMin) s += `<line x1="${x(pm).toFixed(1)}" y1="${T}" x2="${x(pm).toFixed(1)}" y2="${B}" stroke="var(--avg)" stroke-dasharray="3 3"/>`;
+  const path = (c) => { let d = `M${L} ${B}`; for (const [m, v] of c) d += ` H${x(m).toFixed(1)} V${y(v).toFixed(1)}`; return d + ` H${Rr}`; };
+  s += `<path d="${path(ct)}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="5 3"/><path d="${path(cu)}" fill="none" stroke="var(--mun)" stroke-width="3"/>`;
+  for (const [m, v, r] of cu) if (r === 3) s += `<circle cx="${x(m).toFixed(1)}" cy="${y(v).toFixed(1)}" r="5.5" fill="var(--mun)" stroke="var(--board)" stroke-width="2"/>`;
+  for (const [m, v, r] of ct) if (r === 3) s += `<circle cx="${x(m).toFixed(1)}" cy="${y(v).toFixed(1)}" r="5.5" fill="var(--ink)" stroke="var(--board)" stroke-width="2"/>`;
+  s += `<g font-size="10" fill="var(--muted)" text-anchor="middle"><text x="${x(10).toFixed(1)}" y="168">1st</text><text x="${x(30).toFixed(1)}" y="168">2nd</text><text x="${x(50).toFixed(1)}" y="168">3rd</text>${maxMin > 60.5 ? `<text x="${x((60 + maxMin) / 2).toFixed(1)}" y="168">OT</text>` : ''}</g>`;
+  return s + '</svg>';
+}
+function hScatter(lg, sel, focusTitle) {
+  const L = 30, T = 10, W = 286, H = 260;
+  const X = (p) => L + 12 + (p / 100) * (W - 24), Y = (p) => T + H - 12 - (p / 100) * (H - 24);
+  let s = `<svg class="chart" viewBox="0 0 326 300" role="img" aria-label="Every team by shot share and PDO"><rect x="${L}" y="${T}" width="${W}" height="${H}" rx="6" fill="var(--board-2)"/><line x1="${X(50)}" y1="${T}" x2="${X(50)}" y2="${T + H}" stroke="var(--line)"/><line x1="${L}" y1="${Y(50)}" x2="${L + W}" y2="${Y(50)}" stroke="var(--line)"/>`;
+  s += `<g font-size="11" fill="var(--muted)"><text x="${L + 8}" y="${T + 16}">Riding the bounces</text><text x="${L + W - 8}" y="${T + 16}" text-anchor="end">Dominant</text><text x="${L + 8}" y="${T + H - 8}">Struggling</text><text x="${L + W - 8}" y="${T + H - 8}" text-anchor="end">Better than the results</text></g>`;
+  const ts = lg.teams.filter(t => t.p?.shotshare != null && t.pdoP != null), special = (t) => t.title === sel || t.title === focusTitle;
+  for (const t of ts.filter(t => !special(t))) s += `<circle cx="${X(t.p.shotshare).toFixed(1)}" cy="${Y(t.pdoP).toFixed(1)}" r="6" fill="var(--avg)" fill-opacity="0.6" data-act="team" data-v="${esc(t.title)}" style="cursor:pointer"><title>${esc(t.title)}</title></circle>`;
+  for (const t of ts.filter(special)) {
+    const isF = t.title === focusTitle, cx = X(t.p.shotshare), cy = Y(t.pdoP);
+    s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="8" fill="${isF ? 'var(--mun)' : 'var(--board)'}" stroke="${isF ? 'var(--mun)' : 'var(--ink)'}" stroke-width="2.5" data-act="team" data-v="${esc(t.title)}" style="cursor:pointer"/>`;
+    const anchor = cx > L + W - 70 ? 'end' : cx < L + 70 ? 'start' : 'middle';
+    s += `<text x="${cx.toFixed(1)}" y="${(cy - 13).toFixed(1)}" text-anchor="${anchor}" font-size="12" font-weight="600" fill="var(--ink)" stroke="var(--board-2)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(t.short || t.title)}</text>`;
+  }
+  s += `<text x="${L + W / 2}" y="292" text-anchor="middle" font-size="12" fill="var(--ink)">Shot share →</text><text x="14" y="${T + H / 2}" text-anchor="middle" font-size="12" fill="var(--ink)" transform="rotate(-90 14 ${T + H / 2})">PDO (puck luck) →</text>`;
+  return s + '</svg>';
+}
+
+// ---------- Blackhawks ----------
+function hSources() {
+  const st = D.status || [], bad = st.filter(s => !s.ok);
+  return `<details class="src card"><summary>Data: NHL play-by-play and NHL Stats API (xG from the Lab’s own model, calibrated to this season’s goals), Liiga’s own statistics and xG. ${st.length - bad.length} of ${st.length} steps worked on the last update.</summary>${bad.length ? `<ul>${bad.map(s => `<li class="bad">${esc(s.name)}</li>`).join('')}</ul>` : ''}</details>`;
+}
+function hUnited() {
+  const F = D.focus;
+  if (!F) return `<p class="empty">The Blackhawks data is not available yet. It is fetched every six hours.</p>${hSources()}`;
+  const gd = F.gf - F.ga, xgd = F.xgf != null ? F.xgf - F.xga : null, gap = xgd != null ? gd - xgd : null;
+  const gapTxt = gap == null ? '' : gap <= -4 ? 'The goal difference is worse than the chances deserve. Shooting and save percentages usually drift back towards average, so the results should improve if the underlying play holds.' : gap >= 4 ? 'The goal difference is better than the chances suggest. Hot shooting or goaltending rarely lasts a whole season.' : 'The goal difference matches the quality of the chances closely.';
+  let h = `<section class="card"><div class="teamhead"><div class="badge" style="background:${esc(F.color)}">${esc(F.abbr)}</div><div><h1>${esc(F.team)}</h1><div class="note">${ord(F.rank)} in the NHL by points percentage, ${F.w}-${F.l}-${F.otl} after ${F.gp} games</div></div></div>
+    <div class="stats"><div class="stat"><b>${F.pts}</b><span>Points (${sv3(F.pct)})</span></div><div class="stat ${gd < 0 ? 'neg' : gd > 0 ? 'pos' : ''}"><b>${signed(gd, 0)}</b><span>Goal difference</span></div><div class="stat ${xgd < -1 ? 'neg' : xgd > 1 ? 'pos' : ''}"><b>${signed(xgd, 1)}</b><span>Expected goal difference</span></div></div>
+    ${gapTxt ? `<p class="text" style="margin-top:12px">${gapTxt}</p>` : ''}</section>`;
+  const n = F.trend.xgf.length;
+  if (n) h += `<section class="card"><h2>xG trend</h2><p class="sub">Five-game rolling average of expected goals for and against, all situations</p>
+    ${lineChart([{ vals: F.trend.xga, color: 'var(--hot)', dash: true }, { vals: F.trend.xgf, color: 'var(--pos)' }], { label: 'Rolling xG for and against', xLabels: n > 2 ? [[0, day(F.trend.dates[0])], [n - 1, day(F.trend.dates[n - 1])]] : [] })}
+    <div class="legend"><span><i class="sw" style="background:var(--pos)"></i>xG for ${f(F.trend.xgf.at(-1))}</span><span><i class="sw" style="border-top:3px dashed var(--hot);height:0"></i>xG against ${f(F.trend.xga.at(-1))}</span></div></section>`;
+  h += `<section class="card"><div class="row"><h2>Team fingerprint</h2><button class="link" data-act="lesson" data-v="0">How to read</button></div>
+    <p class="sub">Percentile against the NHL. The dashed ring is the league average.</p>${radar([{ p: F.p, color: 'var(--mun)' }], { label: `${F.team} fingerprint` })}
+    <div class="box" style="margin-top:8px"><span class="styletag">${esc(F.style)}</span><p class="text" style="margin-top:8px">${esc(F.read)}</p></div></section>`;
+  if (F.next) {
+    const N = F.next, fc = N.forecast;
+    h += `<section class="card"><div class="row"><h2>Next: ${N.home ? 'vs' : 'at'} ${esc(hShort(N.opp))}</h2><span style="font:600 15px var(--cond);white-space:nowrap">${esc(when(N.date))}</span></div>
+      ${fc ? `<div class="split" role="img" aria-label="Win ${pc(fc.w)}, loss ${pc(fc.l)}" style="margin-top:12px"><i style="width:${fc.w * 100}%;background:var(--mun)"></i><i style="width:${fc.l * 100}%;background:var(--ink)"></i></div><div class="legend"><span>Win ${pc(fc.w)}</span><span>Loss ${pc(fc.l)}</span><span class="muted">${pc(fc.ot)} chance of overtime. ${esc(fc.src)}</span></div>` : ''}
+      ${N.oppStyle ? `<div class="box" style="margin-top:12px"><span class="styletag">${esc(N.oppStyle)}</span><p class="text" style="margin-top:8px">${esc(N.oppRead)}</p></div>` : ''}
+      ${N.watch?.length ? `<h3 style="margin-top:14px">What to watch</h3><div class="watch">${N.watch.map(w => `<div>${EYE}<span>${esc(w)}</span></div>`).join('')}</div>` : ''}
+      <button class="btn" data-act="compare" data-v="${esc(N.opp)}">Compare both teams</button></section>`;
+  }
+  if (F.grid) {
+    const mx = Math.max(...F.grid.for.flat(), ...F.grid.against.flat(), 0.001);
+    const sF = slotShare(F.grid.for), sA = slotShare(F.grid.against), sL = slotShare(F.grid.league);
+    h += `<section class="card"><div class="row"><h2>Where the chances come from</h2><button class="link" data-act="lesson" data-v="2">The slot</button></div><p class="sub">Expected goals at 5v5 by location, per game. Darker means more danger.</p>
+      <h3>${esc(F.short)} attacking</h3>${rinkHeat(F.grid.for, mx, `${F.short} chances for`, 'var(--pos)')}
+      <h3 style="margin-top:8px">Against ${esc(F.short)}</h3>${rinkHeat(F.grid.against, mx, `Chances against ${F.short}`, 'var(--hot)')}
+      <div class="stats" style="margin-top:8px"><div class="stat"><b>${pc(sF)}</b><span>Of their xG from the slot</span></div><div class="stat"><b>${pc(sA)}</b><span>Allowed from the slot</span></div><div class="stat"><b>${pc(sL)}</b><span>League average</span></div></div></section>`;
+  }
+  const lg = league('NHL'), me = team(F.team);
+  if (me) {
+    const rk = (k) => lg.teams.filter(t => t[k] != null).sort((a, b) => b[k] - a[k]).findIndex(t => t.title === F.team) + 1;
+    h += `<section class="card"><div class="row"><h2>Special teams</h2><button class="link" data-act="lesson" data-v="5">Lesson</button></div>
+      <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b>${pct1(me.pp)}</b><span>Power play, ${ord(rk('pp'))} of ${lg.teams.length}</span></div><div class="stat"><b>${pct1(me.pk)}</b><span>Penalty kill, ${ord(rk('pk'))} of ${lg.teams.length}</span></div></div>
+      <p class="note" style="margin-top:8px">League average: power play ${pct1(avg(lg.teams.map(t => t.pp)))}, penalty kill ${pct1(avg(lg.teams.map(t => t.pk)))}.</p></section>`;
+  }
+  if (F.goalies?.length) h += `<section class="card"><div class="row"><h2>Goaltending</h2><button class="link" data-act="lesson" data-v="4">What is GSAx?</button></div><p class="sub">Goals saved above expected: positive means he stops more than an average goalie would on the same shots.</p>
+    <table class="t"><thead><tr><th scope="col" class="l" style="width:46%">Goalie</th><th scope="col" class="r" style="width:16%">GP</th><th scope="col" class="r" style="width:19%">Sv%</th><th scope="col" class="r" style="width:19%">GSAx</th></tr></thead><tbody>
+    ${F.goalies.map(g => `<tr><th scope="row" class="l">${esc(g.name)}</th><td class="r">${g.gp}</td><td class="r">${sv3(g.sv)}</td><td class="r"><b>${signed(g.gsax, 1)}</b></td></tr>`).join('')}</tbody></table></section>`;
+  const sk = PL.filter(p => p.team === F.team && p.g !== 'G').sort((a, b) => b.points - a.points).slice(0, 10);
+  if (sk.length) h += `<section class="card"><h2>Top skaters</h2><p class="sub">Tap a name to open his profile. ixG is the expected goals of his own shots.</p><div class="tblwrap"><table class="t"><thead><tr><th scope="col" class="l" style="width:36%">Player</th><th scope="col" class="r" style="width:12%">GP</th><th scope="col" class="r" style="width:20%">G-A</th><th scope="col" class="r" style="width:16%">ixG</th><th scope="col" class="r" style="width:16%">G−ixG</th></tr></thead><tbody>
+    ${sk.map(p => `<tr><th scope="row" class="l"><button data-act="setA" data-v="${esc(p.id)}">${esc(p.name)}</button></th><td class="r">${p.gp}</td><td class="r">${p.goals}-${p.assists}</td><td class="r">${f(p.ixg, 1)}</td><td class="r">${p.ixg == null ? '–' : signed(p.goals - p.ixg, 1)}</td></tr>`).join('')}</tbody></table></div></section>`;
+  return h + hSources();
+}
+
+// ---------- joukkueet ----------
+function hTeams() {
+  const lg = league(S.hleague || 'NHL'), F = D.focus;
+  let h = `<div class="chips" role="group" aria-label="League">${D.leagues.map(l => `<button class="chip" data-act="league" data-v="${l.key}" aria-pressed="${l.key === lg.key}">${esc(l.name)}</button>`).join('')}</div>`;
+  const sel = (S.team && lg.teams.find(t => t.title === S.team)) || (lg.key === 'NHL' ? lg.teams.find(t => t.title === F?.team) : null) || lg.teams[0];
+  if (!sel) return h + '<p class="empty">No teams yet.</p>';
+  h += `<section class="card"><div class="row"><h2>Luck map</h2><button class="link" data-act="lesson" data-v="3">What is PDO?</button></div><p class="sub">Every ${esc(lg.name)} team by how much of the play it controls and how lucky its shooting and goaltending have been. Tap a dot to open the team.</p>${hScatter(lg, sel.title, F?.team)}</section>`;
+  const cmp = lg.key === 'NHL' && F && sel.title !== F.team ? team(F.team) : null;
+  h += `<section class="card"><select class="select" id="teampick" data-act="teampick" aria-label="Team">${lg.teams.map(t => `<option${t.title === sel.title ? ' selected' : ''}>${esc(t.title)}</option>`).join('')}</select>
+    <div class="row" style="margin-top:14px"><h1>${esc(sel.title)}</h1><span class="styletag">${esc(sel.style)}</span></div>
+    <p class="note">${ord(sel.rank)}, ${sel.pts} pts from ${sel.gp} games, xG ${f(sel.xgf, 0)}–${f(sel.xga, 0)}, PDO ${sv3(sel.pdo)}</p>
+    ${radar([{ p: sel.p, color: 'var(--ink)' }, ...(cmp ? [{ p: cmp.p, color: 'var(--mun)', dash: true, fill: 0.05 }] : [])], { label: `${sel.title} fingerprint` })}
+    <div class="legend"><span><i class="sw" style="background:var(--ink)"></i>${esc(sel.short || sel.title)}</span>${cmp ? `<span><i class="sw" style="border-top:3px dashed var(--mun);height:0"></i>${esc(F.short)}</span>` : ''}<span><i class="sw" style="border-top:2px dashed var(--avg);height:0"></i>League average</span></div>
+    <p class="text" style="margin-top:10px">${esc(sel.read)}</p>
+    ${sel.similar?.length ? `<h3 style="margin-top:14px">Closest profiles in the ${esc(lg.name)}</h3>${hbars(sel.similar.map(s => ({ name: hShort(s.team), v: s.sim, label: `${s.sim}%`, color: 'var(--pos)' })), { max: 100 })}` : ''}</section>`;
+  const rows = lg.teams.filter(t => t.xgf != null).map(t => ({ ...t, gd: t.gf - t.ga, xgd: t.xgf - t.xga })).sort((a, b) => b.xgd - a.xgd);
+  h += `<section class="card"><div class="row"><h2>Goals vs expected goals</h2><button class="link" data-act="lesson" data-v="7">Lesson</button></div><p class="sub">Sorted by expected goal difference${lg.xgSource ? ` (${esc(lg.xgSource)})` : ''}. The last column shows who is beating their chances.</p><div class="tblwrap"><table class="t"><thead><tr><th scope="col" class="l" style="width:9%">#</th><th scope="col" class="l" style="width:37%">Team</th><th scope="col" class="r" style="width:18%">GD</th><th scope="col" class="r" style="width:18%">xGD</th><th scope="col" class="r" style="width:18%">Diff</th></tr></thead><tbody>
+    ${rows.map(t => { const d = t.gd - t.xgd; return `<tr class="${t.title === F?.team ? 'me' : ''}"><td class="muted">${t.rank}</td><th scope="row" class="l"><button data-act="team" data-v="${esc(t.title)}">${esc(t.short || t.title)}</button></th><td class="r">${signed(t.gd, 0)}</td><td class="r"><b>${signed(t.xgd, 1)}</b></td><td class="r ${d > 3 ? 'pos' : d < -3 ? 'neg' : ''}">${signed(d, 1)}</td></tr>`; }).join('')}</tbody></table></div></section>`;
+  return h + hSources();
+}
+
+// ---------- ottelut ----------
+function hHeadline(g) {
+  const d = g.xg[0] - g.xg[1], won = g.gf > g.ga;
+  const ot = g.ot ? ` in ${g.ot === 'SO' ? 'a shootout' : 'overtime'}` : '';
+  if (won) return d >= 0.8 ? `A deserved win${ot}` : d <= -0.8 ? `A win against the run of play${ot}` : `A tight win${ot}`;
+  return d >= 0.8 ? `A loss they did not deserve${ot}` : d <= -0.8 ? `Outplayed${ot}` : `A close loss${ot}`;
+}
+function hGames() {
+  const F = D.focus;
+  if (!F?.games?.length) return `<p class="empty">No Blackhawks games yet.</p>${hSources()}`;
+  const G = F.games.slice().reverse();
+  const g = G.find(x => x.id === S.hgame) || G[0];
+  let h = `<div class="chips" role="group" aria-label="Game">${G.map(x => `<button class="chip" data-act="hgame" data-v="${esc(x.id)}" aria-pressed="${x.id === g.id}">${esc(x.opp.split(' ').pop())} ${x.gf}–${x.ga}${x.ot ? ` ${x.ot}` : ''}<br><span style="font-size:11px;font-weight:500">${esc(day(x.date))}, ${x.home ? 'home' : 'away'}</span></button>`).join('')}</div>`;
+  const us = F.short, opp = hShort(g.opp);
+  const L = g.home ? [us, opp] : [opp, us], sc = g.home ? [g.gf, g.ga] : [g.ga, g.gf], xl = g.home ? g.xg : [g.xg[1], g.xg[0]];
+  const story = `${us} created ${f(g.xg[0])} xG to ${f(g.xg[1])}, from ${g.cf[0]} shot attempts to ${g.cf[1]}. ${g.hd[0] + g.hd[1] ? `High-danger chances went ${g.hd[0]}–${g.hd[1]}.` : ''} ${g.xg[0] - g.xg[1] >= 0.8 && g.gf <= g.ga ? 'The goalie at the other end decided this one.' : g.xg[1] - g.xg[0] >= 0.8 && g.gf > g.ga ? 'The goaltending stole the points.' : ''}`;
+  h += `<section class="card"><div class="note">${esc(day(g.date))}, ${g.home ? 'home' : 'away'}</div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:6px"><b style="font:700 20px var(--cond)">${esc(L[0])}</b><b style="font:700 40px/1 var(--cond)">${sc[0]}–${sc[1]}</b><b style="font:700 20px var(--cond);text-align:right">${esc(L[1])}</b></div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin-top:6px;font-size:14px" class="muted"><div>xG ${f(xl[0])}</div><div>${g.ot ? esc(g.ot) : 'expected goals'}</div><div style="text-align:right">xG ${f(xl[1])}</div></div>
+    <h1 style="margin-top:12px">${esc(hHeadline(g))}</h1><p class="text" style="margin-top:6px">${esc(story.trim())}</p></section>`;
+  h += `<section class="card"><h2>Shot map</h2><p class="sub">Unblocked shots. Bigger circle means better chance, filled means goal. ${esc(us)} shoot to the right.</p>${rinkShots(g)}
+    <div class="legend"><span><i class="dot" style="background:var(--mun)"></i>${esc(us)}</span><span><i class="dot" style="background:var(--ink)"></i>${esc(opp)}</span></div></section>`;
+  h += `<section class="card"><h2>How the game flowed</h2><p class="sub">Cumulative expected goals. Shaded where ${esc(us)} led.</p>${hFlow(g)}
+    <div class="legend"><span><i class="sw" style="background:var(--mun)"></i>${esc(us)}</span><span><i class="sw" style="border-top:3px dashed var(--ink);height:0"></i>${esc(opp)}</span></div></section>`;
+  const rowsP = [];
+  const pair = (label, a, b, note, fmt = (v) => v) => { if (a == null || b == null) return; const t = (a + b) || 1; rowsP.push(`<div><div class="bar-head"><span style="font-weight:600">${label}</span><span><b>${fmt(a)}</b> to ${fmt(b)}</span></div>${note ? `<p class="note" style="margin:2px 0 4px">${note}</p>` : ''}<div class="split"><i style="width:${(a / t * 100).toFixed(1)}%;background:var(--mun)"></i><i style="width:${(b / t * 100).toFixed(1)}%;background:var(--ink)"></i></div></div>`); };
+  pair('Shot attempts (Corsi)', g.cf[0], g.cf[1], 'Every shot, including missed and blocked ones. Shows who had the puck.');
+  pair('Shot attempts at 5v5', g.cf5[0], g.cf5[1]);
+  pair('Shots on goal', g.sog[0], g.sog[1]);
+  pair('High-danger chances', g.hd[0], g.hd[1], 'Unblocked shots from the slot or the crease.');
+  pair('Expected goals at 5v5', g.xg5[0], g.xg5[1], '', (v) => f(v));
+  pair('Power-play xG', g.ppxg[0], g.ppxg[1], '', (v) => f(v));
+  pair('Hits', g.hits[0], g.hits[1]);
+  pair('Blocked shots', g.blocks[0], g.blocks[1]);
+  h += `<section class="card"><h2>How the game was played</h2><div class="bars" style="margin-top:8px">${rowsP.join('')}</div><button class="btn" data-act="lesson" data-v="6">Lesson: score effects</button></section>`;
+  return h + hSources();
+}
+
+// ---------- pelaajat ----------
+function hSimilar(a) {
+  const keys = (D.players?.keys || []).filter(k => a.p[k] != null);
+  let best = null, bd = 1e9;
+  for (const b of PL) { if (b.id === a.id || b.team === a.team || b.g !== a.g || b.lg !== a.lg) continue; const ks = keys.filter(k => b.p[k] != null); if (ks.length < 3) continue; const d = Math.sqrt(ks.reduce((s, k) => s + (a.p[k] - b.p[k]) ** 2, 0) / ks.length); if (d < bd) { bd = d; best = b; } }
+  return best;
+}
+function hRole(p) {
+  const P = p.p || {}, hi = (k, v = 70) => (P[k] ?? 0) >= v;
+  if (p.g === 'G') return 'goalie';
+  if (p.g === 'D') return hi('p60') ? 'offensive defenceman' : hi('phys60') ? 'physical shutdown defenceman' : 'defenceman';
+  return hi('g60') && hi('ixg60') ? 'goal scorer' : hi('p60') && !hi('g60', 50) ? 'playmaker' : hi('shots60') ? 'shooter' : hi('phys60') ? 'physical forward' : 'forward';
+}
+function hPlayers() {
+  if (!PL.length) return '<p class="empty">Player data is not available yet.</p>';
+  const F = D.focus;
+  const squad = PL.filter(p => p.team === F?.team);
+  let A = PL.find(p => p.id === S.hpa) || squad.filter(p => p.g !== 'G').sort((a, b) => b.points - a.points)[0] || PL[0];
+  let B = PL.find(p => p.id === S.hpb) || hSimilar(A) || PL[1];
+  const autoB = !S.hpb;
+  let h = `<datalist id="plist">${PL.map(p => `<option value="${esc(p.label)}"></option>`).join('')}</datalist>
+  <div class="pickers"><div><label for="pa">Player A</label><input id="pa" list="plist" data-act="pick" data-k="hpa" value="${esc(A.label)}" autocomplete="off"></div><div><label for="pb">Player B</label><input id="pb" list="plist" data-act="pick" data-k="hpb" value="${esc(B.label)}" autocomplete="off"></div></div>`;
+  const card = (p, bg, dot) => `<div class="pcard" style="background:${bg}"><div class="nm"><span class="dot" style="background:${dot}"></span>${esc(p.name)}</div><div class="meta">${esc(hShort(p.team))}, ${esc(p.lg)}<br>${HGROUPS[p.g]}, ${p.gp} GP, ${Math.round(p.toi).toLocaleString('en-GB')} min</div></div>`;
+  h += `<section class="card"><div class="pcards">${card(A, 'var(--mun-soft)', 'var(--mun)')}${card(B, 'var(--pos-soft)', 'var(--pos)')}</div>
+    ${autoB ? `<p class="note" style="margin-top:8px">Player B is the closest statistical match to Player A in another team. Pick anyone to compare.</p>` : ''}
+    <h2 style="margin-top:16px">${A.g === 'G' ? 'Goaltending' : 'Per 60 minutes'}</h2><p class="sub">Bar length is the percentile among ${HGROUPS[A.g]}s in his own league${A.lg !== B.lg ? ' (the two play in different leagues, so compare the bars, not the raw numbers)' : ''}.</p>
+    <div class="bars">${PMETRICS.map(([k, label, hint]) => {
+      if (A.m[k] == null && B.m[k] == null) return '';
+      const fmt = (v) => (k === 'svpct' ? sv3(v) : k === 'cfpct' ? pct1(v) : k === 'gsax' ? signed(v, 1) : f(v));
+      const line = (p, c) => (p.m[k] == null ? `<div class="bar-line"><span class="track" style="background:transparent;border:1px dashed var(--line)"></span><b class="muted">n/a</b></div>` : `<div class="bar-line"><span class="track"><i style="width:${Math.max(2, p.p[k] ?? 0)}%;background:${c}"></i></span><b>${fmt(p.m[k])}</b></div>`);
+      return `<div><div class="bar-head"><span style="font-weight:600">${label}</span><span class="muted">${hint}</span></div>${line(A, 'var(--mun)')}<div style="margin-top:4px">${line(B, 'var(--pos)')}</div></div>`;
+    }).join('')}</div></section>`;
+  const fin = (p) => (p.ixg == null || p.g === 'G' ? null : p.goals - p.ixg);
+  if (fin(A) != null || fin(B) != null) {
+    const fc = (p) => { const d = fin(p); if (d == null) return '<div class="stat"><b>–</b><span>no individual xG</span></div>'; return `<div class="stat ${d > 1 ? 'pos' : d < -1 ? 'neg' : ''}"><b>${signed(d, 1)}</b><span>${esc(p.name.split(' ').slice(-1)[0])}: ${p.goals} goals from ${f(p.ixg, 1)} ixG</span></div>`; };
+    const dA = fin(A) ?? 0;
+    h += `<section class="card"><h2>Finishing: goals vs expected</h2><p class="sub">Goals minus the expected goals of his own shots</p><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">${fc(A)}${fc(B)}</div>
+      <p class="text" style="margin-top:12px">${Math.abs(dA) < 2 ? `${esc(A.name)} is scoring about as many as his shots suggest.` : dA > 0 ? `${esc(A.name)} is scoring more than his shots suggest. Elite shooters can keep that up a little, but most players drift back towards their ixG.` : `${esc(A.name)} is scoring fewer than his shots suggest. If he keeps getting the same looks, the goals usually come.`}</p>
+      ${A.lg !== B.lg ? '<p class="note" style="margin-top:8px">NHL ixG comes from the Lab’s own model, Liiga ixG from Liiga’s model. Both measure the same idea.</p>' : ''}</section>`;
+  }
+  const prof = (p, c) => `<div style="margin-top:12px"><h3>${esc(p.name)}: ${hRole(p)}</h3>${p.tags.length ? `<div class="tags">${p.tags.map(t => `<span class="styletag" style="${c}">${esc(t)}</span>`).join('')}</div>` : '<p class="note" style="margin-top:4px">No standout traits yet.</p>'}</div>`;
+  h += `<section class="card"><h2>Profiles</h2>${prof(A, '')}${prof(B, 'background:var(--pos-soft);color:var(--pos)')}</section>`;
+  const sq = squad.filter(p => p.g !== 'G').sort((a, b) => b.toi - a.toi);
+  if (sq.length) h += `<section class="card"><h2>${esc(F.short)} roster</h2><p class="sub">Tap a name to compare. Per 60 minutes, sorted by ice time.</p><div class="tblwrap"><table class="t"><thead><tr><th scope="col" class="l" style="width:40%">Player</th><th scope="col" class="r" style="width:15%">TOI</th><th scope="col" class="r" style="width:15%">P/60</th><th scope="col" class="r" style="width:15%">ixG/60</th><th scope="col" class="r" style="width:15%">HD/60</th></tr></thead><tbody>
+    ${sq.map(p => `<tr><th scope="row" class="l"><button data-act="setA" data-v="${esc(p.id)}">${esc(p.name)}</button></th><td class="r">${Math.round(p.toi / Math.max(1, p.gp))}</td><td class="r">${f(p.m.p60)}</td><td class="r">${f(p.m.ixg60)}</td><td class="r">${f(p.m.hd60)}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:8px">TOI is average minutes per game.</p></section>`;
+  return h;
+}
+
+// ---------- oppitunnit ----------
+const HLESSONS = [
+  { t: 'Shot share (Corsi)', what: 'Count every shot attempt each team takes at 5-on-5: on goal, missed and blocked. Your share of all attempts is called Corsi, or CF%. It is a simple way to see which team has the puck more, because you cannot shoot without it.', read: 'Above 50% means a team is spending more time attacking than defending. Over a season, shot share predicts future results better than goals do, because goals are rare and full of luck. The team fingerprint uses it as the first axis.', task: 'In the next Blackhawks game, keep a quick tally of shot attempts for each team in the first period. Compare it with the score after 20 minutes.', visual: 'cf', now: 'cf' },
+  { t: 'Expected goals in hockey', what: 'Expected goals give every unblocked shot a probability of going in. The Lab’s NHL model uses the distance and angle to the net, the shot type, rebounds, rush chances and the manpower situation, and is calibrated so that it adds up to the actual number of goals this season. Liiga publishes its own xG.', read: 'A shot from the slot might be worth 0.15, a point shot through traffic 0.03, a rebound at the crease 0.30. A team that wins the xG battle night after night will usually climb the table, even through a losing streak.', task: 'Watch for rebounds in the next game. How many times does a Blackhawk get a second chance at the crease?', visual: 'xgmap', now: 'xg' },
+  { t: 'The slot and high-danger chances', what: 'The slot is the area straight in front of the net, between the faceoff dots. Shots from there score several times more often than shots from the point or the boards. High-danger chances are the unblocked shots from the slot and the crease.', read: 'Good teams get to the slot and keep opponents out of theirs. On the heatmap, a dark patch in front of the net is what you want to see for your team and not against it.', task: 'Count how often the Blackhawks’ defencemen box out an opponent in front of their own net, and how often someone is left alone there.', visual: 'hd', now: 'hd' },
+  { t: 'PDO and puck luck', what: 'PDO is shooting percentage plus save percentage at even strength, written as a number around 1.000. Over a full season almost every team ends up between 0.980 and 1.020, because hot shooting and hot goaltending rarely last.', read: 'A team high on shot share but low on PDO is usually better than its record. A team with a high PDO and a weak shot share is riding the bounces. The luck map on the Teams tab shows both at once.', task: 'Look at the luck map. Pick the team furthest to the top-left and check its results over the next month.', visual: 'pdo', now: 'pdo' },
+  { t: 'Goaltending and GSAx', what: 'Save percentage treats every shot the same. Goals saved above expected (GSAx) compares the goals a goalie allows with the xG of the shots he faces, so a goalie behind a leaky defence is not punished for it.', read: 'Plus ten over a season is elite, minus ten means the team is losing games because of its goalie. It takes a lot of games for the number to settle, so watch the trend rather than one week.', task: 'During the next game, note every goal against and ask: was it a chance the goalie should have stopped?', visual: 'gsax', now: 'gsax' },
+  { t: 'Special teams', what: 'A power play happens when the other team has a player in the penalty box. Power-play percentage is goals per power-play chance, penalty-kill percentage is the share of opponent power plays killed off without a goal.', read: 'League averages sit near 20% for the power play and 80% for the penalty kill. A team can win a lot of games on special teams alone, but they are less stable from year to year than 5-on-5 play.', task: 'On the next Blackhawks power play, watch where the shots come from: the point, the half-wall or the slot.', visual: 'st', now: 'st' },
+  { t: 'Score effects', what: 'Teams play differently depending on the score. The team that is behind pushes forward and takes more shots, the team that is ahead sits back. That is why a team leading for most of a game often loses the shot count.', read: 'Across the league, trailing teams take a clearly bigger share of the attempts than leading teams. When you judge a game by shot attempts, remember who was chasing.', task: 'After the next goal of the game, count shot attempts for five minutes. Did the team that just scored stop attacking?', visual: 'score', now: 'score' },
+  { t: 'Goals versus expected goals', what: 'Goal difference tells you what happened. Expected goal difference tells you what usually happens with chances like those. The gap between them is a mix of finishing skill, goaltending and luck.', read: 'Big gaps tend to shrink as the season goes on. A team with a much better goal difference than expected goal difference is a candidate to slide, and the reverse is a candidate to climb.', task: 'Pick one team from the top and one from the bottom of the Diff column on the Teams tab. Check where they stand in a month.', visual: 'gdx', now: 'gdx' },
+];
+const HGLOSSARY = [
+  ['5v5', 'Five skaters against five, the normal state of the game. Most analysis uses it because power plays distort the numbers.'],
+  ['Corsi (CF%)', 'Share of all shot attempts at 5v5: on goal, missed and blocked.'],
+  ['Fenwick', 'Like Corsi but without blocked shots. Liiga publishes this version.'],
+  ['xG', 'Expected goals: the probability that a shot becomes a goal.'],
+  ['xGF%', 'Share of the expected goals in a team’s games. Above 50% means it creates more than it allows.'],
+  ['ixG', 'Individual expected goals: the xG of a player’s own shots.'],
+  ['High-danger chance', 'An unblocked shot from the slot or the crease.'],
+  ['Slot', 'The area in front of the net between the faceoff dots.'],
+  ['PDO', 'Shooting percentage plus save percentage. Far from 1.000 usually means luck.'],
+  ['GSAx', 'Goals saved above expected: goals a goalie prevents compared with an average goalie on the same shots.'],
+  ['PP% and PK%', 'Power-play conversion rate and penalty-kill success rate.'],
+  ['Rebound', 'A shot within a few seconds of a previous shot by the same team.'],
+  ['Rush chance', 'A shot shortly after the puck was in the neutral or defensive zone.'],
+  ['Points percentage', 'Points won divided by points available. Fair when teams have played a different number of games.'],
+  ['Score effects', 'The way teams change their play when leading or trailing.'],
+];
+function hLessonVisual(L) {
+  const lg = league('NHL'), F = D.focus, tm = lg.teams;
+  const sortBars = (k, fmt, lower) => hbars(tm.filter(t => t[k] != null).slice().sort((a, b) => lower ? a[k] - b[k] : b[k] - a[k]).map(t => ({ name: t.short || t.title, v: t[k], label: fmt(t[k]), me: t.title === F?.team })), {});
+  const range = (k, fmt, lower) => { const rows = tm.filter(t => t[k] != null).slice().sort((a, b) => lower ? a[k] - b[k] : b[k] - a[k]); const lo = Math.min(...rows.map(r => r[k])), hi = Math.max(...rows.map(r => r[k])); return hbars(rows.map(t => ({ name: t.short || t.title, v: (t[k] - lo) / ((hi - lo) || 1) + 0.04, label: fmt(t[k]), me: t.title === F?.team })), { max: 1.04 }); };
+  switch (L.visual) {
+    case 'cf': return `<h3>Shot share at 5v5</h3>${range('cf5', v => pct1(v))}<p class="note">Bars start from the lowest team so the differences show.</p>`;
+    case 'xgmap': return F?.grid ? `${rinkHeat(F.grid.league, Math.max(...F.grid.league.flat()), 'Where NHL expected goals come from', 'var(--pos)')}<p class="note">Where an average NHL team’s 5v5 expected goals come from. Almost all the danger is in front of the net.</p>` : '';
+    case 'hd': return `<h3>High-danger chances per game</h3>${sortBars('hdf', v => f(v, 1))}`;
+    case 'pdo': return `<h3>PDO at 5v5</h3>${range('pdo', v => sv3(v))}<p class="note">1.000 is average. Bars start from the lowest team.</p>`;
+    case 'gsax': { const gs = PL.filter(p => p.lg === 'NHL' && p.g === 'G' && p.m.gsax != null).sort((a, b) => b.m.gsax - a.m.gsax); const pick = [...gs.slice(0, 5), ...gs.filter(p => p.team === F?.team && !gs.slice(0, 5).includes(p) && !gs.slice(-3).includes(p)), ...gs.slice(-3)]; const lo = Math.min(...pick.map(p => p.m.gsax)), hi = Math.max(...pick.map(p => p.m.gsax)); return pick.length ? `<h3>Goals saved above expected</h3>${hbars(pick.map(p => ({ name: `${p.name.split(' ').slice(-1)[0]} (${(D.leagues[0].teams.find(t => t.title === p.team)?.abbr) || ''})`, v: (p.m.gsax - lo) / ((hi - lo) || 1) + 0.04, label: signed(p.m.gsax, 1), me: p.team === F?.team })), { max: 1.04 })}<p class="note">The five best, the three worst and the Blackhawks’ goalies.</p>` : ''; }
+    case 'st': return `<h3>Power play</h3>${range('pp', v => pct1(v))}<h3 style="margin-top:10px">Penalty kill</h3>${range('pk', v => pct1(v))}`;
+    case 'score': { const fx = lg.scoreFx, me = team(F?.team); return fx ? `<div class="stats"><div class="stat"><b>${pct1(fx.trail)}</b><span>Shot share when trailing</span></div><div class="stat"><b>${pct1(fx.lead)}</b><span>Shot share when leading</span></div><div class="stat"><b>${pct1(me?.cfTied)}</b><span>${esc(F?.short || '')} when tied</span></div></div><p class="note" style="margin-top:8px">NHL, 5v5, this season.${me ? ` ${esc(F.short)}: ${pct1(me.cfTrail)} when trailing, ${pct1(me.cfLead)} when leading.` : ''}</p>` : ''; }
+    case 'gdx': { const rows = tm.filter(t => t.xgf != null).map(t => ({ t, d: (t.gf - t.ga) - (t.xgf - t.xga) })).sort((a, b) => b.d - a.d); const pick = [...rows.slice(0, 4), ...rows.filter(r => r.t.title === F?.team && !rows.slice(0, 4).includes(r) && !rows.slice(-4).includes(r)), ...rows.slice(-4)]; const lo = Math.min(...pick.map(r => r.d)), hi = Math.max(...pick.map(r => r.d)); return `<h3>Goal difference minus expected goal difference</h3>${hbars(pick.map(r => ({ name: r.t.short || r.t.title, v: (r.d - lo) / ((hi - lo) || 1) + 0.04, label: signed(r.d, 1), me: r.t.title === F?.team })), { max: 1.04 })}<p class="note">Top: beating their chances. Bottom: falling short of them.</p>`; }
+  }
+  return '';
+}
+function hLessonNow(L) {
+  const F = D.focus, me = F && team(F.team), lg = league('NHL');
+  if (!F || !me) return '';
+  const n = lg.teams.length, rk = (k, lower) => lg.teams.filter(t => t[k] != null).sort((a, b) => lower ? a[k] - b[k] : b[k] - a[k]).findIndex(t => t.title === F.team) + 1;
+  switch (L.now) {
+    case 'cf': return `The Blackhawks take ${pct1(me.cf5)} of the 5v5 shot attempts in their games, ${ord(rk('cf5'))} of ${n}.`;
+    case 'xg': return `They create ${f(me.xgf / me.gp)} expected goals per game and allow ${f(me.xga / me.gp)}.`;
+    case 'hd': return `They get ${f(me.hdf, 1)} high-danger chances per game and allow ${f(me.hda, 1)}, ${ord(rk('hdf'))} of ${n} for creating them.`;
+    case 'pdo': return `Their PDO is ${sv3(me.pdo)}: ${pct1(me.sh5)} shooting and ${sv3(me.sv5)} saves at 5v5.`;
+    case 'gsax': { const g = F.goalies?.[0]; return g ? `${g.name} has ${signed(g.gsax, 1)} goals saved above expected in ${g.gp} games.` : ''; }
+    case 'st': return `Power play ${pct1(me.pp)} (${ord(rk('pp'))}), penalty kill ${pct1(me.pk)} (${ord(rk('pk'))}).`;
+    case 'score': return me.cfTrail != null ? `When trailing the Blackhawks get ${pct1(me.cfTrail)} of the attempts, when leading ${pct1(me.cfLead)}.` : '';
+    case 'gdx': { const d = (F.gf - F.ga) - (F.xgf - F.xga); return `Goal difference ${signed(F.gf - F.ga, 0)}, expected ${signed(F.xgf - F.xga, 1)}: ${Math.abs(d) < 3 ? 'about what the chances deserve' : d > 0 ? `${f(d, 1)} goals better than the chances` : `${f(-d, 1)} goals worse than the chances`}.`; }
+  }
+  return '';
+}
+function hLearn() {
+  const i = Math.min(Math.max(0, S.hlesson | 0), HLESSONS.length - 1), L = HLESSONS[i];
+  let h = `<section class="card span"><div class="row"><b style="font:700 17px var(--cond)">Your hockey learning path</b><span class="note">${hdone.size} of ${HLESSONS.length} done</span></div>
+    <div class="prog" aria-hidden="true">${HLESSONS.map((_, k) => `<i class="${hdone.has(k) ? 'done' : k === i ? 'cur' : ''}"></i>`).join('')}</div></section>`;
+  h += `<div class="chips" role="group" aria-label="Lesson">${HLESSONS.map((l, k) => `<button class="chip" data-act="lesson" data-v="${k}" aria-pressed="${k === i}">${k + 1}. ${esc(l.t)}</button>`).join('')}</div>`;
+  const now = hLessonNow(L);
+  h += `<section class="card lesson-body"><div><div class="note">Lesson ${i + 1} of ${HLESSONS.length}</div><h1>${esc(L.t)}</h1></div>
+    <div><h3>What it is</h3><p class="text">${esc(L.what)}</p></div><div><h3>How to read it</h3><p class="text">${esc(L.read)}</p></div>
+    ${hLessonVisual(L)}
+    ${now ? `<div class="box"><b style="font:700 15px var(--cond)">Blackhawks right now</b><p class="text" style="margin-top:4px">${esc(now)}</p></div>` : ''}</section>`;
+  h += `<section class="card"><h2>Your task for the next game</h2><p class="text" style="margin-top:8px">${esc(L.task)}</p>
+    <div class="check"><input type="checkbox" id="ldone" data-act="done" data-v="${i}"${hdone.has(i) ? ' checked' : ''}><label for="ldone">Mark lesson as done</label></div>
+    ${i < HLESSONS.length - 1 ? `<button class="btn" data-act="lesson" data-v="${i + 1}">Next: ${esc(HLESSONS[i + 1].t)}</button>` : ''}</section>`;
+  h += `<section class="card"><h2>Glossary</h2><dl class="gloss">${HGLOSSARY.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>`;
+  return h;
+}
+
 // ---------- render + events ----------
+let AXES0 = null, PMETRICS0 = null;
+function use() {
+  if (!AXES0) { AXES0 = AXES; PMETRICS0 = PMETRICS; }
+  if (isHockey()) { D = HD; AXES = HD?.axes || AXES0; PMETRICS = HD?.players?.labels || PMETRICS0; PL = PLH; }
+  else { D = FD; AXES = FD?.axes || AXES0; PMETRICS = FD?.players?.labels || PMETRICS0; PL = PLF; }
+}
 function render() {
+  use();
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.v === S.tab ? 'page' : 'false'));
-  if (!D) return;
+  document.querySelectorAll('[data-act="sport"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.sport)));
+  document.getElementById('tab-games').textContent = isHockey() ? 'Games' : 'Matches';
+  document.getElementById('tab-focus').textContent = isHockey() ? 'Blackhawks' : (FD?.focus?.short || 'United').split(' ').pop();
+  if (!D) { if (isHockey() && hockeyTried) view.innerHTML = '<p class="empty">The hockey Lab data is not ready yet. It is built on the next update run, usually within 15 minutes. Then refresh this page.</p>'; return; }
   stamp.textContent = D.generatedAt ? `Updated ${ago(D.generatedAt)}` : '';
-  if (D.focus) document.getElementById('tab-focus').textContent = D.focus.short.split(' ').pop();
+  if (isHockey()) {
+    if (!D.leagues?.length) { view.innerHTML = '<p class="empty">The hockey Lab data is not ready yet.</p>'; return; }
+    view.innerHTML = ({ united: hUnited, teams: hTeams, matches: hGames, players: hPlayers, learn: hLearn }[S.tab] || hUnited)();
+    view.querySelectorAll('.chips').forEach(c => { const a = c.querySelector('[aria-pressed="true"]'); if (a) c.scrollLeft = Math.max(0, a.offsetLeft - c.offsetLeft - (c.clientWidth - a.offsetWidth) / 2); });
+    return;
+  }
   if (!D.leagues?.length) { view.innerHTML = '<p class="empty">The Lab data is not ready yet. It is fetched on the next update run, usually within 15 minutes.</p>'; return; }
   view.innerHTML = ({ united: viewUnited, teams: viewTeams, matches: viewMatches, players: viewPlayers, learn: viewLearn }[S.tab] || viewUnited)();
   view.querySelectorAll('.chips').forEach(c => { const a = c.querySelector('[aria-pressed="true"]'); if (a) c.scrollLeft = Math.max(0, a.offsetLeft - c.offsetLeft - (c.clientWidth - a.offsetWidth) / 2); });
@@ -747,6 +1099,12 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, v = b.dataset.v;
   if (a === 'tab') go(v);
+  else if (a === 'sport') { if (S.sport !== v) { S.sport = v; S.team = null; save(); render(); window.scrollTo(0, 0); } }
+  else if (a === 'hgame') { S.hgame = v; render(); }
+  else if (isHockey() && a === 'league') { S.hleague = v; S.team = null; save(); render(); }
+  else if (isHockey() && a === 'compare') { const t = team(v); S.hleague = t?.lg || S.hleague; S.team = v; go('teams'); }
+  else if (isHockey() && a === 'lesson') { S.hlesson = +v; S.tab = 'learn'; save(); render(); window.scrollTo(0, 0); }
+  else if (isHockey() && a === 'setA') { S.hpa = v; S.hpb = null; S.tab = 'players'; render(); window.scrollTo(0, 0); }
   else if (a === 'league') { S.league = v; S.team = null; save(); render(); }
   else if (a === 'team') { S.team = v; render(); const sel = document.getElementById('teampick'); if (sel) sel.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   else if (a === 'compare') { const t = team(v); S.league = t?.lg || S.league; S.team = v; go('teams'); }
@@ -758,20 +1116,26 @@ document.addEventListener('click', (e) => {
 document.addEventListener('change', (e) => {
   const t = e.target;
   if (t.dataset.act === 'teampick') { S.team = t.value; render(); }
-  else if (t.dataset.act === 'pick') { const p = PL.find(x => x.label === t.value); if (p) { S[t.dataset.k] = p.id; render(); } }
-  else if (t.dataset.act === 'done') { const k = +t.dataset.v; if (t.checked) done.add(k); else done.delete(k); store.set('lessons', [...done]); render(); }
+  else if (t.dataset.act === 'pick') { const p = PL.find(x => x.label === t.value); if (p) { S[t.dataset.k] = p.id; if (t.dataset.k === 'hpa') S.hpb = null; render(); } }
+  else if (t.dataset.act === 'done') { const set = isHockey() ? hdone : done; const k = +t.dataset.v; if (t.checked) set.add(k); else set.delete(k); store.set(isHockey() ? 'hlessons' : 'lessons', [...set]); render(); }
 });
 
 async function getJSON(url) { const r = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }
-async function load() {
-  const cached = store.get('data', null);
-  try { D = await getJSON('lab/data.json'); try { store.set('data', D); } catch { /* too big for storage */ } }
-  catch { D = cached; if (!D) { view.innerHTML = '<p class="empty">The Lab data is not ready yet. It is fetched on the next update run, usually within 15 minutes. Then refresh this page.</p>'; return; } }
-  try { ST = await getJSON('lab/studio.json'); } catch { ST = null; }
-  if (D.axes) AXES = D.axes;
-  if (D.players?.labels) PMETRICS = D.players.labels;
-  PL = decodePlayers(D.players);
+async function loadHockey() {
+  try { HD = await getJSON('lab/hockey.json'); } catch { HD = null; }
+  hockeyTried = true;
+  PLH = HD ? decodePlayers(HD.players) : [];
   render();
+}
+async function load() {
+  const hp = loadHockey();
+  const cached = store.get('data', null);
+  try { FD = await getJSON('lab/data.json'); try { store.set('data', FD); } catch { /* too big for storage */ } }
+  catch { FD = cached; if (!FD && !isHockey()) { view.innerHTML = '<p class="empty">The Lab data is not ready yet. It is fetched on the next update run, usually within 15 minutes. Then refresh this page.</p>'; await hp; return; } }
+  try { ST = await getJSON('lab/studio.json'); } catch { ST = null; }
+  PLF = FD ? decodePlayers(FD.players) : [];
+  render();
+  await hp;
 }
 render();
 load();
