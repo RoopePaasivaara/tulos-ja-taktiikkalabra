@@ -5,6 +5,7 @@
 
 import { writeFile } from 'node:fs/promises';
 import { FOOTBALL_LEAGUES, FAVORITES, FEEDS, ESPN_NEWS, KEYWORDS, LIIGA_GAMES } from './config.mjs';
+import { buildGameDetails } from './game-details.mjs';
 
 const OUT = process.argv[2] || 'data.json';
 const NOW = new Date();
@@ -469,11 +470,11 @@ function liigaName(t) {
 async function buildLiiga() {
   const y = NOW.getUTCFullYear(), m = NOW.getUTCMonth() + 1;
   const seasonGuess = m >= 7 ? y + 1 : y;
-  let raw = null;
+  let raw = null, usedSeason = null;
   for (const s of [seasonGuess, seasonGuess - 1]) {
     raw = await track(`Liiga games ${s}`, () => fetchJSON(`https://liiga.fi/api/v2/games?tournament=runkosarja&season=${s}`));
     const arr = Array.isArray(raw) ? raw : raw?.games || raw?.data || [];
-    if (arr.length) { raw = arr; break; }
+    if (arr.length) { raw = arr; usedSeason = s; break; }
     raw = null;
   }
   if (!raw) return null;
@@ -519,6 +520,7 @@ async function buildLiiga() {
   const showFrom = NOW.getTime() - 8 * DAY, showTo = NOW.getTime() + 10 * DAY;
   return {
     games: games.filter(g => { const t = new Date(g.t).getTime(); return t >= showFrom && t <= showTo; }),
+    season: usedSeason,
     standings: table.map(({ res, ...r }) => r),
     hot: hc.slice(0, 3), cold: hc.slice(-3).reverse(),
     _all: games, _table: table,
@@ -736,6 +738,12 @@ async function main() {
   const ok = status.filter(s => s.ok).length;
   console.log(`Done: ${ok}/${status.length} sources ok, ${news.length} news items, ${insights.length} insights. Wrote ${OUT} (${Math.round(JSON.stringify(data).length / 1024)} kB)`);
   for (const s of status.filter(s => !s.ok)) console.log(`  failed: ${s.name} (${s.error})`);
+
+  // klikattavat ottelunäkymät: _site/games/*.json
+  try {
+    const r = await buildGameDetails({ data, outDir: process.env.SITE_DIR || '_site', fetchJSON, now: NOW });
+    console.log(`Game details: ${r.built} built, ${r.reused} reused from the live site, ${r.failed} failed (${r.total} games)`);
+  } catch (e) { console.log('Game details failed:', e.message); }
 }
 
 main().catch(e => { console.error(e); process.exit(1); });
