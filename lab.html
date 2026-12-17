@@ -153,6 +153,52 @@ svg text { font-family: var(--body); }
 .check { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px; border-radius: 10px; background: var(--ice); margin-top: 12px; }
 .check input { width: 20px; height: 20px; accent-color: var(--pitch); }
 .check label { font-weight: 600; }
+.lvbars { display: grid; gap: 6px; margin-top: 10px; }
+.lvbars > div { display: grid; grid-template-columns: minmax(0, 1.4fr) 1fr 34px; gap: 8px; align-items: center; font-size: 13px; }
+.lvbars i { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; } .lvbars u { display: block; height: 100%; background: var(--pitch); }
+.lvbars b { font: 700 13px var(--cond); text-align: right; }
+.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+.tool { text-align: left; padding: 12px; border-radius: 12px; background: var(--board-2); border: 1px solid var(--line); color: var(--ink); cursor: pointer; }
+.tool b { display: block; font: 700 16px var(--cond); } .tool span { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+.lslist { display: grid; margin-top: 8px; }
+.lsrow { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: center; text-align: left; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: 600 15px var(--body); cursor: pointer; }
+.lsrow:last-child { border-bottom: 0; }
+.lsrow i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); font: 700 13px/18px var(--body); text-align: center; color: #fff; font-style: normal; }
+.lsrow.done i { background: var(--pitch); border-color: var(--pitch); }
+.lsrow small { display: block; font: 500 12px var(--body); color: var(--muted); margin-top: 2px; }
+.spot { margin: 8px 0 0; padding-left: 20px; font-size: 15px; line-height: 1.5; } .spot li { margin-bottom: 6px; }
+.say { font-size: 15px; line-height: 1.5; margin: 8px 0 0; padding-left: 12px; border-left: 3px solid var(--pitch); font-style: italic; }
+.qz { margin-top: 14px; } .qopts { display: grid; gap: 6px; margin: 8px 0 6px; }
+.qopt { text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--board); color: var(--ink); font: 500 15px var(--body); cursor: pointer; }
+.qopt.ok { background: var(--pos-soft); border-color: var(--pitch); font-weight: 700; } .qopt.bad { background: var(--hot-soft); border-color: var(--hot); }
+.qopt:disabled { cursor: default; opacity: 1; }
+.navrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .navrow .btn { margin-top: 10px; } .btn:disabled { opacity: .45; }
+.xgsvg { width: 100%; max-width: 520px; display: block; margin: 8px auto 0; cursor: crosshair; touch-action: manipulation; border-radius: 10px; }
+.xgctl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; font-size: 13px; }
+.xgctl label { display: grid; gap: 3px; color: var(--muted); } .xgctl label.ck { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
+.xgctl select { padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--board); color: var(--ink); font: 500 14px var(--body); }
+.xgbig { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; } .xgbig b { font: 700 44px/1 var(--cond); color: var(--hot); } .xgbig span { font-size: 14px; color: var(--muted); }
+.simrow { display: grid; gap: 4px; margin-top: 10px; font-size: 13px; } .simrow label { display: grid; grid-template-columns: 80px 1fr 40px; gap: 8px; align-items: center; color: var(--muted); }
+.simrow output { font: 700 15px var(--cond); color: var(--ink); text-align: right; }
+.gd2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+.gdb { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; height: 90px; align-items: end; margin-top: 4px; }
+.gdb > div { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; } .gdb i { width: 100%; border-radius: 3px 3px 0 0; min-height: 1px; } .gdb span { font: 600 11px var(--cond); color: var(--muted); }
+.board { width: 100%; display: block; margin-top: 10px; border-radius: 10px; }
+.board .bp { transition: transform .75s cubic-bezier(.4, 0, .2, 1); }
+.bcap { margin-top: 8px; min-height: 3em; }
+.fcard { display: grid; place-items: center; gap: 10px; width: 100%; min-height: 180px; margin-top: 10px; padding: 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--board-2); color: var(--ink); cursor: pointer; text-align: center; }
+.fcard b { font: 700 26px var(--cond); } .fcard span { font-size: 16px; line-height: 1.45; } .fcard.flip { background: var(--pos-soft); }
+.nbclock { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 10px; } .nbclock b { font: 700 28px var(--cond); margin-right: 6px; }
+.nbside { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.nbside > div { border-radius: 12px; padding: 8px; border: 2px solid var(--line); cursor: pointer; }
+.nbside > div.b[aria-pressed="true"] { border-color: var(--pos); background: var(--pos-soft); } .nbside > div.r[aria-pressed="true"] { border-color: var(--mun); background: var(--mun-soft); }
+.nbside input { width: 100%; border: 0; background: transparent; font: 700 16px var(--cond); color: var(--ink); } .nbside small { font-size: 11px; color: var(--muted); }
+.nbtitle { flex: 1; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; font: 700 18px var(--cond); color: var(--ink); padding: 4px 0; }
+.nbtags { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin-top: 6px; }
+.nbtag { display: grid; gap: 3px; text-align: left; padding: 10px; min-height: 58px; border-radius: 10px; border: 1px solid var(--line); background: var(--board); color: var(--ink); font: 600 14px var(--body); cursor: pointer; }
+.nbtag:active { transform: scale(.97); background: var(--board-2); } .nbtag small { font-size: 12px; color: var(--muted); } .nbtag .cb { color: var(--pos); } .nbtag .cr { color: var(--mun); }
+.nbrep { margin-top: 12px; } .nbrep pre { white-space: pre-wrap; font: 14px/1.5 var(--body); margin: 8px 0 0; }
+details summary { cursor: pointer; list-style: none; } details summary::-webkit-details-marker { display: none; }
 .gloss dt { font: 700 15px var(--cond); margin-top: 12px; }
 .gloss dd { margin: 2px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
 details.src { font-size: 13px; color: var(--muted); }
@@ -225,7 +271,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('rpl.' + k, JSON.stringify(v)); } catch { /* blocked */ } },
 };
 const S = Object.assign({ sport: 'football', tab: 'united', league: null, team: null, match: null, side: 'us', pa: null, pb: null, lesson: 0, hleague: 'NHL', hgame: null, hpa: null, hpb: null, hlesson: 0 }, store.get('state', {}));
-const save = () => store.set('state', { sport: S.sport, tab: S.tab, league: S.league, lesson: S.lesson, side: S.side, hleague: S.hleague, hlesson: S.hlesson });
+const save = () => store.set('state', { sport: S.sport, tab: S.tab, league: S.league, lesson: S.lesson, side: S.side, hleague: S.hleague, hlesson: S.hlesson, lv: S.lv, hlv: S.hlv, nbf: S.nbf, nbh: S.nbh });
 let D = null, ST = null, PL = [], FD = null, HD = null, PLF = [], PLH = [], hockeyTried = false;
 let done = new Set(store.get('lessons', []));
 let hdone = new Set(store.get('hlessons', []));
@@ -432,7 +478,7 @@ function viewUnited() {
     ${lineChart([{ vals: F.trend.xga, color: 'var(--hot)', dash: true }, { vals: F.trend.xg, color: 'var(--pitch)' }], { label: 'Rolling xG for and against', xLabels: n > 2 ? [[0, 'GW1'], [Math.floor((n - 1) / 2), `GW${Math.floor((n - 1) / 2) + 1}`], [n - 1, `GW${n}`]] : [] })}
     <div class="legend"><span><i class="sw" style="background:var(--pitch)"></i>xG for ${f(F.trend.xg.at(-1))}</span><span><i class="sw" style="border-top:3px dashed var(--hot);height:0"></i>xG against ${f(F.trend.xga.at(-1))}</span></div></section>`;
 
-  h += `<section class="card"><div class="row"><h2>Tactical fingerprint</h2><button class="link" data-act="lesson" data-v="2">How to read</button></div>
+  h += `<section class="card"><div class="row"><h2>Tactical fingerprint</h2><button class="link" data-act="lesson" data-v="f-pattern">How to read</button></div>
     <p class="sub">Percentile against the ${esc(lg.name)}. The dashed ring is the league average.</p>
     ${radar([{ p: F.p, color: 'var(--mun)' }], { label: `${F.team} fingerprint` })}
     <div class="box" style="margin-top:8px"><span class="styletag">${esc(F.style)}</span><p class="text" style="margin-top:8px">${esc(F.read)}</p></div></section>`;
@@ -721,7 +767,7 @@ function lessonNow(L) {
   }
   return '';
 }
-function viewLearn() {
+function viewLearnOld() {
   const i = Math.min(Math.max(0, S.lesson | 0), LESSONS.length - 1), L = LESSONS[i];
   let h = `<section class="card span"><div class="row"><b style="font:700 17px var(--cond)">Your learning path</b><span class="note">${done.size} of ${LESSONS.length} done</span></div>
     <div class="prog" aria-hidden="true">${LESSONS.map((_, k) => `<i class="${done.has(k) ? 'done' : k === i ? 'cur' : ''}"></i>`).join('')}</div></section>`;
@@ -879,7 +925,7 @@ function hUnited() {
   if (F.onice?.fwd?.length || F.onice?.def?.length) {
     const tbl = (rows, label) => `<table class="t"><thead><tr><th scope="col" class="l" style="width:46%">${label}</th><th scope="col" class="r" style="width:18%">Shots</th><th scope="col" class="r" style="width:18%">CF%</th><th scope="col" class="r" style="width:18%">xGF%</th></tr></thead><tbody>
       ${rows.map(r => `<tr><th scope="row" class="l" style="font-weight:600">${esc(r.names.join(' – '))}</th><td class="r" style="white-space:nowrap">${r.cf}–${r.ca}</td><td class="r">${pct1(r.cfp)}</td><td class="r ${r.xgp >= 0.55 ? 'pos' : r.xgp <= 0.45 ? 'neg' : ''}"><b>${pct1(r.xgp)}</b></td></tr>`).join('')}</tbody></table>`;
-    h += `<section class="card"><div class="row"><h2>Lines and pairs</h2><button class="link" data-act="lesson" data-v="0">Lesson</button></div><p class="sub">From the NHL’s shift data: 5v5 shot attempts and expected goals while each trio or pair is on the ice together, ${F.onice.games} games. Sorted by how often they play together.</p>
+    h += `<section class="card"><div class="row"><h2>Lines and pairs</h2><button class="link" data-act="lesson" data-v="h-lines">Lesson</button></div><p class="sub">From the NHL’s shift data: 5v5 shot attempts and expected goals while each trio or pair is on the ice together, ${F.onice.games} games. Sorted by how often they play together.</p>
       ${F.onice.fwd.length ? `<h3>Forward lines</h3>${tbl(F.onice.fwd, 'Line')}` : ''}${F.onice.def.length ? `<h3 style="margin-top:12px">Defence pairs</h3>${tbl(F.onice.def, 'Pair')}` : ''}
       <p class="note" style="margin-top:8px">Above 50% means the Blackhawks out-shoot or out-chance the opponent with them on the ice.</p></section>`;
   }
@@ -1061,7 +1107,7 @@ function hLessonNow(L) {
   }
   return '';
 }
-function hLearn() {
+function hLearnOld() {
   const i = Math.min(Math.max(0, S.hlesson | 0), HLESSONS.length - 1), L = HLESSONS[i];
   let h = `<section class="card span"><div class="row"><b style="font:700 17px var(--cond)">Your hockey learning path</b><span class="note">${hdone.size} of ${HLESSONS.length} done</span></div>
     <div class="prog" aria-hidden="true">${HLESSONS.map((_, k) => `<i class="${hdone.has(k) ? 'done' : k === i ? 'cur' : ''}"></i>`).join('')}</div></section>`;
@@ -1077,6 +1123,1156 @@ function hLearn() {
   h += `<section class="card"><h2>Glossary</h2><dl class="gloss">${HGLOSSARY.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>`;
   return h;
 }
+
+// ---------- Learn: course content ----------
+// Lesson: { id, lv, t, min, body: [[heading, text]], visual?, now?, tool?, spot: [], say: [], frame?, quiz: [[q, [options], correct, why]] }
+const LEARN_F_LEVELS = ['Reading the numbers', 'The phases of play', 'Patterns and tactics', 'Analyse and explain'];
+const LEARN_H_LEVELS = ['Reading the numbers', 'Structure and systems', 'Special teams and situations', 'Analyse and explain'];
+
+const LEARN_F = [
+  // ---- level 1 ----
+  { id: 'f-xg', lv: 0, t: 'Expected goals (xG)', min: 4, visual: 'shotsSeason', now: 'xg',
+    body: [
+      ['The idea', `Every shot gets a number between 0 and 1: the chance that an average player scores it. The number comes from thousands of earlier shots taken from similar spots in similar situations. A penalty is worth about 0.76, a tap-in from two metres 0.6 or more, a shot from 25 metres around 0.03.`],
+      ['Adding it up', `Add the xG of all shots and you get a team’s expected goals for the match. 2.4 xG means that chances like these produce about 2.4 goals on average. It does not mean the team should have scored exactly 2.4. It means a team creating that much usually scores two or three.`],
+      ['Why it matters', `Goals are rare, so the score is a noisy summary of a game. xG counts every chance, not just the ones that went in, which makes it a better guide to how the game was played and to what is likely to happen next.`],
+    ],
+    spot: ['Rate each big chance in your head: is it closer to 0.05, 0.2 or 0.5?', 'Notice how many shots come from outside the box. They add volume but little xG.', 'After a goal, ask: was it a high-xG chance or a low-xG shot that went in?'],
+    say: ['“They had more shots, but most were from distance. On chances, it was closer than the shot count says.”', '“That was a 0.5 chance at least: central, six yards out, keeper already down.”'],
+    quiz: [
+      ['A team wins 1–0 with 0.4 xG against 2.1 xG. What is the fairest summary?', ['They deserved to win', 'They were outplayed on chances but won', 'xG proves the referee was wrong', 'Both teams were equal'], 1, 'xG measures chance quality, not the result. The winners created far less.'],
+      ['Roughly what is a penalty worth?', ['0.30', '0.50', '0.76', '0.95'], 2, 'About three in four penalties are scored, so roughly 0.76.'],
+      ['Ten shots of 0.05 xG each add up to…', ['0.05', '0.5', '5', '10'], 1, '10 × 0.05 = 0.5 expected goals.'],
+    ] },
+  { id: 'f-xgcalc', lv: 0, t: 'How xG is calculated', min: 6, tool: 'xgcalc',
+    body: [
+      ['Collect shots', `A model starts from a big pile of past shots: hundreds of thousands of them, each with where it was taken from, how (foot or head), what kind of pass set it up, and whether it went in.`],
+      ['Find what matters', `The model looks for the features that separate goals from misses. The two biggest are distance to goal and the angle: how much of the goal mouth the shooter can see. Then come body part (headers score less), the type of assist (through balls and cut-backs are good, crosses are harder), whether it was a fast break, a rebound or a set piece.`],
+      ['Turn it into a probability', `A common method is logistic regression. Each feature adds or subtracts points from a score called the log-odds. The score is then squeezed into a probability between 0 and 1 with the formula p = 1 / (1 + e^−score). Modern models use machine learning (for example gradient boosting) and extra details such as defender and goalkeeper positions, but the logic is the same.`],
+      ['Calibration', `A good model is calibrated: over many shots, the xG adds up to the goals actually scored. If shots rated 0.1 go in about one time in ten, the model is honest. The calculator below is a simple teaching model built on the same idea. Tap the pitch to move the shot and watch each term change.`],
+    ],
+    spot: ['For a shot, name the two biggest factors: distance and angle.', 'Notice headers: even good headers from 10 metres are usually under 0.15.', 'Cut-backs from the byline lead to central, close shots. That is why coaches love them.'],
+    say: ['“Same distance, but from a tight angle he sees half the goal. That shot is worth far less.”', '“Cut-back instead of a cross: the shot comes from the penalty spot with his foot, not a header under pressure.”'],
+    quiz: [
+      ['Which two features matter most in almost every xG model?', ['Shooter’s salary and fame', 'Distance and angle to goal', 'Weather and pitch', 'Minute of the match'], 1, 'Location dominates: how far and how much of the goal is visible.'],
+      ['What does calibration mean?', ['The model uses machine learning', 'Over many shots, the xG adds up to the real goals', 'Every shot is rated 0.1', 'The model knows the shooter'], 1, 'A calibrated model’s probabilities match real outcomes on average.'],
+      ['Why is a header from 8 metres worth less than a shot with the foot from 8 metres?', ['Headers are not counted', 'Headers are scored less often from the same spot', 'Referees disallow headers', 'It isn’t'], 1, 'Historically, headers convert far less often, so the model subtracts from the score.'],
+    ] },
+  { id: 'f-xguse', lv: 0, t: 'Using xG well', min: 5, tool: 'xgwin',
+    body: [
+      ['One game is a small sample', `A single match has maybe 25 shots. Luck still decides a lot. Use match xG to describe the game, not to prove who is better. Over 10 or more games the noise settles and xG starts to tell you about the team.`],
+      ['Same xG, different shape', `Two teams can both have 2.0 xG: one from 20 shots of 0.1, the other from three big chances of about 0.67. The second team scores at least once about 96% of the time, the first only about 88%, because ten-percent shots miss so often. The many-shots team has a wider spread: more blanks, but also more chance of a big score. Quality is more reliable than quantity. The simulator below lets you test it.`],
+      ['Variants you will see', `npxG removes penalties, so it is fairer for open play. xGOT (on-target xG) rates only shots on target and includes where in the goal they went, which says more about the shooter and the goalkeeper. xA is the xG of the shots a player sets up. xPts converts a match’s chances into expected points.`],
+      ['Common traps', `Do not add up xG from both teams to rate entertainment. Do not compare xG from different providers: each model is built differently. And remember score effects: a team that leads early often concedes more xG because it sits back.`],
+    ],
+    spot: ['When a team leads early, watch whether they keep attacking or sit back. It changes the xG.', 'Count big chances (roughly 0.3+) rather than all shots.'],
+    say: ['“On xG it was 1.6 to 0.9, but the 1.6 includes a penalty. Without it, the open play was even.”', '“One game, so I would not read too much into it, but it fits their last five: they keep creating little.”'],
+    quiz: [
+      ['Both teams have 2.0 xG. Which one fails to score more often?', ['20 shots of 0.1 each', '3 chances of about 0.67', 'Exactly the same', 'Impossible to say'], 0, 'Blank chance: 0.9^20 ≈ 12% against (1/3)^3 ≈ 4%. Many small chances are less reliable.'],
+      ['What does npxG remove?', ['Headers', 'Penalties', 'Shots from distance', 'Own goals'], 1, 'Non-penalty xG leaves penalties out.'],
+      ['After how many games does team xG start to tell you more than luck?', ['One', 'Three', 'Around ten or more', 'Never'], 2, 'Rough rule: ten-plus games before patterns are reliable.'],
+    ] },
+  { id: 'f-shots', lv: 0, t: 'Where shots come from', min: 4, visual: 'box', now: 'box',
+    body: [
+      ['Location is everything', `Shots from inside the box, and especially from the central area between the posts, are worth far more than shots from distance. The six-yard box and the area around the penalty spot produce most goals.`],
+      ['Style shows in shot maps', `Teams that work the ball into the box take fewer but better shots. Teams that shoot from range rack up shots but little xG. A team that takes 18 shots but 10 from outside the box is often frustrated, not dominant.`],
+    ],
+    spot: ['Note where each shot comes from: inside or outside the box, central or wide.', 'Watch what the defence allows: do they block the centre and force shots from wide?'],
+    say: ['“They are shooting from 25 yards because they can’t get into the box. That is a sign the low block is working.”'],
+    quiz: [
+      ['Which shot is usually worth most?', ['Central, 10 metres, with the foot', '25 metres, central', 'Tight angle near the byline', 'Header from 14 metres'], 0, 'Close and central with the foot is the classic good chance.'],
+      ['A team has 20 shots and 1.1 xG. What does it suggest?', ['Lots of low-quality shots', 'They were very unlucky', 'Their keeper was great', 'Nothing'], 0, 'Average 0.055 per shot: many from distance or bad angles.'],
+      ['Why do coaches tell players to work the ball into the box?', ['To waste time', 'Shots from there are much more likely to score', 'For corners', 'It is a rule'], 1, 'The probability per shot rises sharply inside the box.'],
+    ] },
+  { id: 'f-luck', lv: 0, t: 'Finishing, goalkeeping and luck', min: 4,
+    body: [
+      ['Goals minus xG', `If a striker scores 12 from 7 xG, he finished well, or got lucky, or both. Over a whole career a small group of elite finishers beat their xG a little every season. Most players who are far above xG in one season come back down the next.`],
+      ['Regression to the mean', `Extreme runs are usually part skill and part luck. When the luck part fades, results move back towards what the chances deserve. A team winning games with poor xG is a classic candidate to drop, and a team losing despite good xG often improves.`],
+      ['Expected points', `xPts turn the chances in every match into the points a team would earn on average. A big gap between real points and xPts is the first place to look when someone says a team is over- or under-performing.`],
+    ],
+    spot: ['When a team is on a hot streak, check whether their chances support it.', 'Watch the keeper: are the goals he concedes good chances or soft ones?'],
+    say: ['“Their results are running ahead of their chances. If nothing changes, I would expect them to cool off.”', '“He’s scoring everything at the moment, 9 goals from 4.5 xG. Great form, but that pace rarely lasts.”'],
+    quiz: [
+      ['A team has 30 points but 21 xPts. Most likely?', ['They will keep winning at this rate', 'Results are ahead of the underlying play', 'xPts is broken', 'They have the best defence'], 1, 'A gap like this usually narrows over time.'],
+      ['What is regression to the mean?', ['A tactic', 'Extreme results drifting back towards normal', 'A type of xG model', 'A training method'], 1, 'Luck does not repeat reliably, so extremes fade.'],
+      ['A striker scores 6 goals from 6.2 xG. He…', ['Finished well above average', 'Finished about as expected', 'Was very unlucky', 'Did not shoot'], 1, 'Goals match xG closely: average finishing.'],
+    ] },
+  // ---- level 2 ----
+  { id: 'f-phases', lv: 1, t: 'The four phases of play', min: 5, tool: 'board:phases',
+    body: [
+      ['A framework for everything', `Coaches split football into four phases plus set pieces: in possession, out of possession, transition after losing the ball (defensive transition) and transition after winning it (attacking transition). Almost every tactical idea belongs to one of these.`],
+      ['Questions for each phase', `In possession: how do they build up, where do they attack, how do they create chances? Out of possession: how high do they defend, do they press, how compact are they? After losing the ball: do they counter-press or retreat? After winning it: do they counter fast or keep the ball?`],
+      ['Why it helps live', `A match is chaos. The phases give you four boxes to sort what you see. After 15 minutes you should be able to say one sentence about each.`],
+    ],
+    spot: ['Every time the ball changes hands, say the phase out loud: transition.', 'After 15 minutes, write one line per phase for each team.'],
+    say: ['“In possession they build through the back three, out of possession they sit in a 5-4-1, and when they win it they go long to the striker immediately.”'],
+    frame: 'In possession they…, out of possession they…, when they lose the ball they…, when they win it they…',
+    quiz: [
+      ['The moment right after a team loses the ball is called…', ['Set piece', 'Defensive transition', 'Build-up', 'Low block'], 1, 'Defensive transition: the seconds after losing possession.'],
+      ['Which question belongs to “out of possession”?', ['How high do they defend?', 'Who takes corners?', 'Who is the target for long balls?', 'How do they celebrate?'], 0, 'Defensive height and pressing are out-of-possession questions.'],
+      ['Why use the phases when watching live?', ['To memorise formations', 'To sort what you see into clear boxes', 'To predict the score', 'Because referees do'], 1, 'The framework turns chaos into four questions.'],
+    ] },
+  { id: 'f-shape', lv: 1, t: 'Shapes: paper versus reality', min: 5, tool: 'board:shape433', now: 'gamestate',
+    body: [
+      ['Formations are starting points', `The 4-3-3 on the team sheet is how players line up at kick-off. In play, shapes change with the phase. A 4-3-3 often becomes a 3-2-5 in possession (one full-back joins midfield or the back line, wingers and an eight push high) and a 4-5-1 or 4-4-2 out of possession.`],
+      ['How to read the real shape', `Count the players. When the team has the ball in its own half, how many stay at the back? How many are in the line in front of them? How many are on the last line? When they defend, look at the lines across the pitch: two banks of four, a back five?`],
+      ['Width and height', `Notice who provides width: full-backs or wingers. Notice who stays high: one striker, or two. These choices define the team more than the number on the sheet.`],
+    ],
+    spot: ['In build-up, count the players in the first line: 2, 3 or 4?', 'Out of possession, count the players in each line.', 'Find who holds the width on each side.'],
+    say: ['“On paper a 4-3-3, but with the ball it is a 3-2-5: the left-back steps into midfield next to the six.”'],
+    frame: 'On paper…, but with the ball it is… because…',
+    quiz: [
+      ['A 4-3-3 often becomes which shape with the ball?', ['5-4-1', '3-2-5', '4-4-2', '6-3-1'], 1, 'A common in-possession shape: three at the back, two in midfield, five up front.'],
+      ['How do you find the real shape?', ['Read the team sheet', 'Count players in each line in each phase', 'Ask the commentator', 'Look at shirt numbers'], 1, 'Count the lines in each phase.'],
+      ['Who often holds the width in a 3-2-5?', ['Centre-backs', 'Wingers or wing-backs', 'The goalkeeper', 'The six'], 1, 'Wide players on the last line keep the width.'],
+    ] },
+  { id: 'f-buildup', lv: 1, t: 'Build-up', min: 5, visual: 'network', now: 'build', tool: 'board:buildup',
+    body: [
+      ['From the goalkeeper forwards', `Build-up is how a team moves the ball out of its own third. Some teams play short through the centre-backs and a dropping midfielder. Others go long to a target and play for the second ball.`],
+      ['Common short patterns', `The centre-backs split wide, a midfielder drops between them to make a back three, and the full-backs push up. This creates passing angles past the first line of the opponent’s press. The goalkeeper becomes an extra player.`],
+      ['Going long is a choice too', `Direct teams skip the risk of losing the ball near their own goal. Look for a big striker to aim at and midfielders ready to win the knock-down. It works best against high presses that leave space behind.`],
+    ],
+    spot: ['At goal kicks: short or long? Who receives?', 'Does a midfielder drop between the centre-backs?', 'When pressed, do they play through or go long?'],
+    say: ['“When Arsenal pressed with three, the six dropped in and they had four against three. They played through the press easily.”'],
+    quiz: [
+      ['Why does a midfielder drop between the centre-backs?', ['To rest', 'To create a back three and extra passing angles', 'To take penalties', 'To mark the striker'], 1, 'An extra player in the first line beats a two- or three-player press.'],
+      ['When does going long make most sense?', ['Against a high press with space behind', 'When leading 5–0', 'In the rain only', 'Never'], 0, 'A high press leaves space behind the defence.'],
+      ['What is the “second ball”?', ['The spare ball', 'The loose ball after a header or knock-down', 'A substitute', 'The second goal'], 1, 'Direct teams aim to win the loose ball after the first contest.'],
+    ] },
+  { id: 'f-press', lv: 1, t: 'Pressing and PPDA', min: 5, visual: 'press', now: 'press', tool: 'board:press442',
+    body: [
+      ['What pressing is', `Pressing is trying to win the ball back quickly by closing down the player on the ball and cutting off passes. A high press does it near the opponent’s goal.`],
+      ['Triggers', `Good pressing teams press together on a signal: a back pass to the goalkeeper, a pass into a full-back near the touchline (the line becomes an extra defender), a heavy touch, or a player receiving with his back to goal.`],
+      ['PPDA', `Passes allowed per defensive action counts how many passes the opponent makes in its own end before you tackle, intercept or foul. Around 8 is very aggressive, 15 or more means a team mostly sits back. It measures intensity, not quality.`],
+    ],
+    spot: ['Look for the trigger: what makes the whole team step up at once?', 'Count how many players press: one, two or the whole team?', 'Where do they try to win the ball: centrally or near the touchline?'],
+    say: ['“Every back pass to the keeper is the trigger. The nine curves his run to cut off one side and they trap them by the touchline.”'],
+    quiz: [
+      ['A PPDA of 8 means…', ['A very aggressive press', 'A very passive team', 'Eight goals', 'Eight shots'], 0, 'Few passes allowed before a defensive action: intense press.'],
+      ['Which is a classic pressing trigger?', ['A back pass to the goalkeeper', 'A substitution', 'Half-time', 'A throw-in to your own team'], 0, 'Back passes and passes to the touchline are common triggers.'],
+      ['Why press towards the touchline?', ['The line acts as an extra defender', 'It is safer for the referee', 'It looks better', 'Offside'], 0, 'The player near the line has fewer passing options.'],
+    ] },
+  { id: 'f-blocks', lv: 1, t: 'High, mid and low blocks', min: 4, tool: 'board:blocks',
+    body: [
+      ['The block', `When a team defends without pressing all over the pitch, it sets up in a block: compact lines that move together. The height of the block is where the back line and the midfield sit.`],
+      ['Three heights', `A high block defends near halfway or higher and squeezes the space, but leaves room behind. A mid block waits around the middle third and steps in when the ball enters. A low block sits deep near its own box and protects the space behind.`],
+      ['Compactness', `The distance between the back line and the front line tells you how compact a team is. Around 30–35 metres is compact. When it stretches, gaps open between the lines for the opponent’s number 10.`],
+    ],
+    spot: ['Where is their back line when the opponent has the ball in midfield?', 'Is the team compact or are there gaps between the lines?'],
+    say: ['“They drop into a low block as soon as they lose it. City have the ball but nowhere to go between the lines.”'],
+    quiz: [
+      ['What is the main risk of a high block?', ['Space behind the defence', 'Too many corners', 'Players get tired of standing', 'None'], 0, 'A high line leaves space for balls in behind.'],
+      ['A low block sits…', ['In the opponent’s half', 'Near its own penalty box', 'Only on the left', 'Around halfway'], 1, 'Low blocks defend close to their own goal.'],
+      ['What opens when a team is not compact?', ['Gaps between the lines', 'More corners', 'Offside traps', 'Nothing'], 0, 'Space between midfield and defence is where playmakers thrive.'],
+    ] },
+  { id: 'f-territory', lv: 1, t: 'Territory and field tilt', min: 3, visual: 'territory', now: 'territory',
+    body: [
+      ['Who pins whom', `Territory is about where the game is played. Possession alone can mislead: a team can pass sideways at the back for minutes. Field tilt and deep completions count the action near the opponent’s goal.`],
+      ['How to read it', `A share above 60% of the final-third passes means a team camps in the opponent’s half. Combined with chances, it shows whether that pressure leads anywhere.`],
+    ],
+    spot: ['Where is most of the play: their half or ours?', 'When one team has the ball, is it in dangerous areas or just safe ones?'],
+    say: ['“Sixty percent possession, but most of it was in their own half. Field tilt was close to even.”'],
+    quiz: [
+      ['Why can possession mislead?', ['It counts passes anywhere, even harmless ones', 'It is always wrong', 'It ignores goals', 'It ignores the referee'], 0, 'Safe passes at the back count the same as passes near the box.'],
+      ['High field tilt means…', ['Most action happens near the opponent’s goal', 'The pitch is sloped', 'Many fouls', 'Many corners for the opponent'], 0, 'Field tilt measures territory in the attacking third.'],
+      ['Territory plus what tells you if pressure works?', ['Chances (xG)', 'Weather', 'Cards', 'Attendance'], 0, 'Territory without chances is sterile.'],
+    ] },
+  // ---- level 3 ----
+  { id: 'f-transitions', lv: 2, t: 'Transitions and counter-pressing', min: 5, visual: 'counterpress', now: 'counters', tool: 'board:counterpress',
+    body: [
+      ['The most chaotic seconds', `When the ball changes hands, both teams are out of shape. Many goals come from these moments. Teams prepare for them as much as for build-up.`],
+      ['Counter-press or retreat', `After losing the ball, a team can swarm the ball straight away (counter-press, ideally winning it back within about five seconds) or drop back into shape. Counter-pressing works when players are close to each other at the moment of loss.`],
+      ['Counter-attack', `After winning the ball, a team can break fast before the opponent is set. Look at what the first pass is: forward and into space, or backwards to keep it?`],
+    ],
+    spot: ['After each loss of the ball, count: do two or three players hunt it immediately?', 'After each win of the ball, is the first pass forward?'],
+    say: ['“Liverpool won it back within five seconds three times in the first twenty minutes, every time near the box. That is where the chances came from.”'],
+    quiz: [
+      ['Counter-pressing works best when…', ['Players are close together when the ball is lost', 'The team is 5–0 up', 'It is raining', 'The keeper has the ball'], 0, 'Short distances let several players attack the ball at once.'],
+      ['Roughly how fast should a counter-press win the ball?', ['Within about 5 seconds', 'Within a minute', 'Before half-time', 'Speed does not matter'], 0, 'After a few seconds the opponent escapes and the team should drop.'],
+      ['A counter-attack aims to…', ['Attack before the opponent is organised', 'Keep the ball for a long time', 'Win a corner', 'Waste time'], 0, 'Fast attacks hit a disorganised defence.'],
+    ] },
+  { id: 'f-rest', lv: 2, t: 'Rest defence', min: 4, tool: 'board:rest',
+    body: [
+      ['Defending while attacking', `Rest defence is the group of players who stay behind the ball while the team attacks. Their job is to stop counter-attacks before they start.`],
+      ['Common shapes', `A 3+2 (three defenders and two midfielders) or 2+3 sits behind the attack. The number depends on how many attackers the opponent leaves up front. If they keep two strikers high, you need at least three behind.`],
+      ['What goes wrong', `When full-backs and midfielders all join the attack, the rest defence becomes thin and one long ball beats it. Teams that get hit on the counter often have a rest-defence problem, not a pace problem.`],
+    ],
+    spot: ['When the team attacks, count the players behind the ball.', 'How many attackers does the opponent leave up front?'],
+    say: ['“Only two stayed back when both full-backs went forward. One ball over the top and it was two against two.”'],
+    quiz: [
+      ['Rest defence is…', ['Players behind the ball while attacking', 'A rest day', 'The bench', 'A low block'], 0, 'It protects against counters during attacks.'],
+      ['The opponent keeps two strikers high. A safe rest defence has at least…', ['One player', 'Three players', 'Zero players', 'Six players'], 1, 'Keep at least one more than their attackers.'],
+      ['A team keeps conceding counters. A likely cause?', ['Thin rest defence', 'Too many corners', 'Bad kit', 'Too much possession'], 0, 'Too few behind the ball.'],
+    ] },
+  { id: 'f-overload', lv: 2, t: 'Half-spaces and overloads', min: 5, tool: 'board:overload',
+    body: [
+      ['Five lanes', `Coaches split the pitch into five vertical lanes: two wide lanes, two half-spaces and the centre. The half-spaces, between the wing and the middle, are valuable: a player there can pass in every direction and shoot or cross.`],
+      ['Overload to isolate', `A team crowds one side with four or five players to draw the opponent across. Then it switches the ball quickly to the other side, where a winger is one against one. This is overload to isolate.`],
+      ['Rotations', `When a winger moves inside and the full-back runs outside, defenders must decide who to follow. Those moments create the gaps.`],
+    ],
+    spot: ['Which side do they crowd first?', 'Watch for the switch: who is waiting alone on the far side?', 'Who receives in the half-space between the lines?'],
+    say: ['“They load the left with four, then switch to Saka who is one against one. That is the pattern every time.”'],
+    quiz: [
+      ['What is a half-space?', ['The lane between the wing and the centre', 'Half of the pitch', 'The centre circle', 'The six-yard box'], 0, 'Between wide lane and centre.'],
+      ['“Overload to isolate” means…', ['Crowd one side, then switch to a lone player on the other', 'Put all players in the box', 'Mark one player with two', 'Play long only'], 0, 'Draw the defence, then attack the isolated side.'],
+      ['Why is the half-space valuable?', ['A player there can pass, cross or shoot', 'Referees ignore it', 'It is always empty', 'It is offside'], 0, 'Many options from one spot.'],
+    ] },
+  { id: 'f-wide', lv: 2, t: 'Wide play: crosses versus cut-backs', min: 3,
+    body: [
+      ['Crosses', `A high cross from deep produces headers under pressure: low xG. Teams with a strong target and good delivery can still live on it, especially at set pieces.`],
+      ['Cut-backs', `Getting to the byline and pulling the ball back to the edge of the six-yard box or the penalty spot creates shots with the foot, facing goal, with defenders running towards their own net. These are among the best chances in football.`],
+    ],
+    spot: ['From wide areas, do they cross early or try to reach the byline?', 'Who arrives at the penalty spot for the cut-back?'],
+    say: ['“They crossed 30 times and created 0.6 xG. Getting to the byline once produced a better chance than all of it.”'],
+    quiz: [
+      ['Why are cut-backs good chances?', ['Shot with the foot, facing goal, defenders turning', 'They are always penalties', 'Keepers cannot catch them', 'They count double'], 0, 'Foot shots from central areas with the defence turning.'],
+      ['A team crosses 35 times for 0.7 xG. What does it suggest?', ['Crossing is not creating good chances', 'They were very unlucky', 'They should cross more', 'Nothing'], 0, 'Low xG per cross.'],
+      ['Who should arrive for a cut-back?', ['A runner at the penalty spot or edge of the six-yard box', 'The goalkeeper', 'Nobody', 'The referee'], 0, 'Late runners meet the pull-back.'],
+    ] },
+  { id: 'f-roles', lv: 2, t: 'Player roles', min: 5,
+    body: [
+      ['Positions versus roles', `A position is where a player stands. A role is what he does. Two left-backs can play completely different football.`],
+      ['Roles you will hear', `Inverted full-back: steps into midfield with the ball. Wing-back: covers the whole flank in a back five. Regista or deep-lying playmaker: dictates from in front of the defence. Box-to-box midfielder: arrives in both boxes. Number 10: receives between the lines. False nine: a striker who drops deep to pull a centre-back out. Target forward: holds up long balls.`],
+      ['Why roles matter', `Most tactical changes are role changes: a full-back who starts inverting, a striker who starts dropping. Spot the role and you understand the plan.`],
+    ],
+    spot: ['Pick one player for ten minutes and describe his role, not his position.', 'Notice the striker: does he stay on the last line or drop?'],
+    say: ['“Dalot isn’t a normal right-back today. With the ball he moves into midfield next to Mainoo.”'],
+    quiz: [
+      ['A false nine…', ['Drops deep to pull a centre-back out', 'Plays in goal', 'Never touches the ball', 'Is a defender'], 0, 'He leaves the last line and creates space behind him.'],
+      ['An inverted full-back with the ball moves…', ['Into midfield', 'Into the stands', 'To the far post', 'Behind the goal'], 0, 'He steps inside.'],
+      ['Role versus position: a role is…', ['What a player does', 'Where he stands at kick-off', 'His shirt number', 'His contract'], 0, 'Roles describe tasks.'],
+    ] },
+  { id: 'f-setpieces', lv: 2, t: 'Set pieces', min: 4, visual: 'setpieces', now: 'setpieces',
+    body: [
+      ['A big share of goals', `Corners, free kicks and long throws are rehearsed moves, and in tight leagues they decide many games. Some teams take a quarter or more of their xG from set pieces.`],
+      ['What to watch', `Zonal or man marking? Where do they aim the corner: near post, far post, or short? Do they screen the goalkeeper or block runners? On defending corners, how many players stay up for the counter?`],
+    ],
+    spot: ['At each corner, note the target area and the marking style.', 'Count players left up for the counter.'],
+    say: ['“Every corner is near-post flick-on. Second time it nearly worked. The defending team has not adjusted.”'],
+    quiz: [
+      ['Zonal marking means defenders…', ['Guard areas, not players', 'Follow one player each', 'Leave the box', 'Stand on the line only'], 0, 'Each defends a zone.'],
+      ['Why leave players up when defending a corner?', ['To launch a counter and keep opponents back', 'Out of laziness', 'It is a rule', 'For the photo'], 0, 'It also forces the opponent to leave defenders back.'],
+      ['Why do set pieces matter more in close leagues?', ['Small margins decide games', 'There are more of them', 'Referees like them', 'They don’t'], 0, 'When open play is even, set pieces swing results.'],
+    ] },
+  { id: 'f-gamestate', lv: 2, t: 'Game state and score effects', min: 4, visual: 'gamestate', now: 'gamestate',
+    body: [
+      ['The score changes behaviour', `A team that leads tends to drop deeper and concede more shots. The trailing team takes more risks and pushes players forward. That is why shot counts after an early goal are misleading.`],
+      ['Read numbers by game state', `Compare xG and xGA when leading, level and trailing. A team that only creates when chasing a game is less impressive than one that creates when level.`],
+    ],
+    spot: ['After a goal, does the leading team change shape or height?', 'Does the trailing team change its rest defence to push more players up?'],
+    say: ['“They were the better side at 0–0. After going ahead they dropped into a 5-4-1 and invited pressure. The late shot count is mostly score effects.”'],
+    quiz: [
+      ['A team leads from the 10th minute and loses the shot count 8–19. Most likely?', ['Score effects: they sat back', 'They were outclassed all game', 'The stats are wrong', 'Nothing to see'], 0, 'Leading teams often concede territory on purpose.'],
+      ['Which numbers are fairest for comparing teams?', ['Those when the score is level', 'Only those when leading', 'Only the last 5 minutes', 'Half-time numbers'], 0, 'Level game state removes most score effects.'],
+      ['The trailing team usually…', ['Takes more risks', 'Sits deeper', 'Stops shooting', 'Makes no changes'], 0, 'Chasing the game means more risk.'],
+    ] },
+  // ---- level 4 ----
+  { id: 'f-live', lv: 3, t: 'Watching a match like an analyst', min: 6, tool: 'notebook',
+    body: [
+      ['Before kick-off', `Look at both line-ups and guess the shapes in and out of possession. Write two questions you want answered, for example: “Will United press their back three?” and “Who builds up for them?”`],
+      ['First 15 minutes', `Answer the four phases for both teams in one line each. Do not follow the ball all the time: when it is far away, look at the shape of the team without it.`],
+      ['Count, don’t guess', `Pick a few things and count them: long balls from the back, attacks down each side, high regains, crosses versus cut-backs. Counts turn impressions into evidence. The match notebook below does the counting with one tap per event.`],
+      ['Half-time and full-time', `At half-time, write the one thing that decides the game so far, and what a coach would change. After the game, compare your notes with the stats.`],
+    ],
+    spot: ['Use the notebook: one tap per event, both teams.', 'Every 15 minutes, write one sentence about what changed.'],
+    say: ['“After 20 minutes: United build with three, City press with two and are not getting near them. All six attacks went down the left.”'],
+    frame: 'After … minutes: [team] … (evidence: …). That means … .',
+    quiz: [
+      ['When the ball is far away, you should…', ['Look at the shape of the team without the ball', 'Check your phone', 'Only follow the ball', 'Watch the crowd'], 0, 'Off-ball shape shows the structure.'],
+      ['Why count events?', ['Counts turn impressions into evidence', 'Counting is required', 'To be fast', 'It replaces watching'], 0, 'Numbers back up what you think you saw.'],
+      ['A good half-time note contains…', ['The key factor so far and what you would change', 'The score only', 'Player ratings only', 'Nothing'], 0, 'Decide what matters and why.'],
+    ] },
+  { id: 'f-pattern', lv: 3, t: 'Finding a team’s game model', min: 5,
+    body: [
+      ['From events to patterns', `One long ball is an event. Long balls at every goal kick, aimed at the same player, followed by midfielders flooding that zone, is a pattern. A game model is the set of patterns a team repeats on purpose.`],
+      ['Where to look', `Look for things that happen again and again regardless of the score: the same build-up, the same pressing trigger, the same side for attacks, the same reaction to losing the ball. Use several games: one match can be a game plan for a single opponent.`],
+      ['Check with data', `The Lab’s team fingerprint (press, possession, directness, crosses, set pieces) is a summary of patterns over the season. If what you saw matches the fingerprint, you found the identity. If not, maybe it was a plan for that one game.`],
+    ],
+    spot: ['Write down anything you see three times in one half.', 'Compare your notes with the fingerprint on the team page.'],
+    say: ['“It wasn’t a one-off: in all five games they press the goal kick with three and force it long to the left.”'],
+    quiz: [
+      ['A pattern is…', ['Something a team repeats on purpose', 'Any single event', 'The final score', 'A formation number'], 0, 'Repeated, deliberate behaviour.'],
+      ['Why use several games?', ['One game may be a plan for that opponent', 'For fun', 'Data needs it', 'Never necessary'], 0, 'Separate identity from game plan.'],
+      ['How can you check your view of a team?', ['Compare with season data such as the fingerprint', 'Ask a friend only', 'Look at the badge', 'Count fans'], 0, 'Season data shows long-term habits.'],
+    ] },
+  { id: 'f-explain', lv: 3, t: 'Explaining what you saw', min: 5,
+    body: [
+      ['Claim, evidence, consequence', `A good analysis sentence has three parts. Claim: what happened (“United struggled to build out”). Evidence: what you saw or counted (“7 of 9 goal kicks went long and were lost”). Consequence: why it mattered (“so they rarely had the ball in City’s half”).`],
+      ['Avoid result bias', `Do not explain everything from the score. A team can play well and lose. Separate how they played from how it ended: chances, territory and control first, then finishing and luck.`],
+      ['Use plain words', `Say “they sat deep and let City have the ball” before “low block, PPDA 18”. Numbers support a sentence, they do not replace it. One number per claim is plenty.`],
+    ],
+    spot: ['For your three biggest observations, find one piece of evidence each.'],
+    say: ['“City controlled the game but created little: 68% of the ball, only 0.9 xG, because United’s back five kept the box full.”', '“The goal came from the pattern we saw all half: switch to the right, cut-back to the edge of the box.”'],
+    frame: 'Claim: … Evidence: … Consequence: …',
+    quiz: [
+      ['Which is a complete analysis sentence?', ['“They were bad.”', '“They lost.”', '“They struggled to press: City beat the first line 12 times, so United defended deep all half.”', '“PPDA 18.”'], 2, 'Claim, evidence and consequence.'],
+      ['Result bias means…', ['Explaining everything from the final score', 'Liking a team', 'Using xG', 'Watching highlights'], 0, 'The score is only one outcome of the play.'],
+      ['How many numbers per claim?', ['One is usually plenty', 'At least five', 'None ever', 'As many as possible'], 0, 'One clear number backs a claim best.'],
+    ] },
+  { id: 'f-changes', lv: 3, t: 'In-game changes', min: 4,
+    body: [
+      ['Coaches adjust', `Substitutions, a switch from a back four to a back five, a midfielder told to stay deeper: games change after 60 minutes. A good analyst notices the change and its effect.`],
+      ['How to spot a change', `After a substitution, check the shape again: count the lines. After half-time, watch the first five minutes closely. A different pressing height or build-up is the clearest signal.`],
+    ],
+    spot: ['After every substitution, recount the shape.', 'In the first five minutes after half-time, compare pressing height with the first half.'],
+    say: ['“The switch to a back five at 60 minutes stopped the crosses, but it also killed their counters. That is why the last half hour was so flat.”'],
+    quiz: [
+      ['The clearest sign of a tactical change is…', ['A different shape or pressing height', 'A new ball', 'Louder crowd', 'Rain'], 0, 'Shape and height reveal a new plan.'],
+      ['After a substitution you should…', ['Recount the shape', 'Stop watching', 'Only watch the new player', 'Check the score'], 0, 'Changes often bring a new structure.'],
+      ['When are changes most common?', ['Half-time and around the hour', 'Only in the first minute', 'Never', 'Only in cup finals'], 0, 'Coaches adjust at the break and after 60 minutes.'],
+    ] },
+];
+
+const LEARN_H = [
+  // ---- level 1 ----
+  { id: 'h-corsi', lv: 0, t: 'Shot share (Corsi)', min: 4, visual: 'cf', now: 'cf',
+    body: [
+      ['Counting attempts', `Count every shot attempt each team takes at 5-on-5: on goal, missed and blocked. Your share of all attempts is Corsi, or CF%. You cannot shoot without the puck, so it is a simple measure of who controls play.`],
+      ['Why 5-on-5', `Power plays distort numbers. Most of the game is played five against five, so analysts use that state to compare teams fairly.`],
+      ['Reading it', `Above 50% means a team has the puck more than its opponents. Good teams sit around 52–55% over a season. Over a few games, score effects matter: a team that leads sits back.`],
+    ],
+    spot: ['Count attempts for both teams in one period, including blocked shots.', 'Notice which team spends more time in the offensive zone.'],
+    say: ['“The Blackhawks were outshot 22 to 11 at five-on-five in the first two periods. They were hanging on.”'],
+    quiz: [
+      ['Corsi counts…', ['Shots on goal only', 'All shot attempts: on goal, missed and blocked', 'Goals only', 'Hits'], 1, 'All attempts.'],
+      ['Why use 5v5 numbers?', ['Power plays distort the picture', 'Referees prefer it', 'It is the only data', 'No reason'], 0, 'Special teams change shot rates.'],
+      ['A CF% of 54% over a season means…', ['The team controls play more than opponents', 'They score 54% of shots', 'They win 54% of games', 'Nothing'], 0, 'They take most of the attempts.'],
+    ] },
+  { id: 'h-xg', lv: 0, t: 'Expected goals in hockey', min: 4, visual: 'xgmap', now: 'xg',
+    body: [
+      ['Same idea, different sport', `Each unblocked shot gets a probability of going in, based on thousands of earlier shots. Distance and angle matter most, then shot type, rebounds, rushes and the manpower situation.`],
+      ['Why unblocked', `Blocked shots never reach the goalie and their location is recorded where the block happens, so most hockey models leave them out of xG.`],
+      ['Numbers to know', `An average NHL shot is worth about 0.06–0.08 xG. A rebound in the crease can be 0.3 or more. A slap shot from the blue line through no traffic is around 0.02.`],
+    ],
+    spot: ['For each chance, guess: point shot (0.02), slot shot (0.15) or rebound (0.3)?', 'Notice how often a team gets to the net front.'],
+    say: ['“They outshot Chicago 40 to 25, but most came from the points. On expected goals it was close.”'],
+    quiz: [
+      ['Which shot usually has the highest xG?', ['Rebound in the crease', 'Slap shot from the blue line', 'Shot from the corner', 'Clearing attempt'], 0, 'Rebounds near the net are very dangerous.'],
+      ['Why are blocked shots left out of xG?', ['They never reach the goalie and their location is unclear', 'They are illegal', 'They are rare', 'No reason'], 0, 'The recorded spot is the block, not the shot.'],
+      ['Rough xG of an average NHL shot?', ['0.07', '0.30', '0.50', '0.01'], 0, 'About one in fourteen shots goes in.'],
+    ] },
+  { id: 'h-xgcalc', lv: 0, t: 'How hockey xG is calculated', min: 6, tool: 'hxgcalc',
+    body: [
+      ['The ingredients', `The Lab’s NHL model reads every unblocked shot from the NHL’s play-by-play: where it was taken (x and y in feet), the shot type, whether it came within three seconds of a previous shot (rebound), whether the puck was in the neutral or defensive zone just before (rush), and the manpower.`],
+      ['The score', `Each ingredient adds to a score, the log-odds. Distance costs about 0.06 per foot and the angle a little too. A rebound adds a lot (+0.85), a rush chance and a tip-in add some. Then the score becomes a probability: p = 1 / (1 + e^−score).`],
+      ['Calibration', `Finally the model shifts every score by the same constant so that the total xG of the season matches the goals actually scored. The calculator below uses exactly the Lab’s model and its current calibration. Tap the rink to move the shot.`],
+    ],
+    spot: ['Notice how fast xG drops once the shot moves from the slot to the circles.', 'Rebounds: the first shot is low, the second one is often the big chance.'],
+    say: ['“A tip from the top of the crease is worth more than a clean wrist shot from the dot, even though the wrister looks more dangerous.”'],
+    quiz: [
+      ['In the Lab’s model, what adds the most?', ['A rebound', 'A slap shot', 'The home team', 'The period'], 0, 'Rebounds add about +0.85 to the log-odds.'],
+      ['What does calibration do?', ['Makes total xG match real goals over the season', 'Removes power plays', 'Adds blocked shots', 'Rounds numbers'], 0, 'A constant shift makes the model honest.'],
+      ['Moving a shot 10 feet further away changes the log-odds by roughly…', ['−0.6', '+2.0', '0', '−5'], 0, 'About −0.062 per foot.'],
+    ] },
+  { id: 'h-slot', lv: 0, t: 'The slot and high-danger chances', min: 4, visual: 'hd', now: 'hd',
+    body: [
+      ['The money area', `The slot is the area straight in front of the net, between the faceoff dots, up to the top of the circles. The inner slot near the crease is the most dangerous place on the ice.`],
+      ['High-danger chances', `Unblocked shots from the slot and crease are called high-danger. Teams that create many of them win more over time, even with fewer total shots.`],
+      ['How teams get there', `Passes across the slot (the goalie must move sideways), rebounds, deflections and net-front screens. Defending teams try to keep shots to the outside.`],
+    ],
+    spot: ['Count shots from the slot versus from the outside for each team.', 'Watch for cross-ice passes before shots.'],
+    say: ['“They are keeping Chicago to the outside: most shots from the points and the walls, nothing from the slot.”'],
+    quiz: [
+      ['The slot is…', ['The area in front of the net between the dots', 'The penalty box', 'Behind the net', 'The neutral zone'], 0, 'Directly in front of the goal.'],
+      ['Why are cross-slot passes dangerous?', ['The goalie has to move sideways before the shot', 'They are offside', 'They slow the game', 'They aren’t'], 0, 'Lateral movement opens the net.'],
+      ['A defending team wants opponents to shoot…', ['From the outside', 'From the slot', 'Into the crowd', 'Only on the power play'], 0, 'Outside shots are low danger.'],
+    ] },
+  { id: 'h-pdo', lv: 0, t: 'PDO and puck luck', min: 4, visual: 'pdo', now: 'pdo',
+    body: [
+      ['Shooting plus saving', `PDO adds a team’s 5v5 shooting percentage and save percentage. Average is 1.000 (for example 8% shooting plus .920 saves).`],
+      ['Why it reverts', `Over a full season almost every team ends between 0.980 and 1.020. Hot shooting and hot goaltending rarely last. A team far above 1.000 is usually riding luck and tends to come back to earth.`],
+    ],
+    spot: ['When a team scores on a weak chance, remember it in PDO terms.', 'Watch the goalie: is he stealing games?'],
+    say: ['“Their PDO is 1.035. They’re good, but they’re not this good. Expect the wins to slow down.”'],
+    quiz: [
+      ['Average PDO is about…', ['1.000', '0.500', '2.000', '0.920'], 0, 'Shooting % plus save % averages out to 1.000.'],
+      ['A team at 1.040 PDO in December most likely…', ['Will regress towards 1.000', 'Will keep rising', 'Has the best players', 'Has no goalie'], 0, 'Extreme PDO rarely holds.'],
+      ['PDO mixes which two numbers?', ['Shooting % and save %', 'Goals and assists', 'Hits and blocks', 'PP% and PK%'], 0, 'Both at 5v5.'],
+    ] },
+  { id: 'h-gsax', lv: 0, t: 'Goaltending and GSAx', min: 4, visual: 'gsax', now: 'gsax',
+    body: [
+      ['Save percentage is not enough', `Save percentage treats every shot the same. A goalie behind a leaky defence faces harder shots and looks worse than he is.`],
+      ['Goals saved above expected', `GSAx compares the goals a goalie allows with the xG of the shots he faces. Plus 10 means he stopped ten more goals than an average goalie would have.`],
+    ],
+    spot: ['Watch the goals against: were they high-danger chances or soft goals?', 'Count saves on rebounds and cross-ice passes.'],
+    say: ['“His save percentage is ordinary, but he faces the hardest shots in the league. On GSAx he is top ten.”'],
+    quiz: [
+      ['GSAx +8 means…', ['8 fewer goals allowed than expected', '8 shutouts', '8 more goals allowed', '8 wins'], 0, 'He prevented eight goals compared with average.'],
+      ['Why can save % mislead?', ['It ignores shot quality', 'It counts goals twice', 'It ignores saves', 'It doesn’t'], 0, 'Not all shots are equal.'],
+      ['A goalie with .900 save % behind a terrible defence may still be…', ['Above average on GSAx', 'The worst goalie', 'A skater', 'Injured'], 0, 'Hard shots lower save % even for good goalies.'],
+    ] },
+  { id: 'h-gdx', lv: 0, t: 'Goals versus expected goals', min: 3, visual: 'gdx', now: 'gdx',
+    body: [
+      ['Two scoreboards', `Goal difference tells you what happened. Expected goal difference tells you what usually happens with chances like those. The gap is a mix of finishing, goaltending and luck.`],
+      ['Using the gap', `Big gaps tend to shrink. A team with a good xG difference and a bad record is a good bet to improve; the opposite team is a candidate to slide.`],
+    ],
+    spot: ['After a game, compare the score with the shot map: did the better chances win?'],
+    say: ['“Goal difference −12, expected −2. Their process is fine; the goaltending has let them down.”'],
+    quiz: [
+      ['Goal difference −10, xG difference +3 suggests…', ['Bad luck or poor finishing/goaltending', 'A bad team', 'Perfect play', 'Data error'], 0, 'Chances say they should be doing better.'],
+      ['Which gap tends to shrink over time?', ['Goals minus xG', 'Points minus games', 'Wins minus losses', 'None'], 0, 'Luck evens out.'],
+      ['What fills the gap between goals and xG?', ['Finishing, goaltending and luck', 'Referees only', 'Weather', 'Attendance'], 0, 'Skill plus randomness.'],
+    ] },
+  // ---- level 2 ----
+  { id: 'h-zones', lv: 1, t: 'Three zones and the flow of play', min: 4, tool: 'board:hzones',
+    body: [
+      ['Zones', `The blue lines divide the rink into the defensive zone, the neutral zone and the offensive zone. Most of hockey tactics is about moving the puck through them: breakout, neutral-zone play, zone entry, offensive-zone play, and the same in reverse without the puck.`],
+      ['The cycle of a shift', `A typical shift: win the puck in your own end, break out, enter the offensive zone, create a chance or dump it in, change lines. Teams that get through the neutral zone cleanly spend more time attacking.`],
+    ],
+    spot: ['Follow one shift from start to end and name each stage: breakout, entry, offensive-zone time.', 'Where do turnovers happen most?'],
+    say: ['“Chicago never got out of their own end cleanly. Every breakout ended with a chip off the glass and a change.”'],
+    quiz: [
+      ['The area between the blue lines is the…', ['Neutral zone', 'Slot', 'Crease', 'Offensive zone'], 0, 'Between the two blue lines.'],
+      ['A breakout is…', ['Moving the puck out of your own zone', 'A fight', 'A penalty', 'A shot from the point'], 0, 'Exit from the defensive zone.'],
+      ['Why does clean neutral-zone play matter?', ['It leads to more time in the offensive zone', 'It looks nice', 'It avoids icing only', 'It doesn’t'], 0, 'Controlled entries create sustained pressure.'],
+    ] },
+  { id: 'h-breakout', lv: 1, t: 'Breakouts', min: 4, tool: 'board:breakout',
+    body: [
+      ['Getting out', `A breakout starts when a defenceman retrieves the puck in his own end. Wingers go to the boards at the hash marks, the centre swings low to support, the other defenceman goes to the net or the opposite corner.`],
+      ['Options', `Up the wall to the winger, a pass to the swinging centre, a reverse behind the net to the partner, or a stretch pass to a winger leaving the zone. A clean breakout ends with the puck carried or passed into the neutral zone with control.`],
+      ['When it fails', `Forecheckers take away the wall, the winger fumbles the puck, and the defending team ends up chipping it out or turning it over. Many goals against start with a failed breakout.`],
+    ],
+    spot: ['On each retrieval, which option do they use: wall, centre, reverse or stretch?', 'Count clean exits versus chip-outs.'],
+    say: ['“Their D keep going up the wall and St. Louis keep pinching on it. They need the reverse or the centre more.”'],
+    quiz: [
+      ['Where does the winger usually stand on a breakout?', ['On the boards near the hash marks', 'In the crease', 'Behind the net', 'In the penalty box'], 0, 'He gives a wall option.'],
+      ['A “reverse” is…', ['A pass behind the net to the other defenceman', 'Skating backwards', 'A fight', 'An icing'], 0, 'Changes the side to beat the forecheck.'],
+      ['Many goals against start with…', ['A failed breakout', 'A faceoff win', 'A clean exit', 'A goalie save'], 0, 'Turnovers in your own end are costly.'],
+    ] },
+  { id: 'h-entries', lv: 1, t: 'Zone entries: carry or dump', min: 4,
+    body: [
+      ['Two ways in', `A team can carry the puck over the blue line (or pass it in with control), or dump it in and chase. Tracking studies have shown that controlled entries produce roughly twice as many shots as dump-ins.`],
+      ['Why teams still dump', `Dumping is safe: no risk of a turnover at the blue line, time for a line change, and a chance to forecheck. Against a tight neutral zone, carrying in may be impossible.`],
+      ['What to watch', `A team that carries in often is confident and skilled. A team forced to dump all night is being contained in the neutral zone.`],
+    ],
+    spot: ['Count carries versus dump-ins for each team in a period.', 'After a dump-in, who wins the puck back?'],
+    say: ['“They carried the puck in 14 times and dumped it 5. That is why they spent the second period in the Hawks’ end.”'],
+    quiz: [
+      ['Controlled entries produce roughly…', ['About twice as many shots as dump-ins', 'Fewer shots', 'The same', 'Only goals'], 0, 'Possession over the line keeps the attack alive.'],
+      ['Why dump the puck?', ['Safety, line changes and forechecking', 'It always scores', 'It is required', 'To avoid shots'], 0, 'It avoids blue-line turnovers.'],
+      ['A team dumping all game is probably…', ['Being contained in the neutral zone', 'Dominating', 'On the power play', 'Winning faceoffs'], 0, 'No room to carry in.'],
+    ] },
+  { id: 'h-forecheck', lv: 1, t: 'Forechecking systems', min: 6, tool: 'board:fc122',
+    body: [
+      ['The forecheck', `The forecheck is how a team pressures the opponent in their defensive zone after a dump-in or a turnover. It is hockey’s version of the press.`],
+      ['1-2-2', `One forward (F1) pressures the puck and steers it to one side. Two forwards sit wider, ready to pinch the boards, and two defencemen stay at the blue line. It is balanced and safe.`],
+      ['2-1-2', `Two forwards go deep: one on the puck carrier, one on the second option or the partner. The third forward sits in the high slot. Aggressive and good at creating turnovers, but a clean pass beats two players at once.`],
+      ['Reading it', `Count how many forwards go below the faceoff dots when the opponent retrieves the puck. One means passive or balanced; two means aggressive.`],
+    ],
+    spot: ['On each opponent retrieval, count forwards below the dots: 1 or 2?', 'Does F1 angle the carrier to one side?'],
+    say: ['“They are in a 2-1-2 tonight. Two forwards hunt behind the net and it is causing turnovers, but when the pass gets through it is a three-on-two.”'],
+    quiz: [
+      ['In a 1-2-2, how many forwards pressure deep?', ['One', 'Two', 'Three', 'None'], 0, 'F1 alone, the others wider and higher.'],
+      ['The risk of a 2-1-2?', ['A clean pass beats two forecheckers at once', 'Too many icings', 'Goalie fatigue', 'None'], 0, 'Aggression leaves fewer players back.'],
+      ['How do you tell the systems apart live?', ['Count forwards below the dots on retrievals', 'Look at the jerseys', 'Check the scoreboard', 'Listen to the crowd'], 0, 'One deep vs two deep.'],
+    ] },
+  { id: 'h-nz', lv: 1, t: 'Neutral zone: trap and left wing lock', min: 5, tool: 'board:lwl',
+    body: [
+      ['Clogging the middle', `In the neutral zone, defending teams set up to stop clean entries. The trap is a 1-2-2 that sits back in the neutral zone, forces the puck to the boards and waits for a mistake.`],
+      ['Left wing lock', `When forechecking, the left winger drops back next to the defencemen, forming a line of three. It protects against stretch passes and odd-man rushes. Teams famous for it, like Detroit in the 1990s, gave up few chances.`],
+      ['How to recognise it', `When the opponent breaks out, look at the line of players between the blue lines. A wall of three across the ice means a lock or a trap.`],
+    ],
+    spot: ['When the opponent breaks out, count players lined across the neutral zone.', 'Which winger stays back when the team forechecks?'],
+    say: ['“They are sitting back in a 1-2-2 trap. Chicago keep trying to carry through the middle and keep losing the puck at the red line.”'],
+    quiz: [
+      ['A left wing lock means…', ['The left winger drops back next to the defencemen', 'The left winger never plays', 'A defence pair locks', 'A penalty'], 0, 'Three across at the back.'],
+      ['The trap aims to…', ['Stop clean entries and force turnovers', 'Score more on the power play', 'Avoid faceoffs', 'Pull the goalie'], 0, 'Clog the neutral zone.'],
+      ['How do you spot a trap live?', ['A wall of players across the neutral zone', 'Many fights', 'An empty net', 'Long shifts'], 0, 'Structure between the blue lines.'],
+    ] },
+  { id: 'h-dzone', lv: 1, t: 'Defensive zone coverage', min: 5, tool: 'board:dzone',
+    body: [
+      ['Zone, man or hybrid', `In their own end, teams either defend zones (each player covers an area), play man-to-man (follow one opponent), or mix them. Most NHL teams use zone or hybrid systems.`],
+      ['Collapsing box +1', `A common zone: four players form a box around the slot and the centre helps down low (+1). It protects the middle and forces shots from the points.`],
+      ['Weak spots', `Zones can leave a player open at the weak-side point or the high slot; man-to-man can be beaten by rotations and screens.`],
+    ],
+    spot: ['When defending, do they collapse to the slot or chase players to the boards?', 'Who is left open: the weak-side D or the high slot?'],
+    say: ['“They collapse into a tight box and give the points. Most of the shots against come from the blue line through traffic.”'],
+    quiz: [
+      ['A collapsing box protects…', ['The slot', 'The points', 'The bench', 'The neutral zone'], 0, 'It crowds the dangerous area.'],
+      ['Zone defence means players…', ['Cover areas', 'Follow one opponent', 'Leave the zone', 'Only block shots'], 0, 'Area responsibility.'],
+      ['A common weak spot of zone defence?', ['Open weak-side point or high slot', 'The goalie', 'The faceoff dot', 'None'], 0, 'Spaces between the zones.'],
+    ] },
+  // ---- level 3 ----
+  { id: 'h-st', lv: 2, t: 'Special teams by the numbers', min: 3, visual: 'st', now: 'st',
+    body: [
+      ['PP% and PK%', `Power-play percentage is goals per power-play opportunity; penalty-kill percentage is the share of opponent power plays killed off. League averages sit around 20% and 80%.`],
+      ['Volume matters', `A team that draws many penalties gets more chances. Special teams can swing several games a season, but the percentages are noisy over a few weeks.`],
+    ],
+    spot: ['On each power play, note the time spent in the offensive zone and the number of shots.'],
+    say: ['“Their PP is 28% but that’s from 40 chances. It is good, though probably not quite that good.”'],
+    quiz: [
+      ['League average PP% is about…', ['20%', '50%', '5%', '80%'], 0, 'Roughly one goal in five power plays.'],
+      ['PK% measures…', ['Share of opponent power plays without a goal', 'Penalties taken', 'Shots blocked', 'Goals for'], 0, 'Successful kills.'],
+      ['Why are special-teams percentages noisy?', ['Small number of chances', 'Referees', 'They are rounded', 'They aren’t'], 0, 'A few goals move them a lot.'],
+    ] },
+  { id: 'h-pp', lv: 2, t: 'Power-play formations', min: 6, tool: 'board:pp131',
+    body: [
+      ['1-3-1', `One defenceman at the top, two shooters on the half-walls (one on his forehand side for one-timers), one player in the bumper spot in the middle of the slot and one at the net front. Puck movement around the outside opens shooting lanes and seam passes.`],
+      ['Overload', `Players crowd one side: point, half-wall, low behind the goal line and net front, with the weak-side point as an outlet. The idea is to outnumber the killers on one side and find the backdoor.`],
+      ['What to watch', `Who is the main shooter? Does the puck move quickly side to side? How do they enter the zone: drop pass, dump-in, carry? A power play that cannot enter the zone wastes half of its two minutes.`],
+    ],
+    spot: ['Identify the shape: is there a player in the middle of the slot (bumper)?', 'Count clean entries on the power play.', 'Who takes the one-timers?'],
+    say: ['“It’s a 1-3-1 with Bedard on the left half-wall. Everything is built to get him the one-timer, and the Blues are leaning on him.”'],
+    quiz: [
+      ['The “bumper” in a 1-3-1 stands…', ['In the middle of the slot', 'Behind the net', 'At the blue line', 'On the bench'], 0, 'A central passing and shooting option.'],
+      ['An overload puts players…', ['Mostly on one side of the zone', 'Only at the points', 'In the neutral zone', 'In the penalty box'], 0, 'Outnumber the killers on one side.'],
+      ['Why do zone entries matter on the power play?', ['A failed entry wastes time from the two minutes', 'They count as goals', 'They avoid icing', 'They don’t'], 0, 'Time spent regrouping is lost.'],
+    ] },
+  { id: 'h-pk', lv: 2, t: 'Penalty-kill formations', min: 5, tool: 'board:pkbox',
+    body: [
+      ['Box', `Four penalty killers form a square: two forwards high, two defencemen low. It protects the slot and forces shots from distance.`],
+      ['Diamond', `One player high, two on the sides, one low in front of the net. Good against a 1-3-1 because it covers the bumper in the middle.`],
+      ['Pressure', `Aggressive kills attack the puck on the half-wall or at the entry; passive ones keep the shape. Clearing the puck down the ice resets 30–40 seconds of the penalty.`],
+    ],
+    spot: ['Shape of the kill: square or diamond?', 'Do they pressure the entry or wait at their own blue line?'],
+    say: ['“The Hawks went from a box to a diamond to take the bumper away, and the Blues’ PP lost its middle option.”'],
+    quiz: [
+      ['A box PK has…', ['Two high, two low', 'One high, one low', 'Three at the net', 'All four at the blue line'], 0, 'A square around the slot.'],
+      ['Why use a diamond against a 1-3-1?', ['It covers the bumper in the middle', 'It is easier', 'Referees prefer it', 'It isn’t used'], 0, 'One player sits in the middle.'],
+      ['Why is clearing the puck valuable on the PK?', ['The power play must regroup and loses time', 'It scores', 'It ends the penalty', 'It is a shot on goal'], 0, 'Time burns while they regroup.'],
+    ] },
+  { id: 'h-score', lv: 2, t: 'Score effects', min: 3, visual: 'score', now: 'score',
+    body: [
+      ['Leading teams sit back', `The team that is behind pushes forward and takes more shots; the team that is ahead protects the slot. That is why a team leading for most of a game often loses the shot count.`],
+      ['Adjusting', `Analysts adjust shot numbers for score and venue. When you read a lopsided shot count, check the score first.`],
+    ],
+    spot: ['After a goal, watch the leading team: do they still forecheck with two?'],
+    say: ['“Shots were 30 to 18 for the Blues, but 20 of those came after Chicago went 3–0 up. That is score effects, not domination.”'],
+    quiz: [
+      ['A leading team usually…', ['Gives up more shots', 'Takes more shots', 'Pulls the goalie', 'Plays faster'], 0, 'It sits back to protect the lead.'],
+      ['Before judging a shot count you should check…', ['The score during the game', 'The jerseys', 'Attendance', 'The anthem'], 0, 'Score effects distort counts.'],
+      ['Score-adjusted numbers…', ['Weight shots by game situation', 'Ignore goals', 'Remove goalies', 'Count only empty nets'], 0, 'They correct for the score.'],
+    ] },
+  { id: 'h-lines', lv: 2, t: 'Lines, matchups and deployment', min: 5,
+    body: [
+      ['Who plays with whom', `Teams use four forward lines and three defence pairs. Coaches choose which line faces which opponent line (matchups), especially at home where the home coach changes last.`],
+      ['Deployment', `Some lines start mostly in the offensive zone (offensive faceoffs), others take defensive-zone starts against top opponents. Their numbers must be read in that context: a shutdown line with 47% of the shots may be doing its job.`],
+      ['On-ice numbers', `The Lab’s “Lines and pairs” card shows shot attempts and xG for and against while each trio or pair is on the ice, from the NHL’s shift data.`],
+    ],
+    spot: ['Which line starts after icings and defensive-zone faceoffs?', 'Who plays against the opponent’s top line?'],
+    say: ['“The third line takes the tough starts against the McDavid line. Their 45% shot share is fine in that role.”'],
+    quiz: [
+      ['Why does the home coach have an advantage in matchups?', ['He changes last', 'He picks the referee', 'He has more players', 'None'], 0, 'Last change lets him choose matchups.'],
+      ['A shutdown line with 47% CF% may be…', ['Doing its job against top opponents', 'The worst line', 'On the power play', 'Injured'], 0, 'Context matters.'],
+      ['Deployment means…', ['Where and against whom a line starts its shifts', 'Line changes on the fly only', 'Warm-up', 'Goalie rotation'], 0, 'Zone starts and matchups.'],
+    ] },
+  { id: 'h-late', lv: 2, t: 'Pulling the goalie and late game', min: 4,
+    body: [
+      ['Six against five', `When trailing late, teams replace the goalie with an extra skater. Research and recent practice show that pulling earlier than the traditional last minute, often with two or three minutes left when down by one, increases the chance of tying.`],
+      ['Empty-net goals', `The leading team often scores into the empty net, so pulling early also increases big losses. Coaches accept that: a 1–3 loss costs the same points as a 1–2 loss.`],
+      ['What to watch', `Time and situation of the pull, the six-skater formation and whether the defending team clears the zone or just blocks shots.`],
+    ],
+    spot: ['Note the time when the goalie is pulled, and the score.'],
+    say: ['“They pulled the goalie with 3:10 left down one. Aggressive, and that’s the right call by the numbers.”'],
+    quiz: [
+      ['Why pull the goalie earlier than the last minute?', ['More time to score with the extra skater', 'To rest the goalie', 'It is required', 'To kill penalties'], 0, 'More time with six attackers.'],
+      ['Why do coaches accept more empty-net goals?', ['A bigger loss costs no extra points', 'They like goals', 'It is a rule', 'They don’t'], 0, 'Points are what matter.'],
+      ['Extra attacker means…', ['Six skaters, no goalie', 'Seven skaters', 'Two goalies', 'A penalty shot'], 0, 'The goalie goes to the bench.'],
+    ] },
+  // ---- level 4 ----
+  { id: 'h-live', lv: 3, t: 'Watching a game like an analyst', min: 6, tool: 'notebook',
+    body: [
+      ['Before puck drop', `Check the lines and pairs and the goalie. Write two questions, for example: “Can Chicago’s breakout handle a 2-1-2?” and “Who covers their top line?”`],
+      ['During a period', `Pick a few things to count: zone entries (carry or dump), forecheck type, slot chances, rush chances, clean or failed breakouts. Use the notebook: one tap per event for each team.`],
+      ['Intermissions', `At each intermission write one line about what is deciding the game and one about what should change. After the game, compare with the shot map and the xG flow chart in Rink & Pitch.`],
+    ],
+    spot: ['Use the notebook: entries, forecheck, slot chances.', 'At every intermission, write one sentence.'],
+    say: ['“First period: the Blues forecheck with two and Chicago dumped it 9 times out of 12 entries. They had one slot chance.”'],
+    frame: 'After … : [team] … (evidence: …). That means … .',
+    quiz: [
+      ['What is a good thing to count in a period?', ['Zone entries: carry or dump', 'Fans in the arena', 'Ads on the boards', 'Anthem length'], 0, 'Entries tell you who controls the neutral zone.'],
+      ['When should you write a summary line?', ['At each intermission', 'Only after the game', 'Never', 'Every minute'], 0, 'Intermissions are natural checkpoints.'],
+      ['After the game, compare your notes with…', ['The shot map and xG flow', 'The arena music', 'The jersey sales', 'Nothing'], 0, 'Check your view against data.'],
+    ] },
+  { id: 'h-pattern', lv: 3, t: 'Finding a team’s identity', min: 5,
+    body: [
+      ['Repeated behaviour', `A team’s identity is what it repeats every night: how it forechecks, how it breaks out, whether it carries or dumps, how it defends the slot, how its power play is built.`],
+      ['Check with the season', `Use the Lab: team fingerprint (shot share, chances, attack, defence, finishing, saves, PP, PK) and the slot map. If your notes match, you have found the identity; if not, it may be a plan for one opponent.`],
+    ],
+    spot: ['Write down anything you see three times in one period.', 'Compare with the Lab fingerprint after the game.'],
+    say: ['“Every game they dump in and forecheck with two. They are built to win pucks back, not to carry them in.”'],
+    quiz: [
+      ['Identity is…', ['What a team repeats every night', 'The logo', 'The best player', 'One lucky game'], 0, 'Repeated habits.'],
+      ['How can you check your view?', ['Compare with season data in the Lab', 'Ask the referee', 'Count jerseys', 'Not possible'], 0, 'Season data shows habits.'],
+      ['One game showing a new forecheck may be…', ['A plan for that opponent', 'The permanent identity', 'An error', 'A penalty'], 0, 'Confirm over several games.'],
+    ] },
+  { id: 'h-explain', lv: 3, t: 'Explaining what you saw', min: 4,
+    body: [
+      ['Claim, evidence, consequence', `Claim: what happened (“Chicago could not exit their zone”). Evidence: what you counted (“8 of 11 breakouts were chipped out or turned over”). Consequence: why it mattered (“so they spent the period defending and their top line barely touched the puck”).`],
+      ['Separate process and result', `A 4–1 can hide an even game with a hot goalie. Talk about chances and control first, then finishing and goaltending.`],
+    ],
+    spot: ['For your three biggest observations, find one count or number each.'],
+    say: ['“Chicago won 3–2 but were outchanced 3.4 to 1.8 in expected goals. Knight stole this one.”'],
+    frame: 'Claim: … Evidence: … Consequence: …',
+    quiz: [
+      ['Which is a complete analysis sentence?', ['“They were bad.”', '“They lost.”', '“They could not exit: 8 of 11 breakouts failed, so they defended all period.”', '“CF% 44.”'], 2, 'Claim, evidence and consequence.'],
+      ['A 4–1 win with 1.6 xG against 3.2 xG suggests…', ['Great goaltending or luck', 'Total domination', 'Nothing', 'Bad data'], 0, 'The chances were against them.'],
+      ['Talk first about…', ['Chances and control', 'Only the final score', 'Fights', 'Penalty minutes'], 0, 'Process before result.'],
+    ] },
+];
+
+// Ottelumuistion tagit: [avain, nimi, vaihe, tekstinpätkä raporttiin]
+const NB_TAGS_F = [
+  ['short', 'Short build-up', 'In possession', 'built up short from the back'],
+  ['long', 'Long ball from the back', 'In possession', 'went long from the back'],
+  ['left', 'Attack down the left', 'In possession', 'attacked down the left'],
+  ['right', 'Attack down the right', 'In possession', 'attacked down the right'],
+  ['centre', 'Attack through the middle', 'In possession', 'attacked through the middle'],
+  ['switch', 'Switch of play', 'In possession', 'switched the play'],
+  ['cross', 'Cross', 'In possession', 'crossed from wide'],
+  ['cutback', 'Cut-back', 'In possession', 'pulled the ball back from the byline'],
+  ['longshot', 'Shot from distance', 'In possession', 'shot from distance'],
+  ['bigchance', 'Big chance', 'In possession', 'created big chances'],
+  ['highpress', 'High press', 'Out of possession', 'pressed high'],
+  ['midblock', 'Mid block', 'Out of possession', 'sat in a mid block'],
+  ['lowblock', 'Low block', 'Out of possession', 'defended in a low block'],
+  ['linebroken', 'Press beaten by a pass', 'Out of possession', 'had their press played through'],
+  ['cpress', 'Counter-press win', 'Transitions', 'won the ball back straight after losing it'],
+  ['counter', 'Counter-attack', 'Transitions', 'broke on the counter'],
+  ['caught', 'Caught in transition', 'Transitions', 'were caught out in transition'],
+  ['corner', 'Corner', 'Set pieces', 'won corners'],
+  ['spchance', 'Set-piece chance', 'Set pieces', 'created chances from set pieces'],
+];
+const NB_TAGS_H = [
+  ['cleanexit', 'Clean breakout', 'Own zone', 'broke out cleanly'],
+  ['failexit', 'Failed breakout', 'Own zone', 'failed to exit their zone'],
+  ['carry', 'Carry-in entry', 'Neutral zone', 'carried the puck into the zone'],
+  ['dump', 'Dump-in', 'Neutral zone', 'dumped the puck in'],
+  ['nzturn', 'Neutral-zone turnover', 'Neutral zone', 'turned the puck over in the neutral zone'],
+  ['fc2', 'Aggressive forecheck (2 deep)', 'Forecheck', 'forechecked with two deep'],
+  ['fc1', 'Passive forecheck (1 deep)', 'Forecheck', 'forechecked with one and sat back'],
+  ['fcwin', 'Forecheck turnover', 'Forecheck', 'won pucks back on the forecheck'],
+  ['cycle', 'Cycle low', 'Offensive zone', 'cycled the puck low'],
+  ['point', 'Point shot', 'Offensive zone', 'shot from the points'],
+  ['slot', 'Slot chance', 'Offensive zone', 'got chances from the slot'],
+  ['rebound', 'Rebound chance', 'Offensive zone', 'got rebound chances'],
+  ['rush', 'Rush chance', 'Offensive zone', 'created off the rush'],
+  ['oddman', 'Odd-man rush', 'Offensive zone', 'got odd-man rushes'],
+  ['ppentry', 'PP entry failed', 'Special teams', 'struggled to enter on the power play'],
+  ['ppchance', 'PP chance', 'Special teams', 'created power-play chances'],
+  ['save', 'Big save', 'Goalies', 'needed big saves from their goalie'],
+];
+const GLOSSARY_EXTRA = [
+  ['Field tilt', 'Share of the action in the attacking third. Shows who pins whom.'],
+  ['Half-space', 'The lane between the wing and the centre. Valuable for passing, crossing and shooting.'],
+  ['Inverted full-back', 'A full-back who steps into midfield when the team has the ball.'],
+  ['False nine', 'A striker who drops deep to pull a centre-back out of position.'],
+  ['Cut-back', 'A pass pulled back from near the byline to a runner arriving at the edge of the six-yard box or the penalty spot.'],
+  ['Pressing trigger', 'The signal that makes a team press together: back pass, pass to the touchline, bad touch.'],
+  ['xGOT', 'On-target xG: rates shots on target and includes where in the goal they went.'],
+  ['Log-odds', 'The score inside an xG model before it is turned into a probability.'],
+];
+const HGLOSSARY_EXTRA = [
+  ['Breakout', 'Moving the puck out of your own zone.'],
+  ['Zone entry', 'Getting the puck into the offensive zone: carried, passed or dumped.'],
+  ['Forecheck', 'Pressuring the opponent in their own zone.'],
+  ['1-2-2', 'A balanced forecheck or trap: one forward high pressure, two wide, two defencemen back.'],
+  ['2-1-2', 'An aggressive forecheck with two forwards deep.'],
+  ['Left wing lock', 'The left winger drops back next to the defencemen when forechecking.'],
+  ['Bumper', 'The power-play player in the middle of the slot in a 1-3-1.'],
+  ['Box / diamond', 'Penalty-kill shapes: a square around the slot, or one high, two wide, one low.'],
+  ['Deployment', 'Where and against whom a line starts its shifts.'],
+  ['Log-odds', 'The score inside an xG model before it is turned into a probability.'],
+];
+
+// Taktiikkataulut: kenttä 105 x 68 (sininen hyökkää oikealle), kaukalo 200 x 85 (sininen hyökkää oikealle).
+// frame: { c: caption, b: [[x,y],...] sininen, r: [[x,y],...] punainen, p: [x,y] pallo/kiekko, a: [[x1,y1,x2,y2,'b'|'r']] nuolet }
+const BOARDS = {
+  phases: { kind: 'pitch', t: 'The four phases', frames: [
+    { c: 'In possession: blue builds up from the back in a 3-2-5 shape.', b: [[5, 34], [22, 18], [20, 34], [22, 50], [36, 28], [36, 42], [55, 8], [58, 26], [58, 42], [55, 60], [64, 34]], r: [[100, 34], [80, 14], [82, 28], [82, 40], [80, 54], [68, 22], [66, 34], [68, 46], [56, 18], [56, 50], [48, 34]], p: [20, 34] },
+    { c: 'Defensive transition: blue loses the ball near the box and the closest players hunt it straight away.', b: [[5, 34], [30, 20], [28, 34], [30, 48], [62, 28], [58, 44], [76, 12], [80, 28], [78, 44], [72, 58], [84, 34]], r: [[100, 34], [92, 16], [90, 30], [92, 42], [90, 56], [82, 24], [80, 34], [76, 46], [66, 20], [66, 50], [58, 34]], p: [82, 30], a: [[80, 28, 82, 30, 'b'], [84, 34, 82, 31, 'b'], [78, 44, 81, 32, 'b']] },
+    { c: 'Out of possession: blue drops into a compact 4-4-2 mid block.', b: [[5, 34], [26, 14], [24, 28], [24, 40], [26, 54], [42, 12], [40, 28], [40, 40], [42, 56], [54, 26], [54, 42]], r: [[100, 34], [86, 12], [84, 30], [84, 40], [86, 56], [70, 24], [70, 44], [58, 10], [58, 58], [34, 30], [34, 40]], p: [84, 30] },
+    { c: 'Attacking transition: blue wins it and plays forward at once, before red can recover.', b: [[5, 34], [26, 14], [24, 28], [24, 40], [26, 54], [44, 10], [42, 28], [44, 40], [66, 58], [70, 26], [64, 40]], r: [[100, 34], [80, 12], [76, 30], [76, 40], [80, 56], [56, 24], [54, 44], [58, 10], [48, 58], [36, 30], [36, 40]], p: [44, 40], a: [[44, 40, 66, 56, 'b'], [64, 40, 82, 36, 'b']] },
+  ] },
+  shape433: { kind: 'pitch', t: '4-3-3 on paper and in play', frames: [
+    { c: 'The team sheet: 4-3-3.', b: [[5, 34], [24, 10], [22, 27], [22, 41], [24, 58], [40, 34], [48, 22], [48, 46], [66, 10], [70, 34], [66, 58]] },
+    { c: 'With the ball: left-back steps into midfield, right-back holds the back three, wingers stay wide. 3-2-5.', b: [[5, 34], [36, 34], [26, 26], [26, 44], [28, 58], [40, 34], [62, 24], [62, 44], [78, 8], [82, 34], [78, 60]], p: [26, 26] },
+    { c: 'Without the ball: wingers drop next to the midfielders. 4-5-1.', b: [[5, 34], [20, 12], [18, 28], [18, 40], [20, 56], [32, 34], [36, 22], [36, 46], [38, 8], [52, 34], [38, 60]], r: [[60, 34], [52, 20], [52, 48]], p: [60, 34] },
+  ] },
+  buildup: { kind: 'pitch', t: 'Building up past a two-man press', frames: [
+    { c: 'Goal kick. Centre-backs split wide, the six drops between them: three against red’s two forwards.', b: [[3, 34], [14, 12], [10, 34], [14, 56], [30, 6], [30, 62], [28, 34], [42, 24], [42, 44], [62, 20], [64, 48]], r: [[22, 26], [22, 42], [36, 34], [44, 16], [44, 52], [54, 34], [60, 12], [62, 30], [62, 40], [60, 56], [100, 34]], p: [3, 34] },
+    { c: 'Red presses the middle. The ball goes to the free centre-back on the side.', b: [[3, 34], [16, 12], [12, 34], [16, 56], [32, 6], [32, 62], [28, 34], [42, 24], [42, 44], [62, 20], [64, 48]], r: [[18, 30], [24, 40], [36, 30], [44, 16], [44, 52], [54, 34], [60, 12], [62, 30], [62, 40], [60, 56], [100, 34]], p: [16, 12], a: [[3, 34, 15, 13, 'b']] },
+    { c: 'He steps forward and finds the eight between the lines: press beaten.', b: [[3, 34], [26, 12], [12, 34], [18, 56], [40, 6], [34, 62], [30, 34], [50, 22], [44, 46], [66, 18], [66, 48]], r: [[22, 20], [26, 38], [38, 26], [36, 14], [46, 54], [52, 34], [62, 12], [64, 30], [64, 42], [62, 56], [100, 34]], p: [50, 22], a: [[26, 12, 49, 22, 'b']] },
+  ] },
+  press442: { kind: 'pitch', t: 'A 4-4-2 press with a trigger', frames: [
+    { c: 'Red builds from the back (red defends the right goal). Blue waits in a 4-4-2 around halfway.', b: [[5, 34], [36, 12], [34, 28], [34, 40], [36, 56], [52, 12], [50, 28], [50, 40], [52, 56], [66, 26], [66, 42]], r: [[100, 34], [88, 10], [86, 28], [86, 42], [88, 58], [74, 34], [66, 16], [66, 52], [50, 34], [42, 20], [42, 48]], p: [86, 28] },
+    { c: 'Trigger: back pass to the goalkeeper. Both strikers jump, one cutting off the left centre-back.', b: [[5, 34], [40, 12], [38, 28], [38, 40], [40, 56], [58, 12], [56, 28], [56, 40], [62, 56], [88, 30], [82, 46]], r: [[100, 34], [88, 10], [86, 28], [86, 46], [90, 60], [74, 34], [68, 16], [68, 52], [54, 34], [46, 20], [46, 48]], p: [100, 34], a: [[66, 26, 88, 30, 'b'], [66, 42, 82, 46, 'b']] },
+    { c: 'The keeper is forced wide to the full-back by the touchline. Winger, striker and midfielder close him in: the touchline is the extra defender.', b: [[5, 34], [44, 12], [42, 28], [42, 40], [46, 54], [70, 14], [60, 30], [60, 44], [80, 60], [92, 52], [76, 50]], r: [[100, 34], [88, 10], [86, 28], [86, 46], [88, 62], [74, 34], [70, 18], [68, 52], [56, 34], [48, 20], [48, 48]], p: [88, 62], a: [[100, 34, 89, 61, 'r'], [80, 60, 86, 62, 'b'], [92, 52, 89, 59, 'b'], [76, 50, 84, 58, 'b']] },
+  ] },
+  blocks: { kind: 'pitch', t: 'High, mid and low block', frames: [
+    { c: 'High block: blue’s back line near halfway, squeezing red. Space behind is the risk.', b: [[18, 34], [50, 12], [48, 28], [48, 40], [50, 56], [64, 12], [62, 28], [62, 40], [64, 56], [76, 28], [76, 42]], r: [[100, 34], [88, 16], [88, 50], [80, 34]], p: [80, 34] },
+    { c: 'Mid block: lines around the middle third, stepping in when the ball arrives.', b: [[5, 34], [30, 12], [28, 28], [28, 40], [30, 56], [44, 12], [42, 28], [42, 40], [44, 56], [56, 28], [56, 42]], r: [[70, 34], [62, 14], [62, 54], [48, 34]], p: [70, 34] },
+    { c: 'Low block: deep near the own box, protecting the space behind. Red has the ball but little room.', b: [[3, 34], [14, 12], [12, 28], [12, 40], [14, 56], [24, 12], [22, 28], [22, 40], [24, 56], [34, 28], [34, 42]], r: [[46, 34], [38, 10], [38, 58], [28, 34], [20, 20], [20, 48]], p: [46, 34] },
+  ] },
+  counterpress: { kind: 'pitch', t: 'Counter-press or retreat', frames: [
+    { c: 'Blue attacks and loses the ball near red’s box.', b: [[5, 34], [40, 20], [38, 48], [60, 28], [64, 44], [74, 12], [80, 30], [80, 42], [76, 58], [88, 34], [56, 6]], r: [[100, 34], [92, 18], [90, 30], [90, 42], [92, 54], [84, 24], [82, 38], [72, 34], [62, 18], [62, 52], [52, 34]], p: [84, 38] },
+    { c: 'Counter-press: the four closest players swarm the ball and cut passing lanes. Goal: win it back within about five seconds.', b: [[5, 34], [44, 20], [42, 48], [70, 30], [72, 44], [76, 12], [82, 34], [84, 42], [78, 58], [88, 38], [60, 6]], r: [[100, 34], [92, 18], [90, 30], [90, 46], [92, 54], [84, 24], [84, 38], [74, 34], [64, 18], [64, 52], [54, 34]], p: [84, 38], a: [[80, 30, 83, 36, 'b'], [80, 42, 83, 39, 'b'], [88, 34, 85, 37, 'b'], [64, 44, 72, 44, 'b']] },
+    { c: 'The alternative: retreat. Blue gives up the ball and races back into shape behind it.', b: [[5, 34], [22, 20], [22, 48], [36, 28], [36, 42], [44, 12], [50, 28], [50, 42], [46, 58], [62, 34], [40, 6]], r: [[100, 34], [90, 18], [86, 30], [86, 44], [90, 54], [76, 24], [72, 40], [66, 34], [56, 18], [56, 52], [48, 34]], p: [72, 40], a: [[80, 30, 52, 29, 'b'], [80, 42, 52, 41, 'b']] },
+  ] },
+  rest: { kind: 'pitch', t: 'Rest defence', frames: [
+    { c: 'Blue attacks with seven. Three defenders and two midfielders stay behind the ball (3+2) against red’s two forwards.', b: [[10, 34], [46, 18], [44, 34], [46, 50], [58, 28], [58, 42], [80, 8], [84, 28], [84, 42], [80, 60], [90, 34]], r: [[100, 34], [92, 20], [92, 46], [86, 34], [78, 22], [78, 46], [70, 34], [68, 14], [68, 56], [38, 28], [38, 42]], p: [84, 28] },
+    { c: 'Ball lost. The rest defence is already in place: two red forwards against five blue players. The counter dies.', b: [[10, 34], [40, 22], [38, 34], [40, 46], [50, 28], [52, 40], [80, 8], [82, 30], [84, 44], [80, 60], [88, 36]], r: [[100, 34], [92, 20], [92, 46], [86, 34], [80, 26], [78, 46], [72, 34], [68, 14], [68, 56], [44, 28], [42, 40]], p: [52, 40], a: [[72, 34, 54, 40, 'r'], [52, 40, 46, 40, 'b']] },
+  ] },
+  overload: { kind: 'pitch', t: 'Overload to isolate', frames: [
+    { c: 'Five lanes: two wide, two half-spaces, the centre. Blue crowds the left with four players.', lanes: true, b: [[5, 34], [26, 24], [26, 44], [40, 34], [46, 8], [56, 14], [60, 24], [70, 12], [66, 34], [78, 30], [74, 62]], r: [[100, 34], [86, 10], [84, 24], [86, 40], [88, 54], [72, 18], [68, 28], [76, 44], [58, 10], [56, 40], [54, 58]], p: [56, 14] },
+    { c: 'Red shifts across to stop it. Their right side empties.', lanes: true, b: [[5, 34], [26, 24], [26, 44], [40, 34], [46, 8], [56, 14], [60, 24], [70, 12], [66, 34], [78, 30], [74, 62]], r: [[100, 34], [84, 10], [82, 22], [84, 34], [86, 46], [70, 14], [66, 22], [74, 34], [58, 8], [56, 30], [58, 48]], p: [60, 24] },
+    { c: 'Quick switch to the winger on the far side: one against one with space.', lanes: true, b: [[5, 34], [28, 24], [28, 44], [42, 34], [48, 8], [58, 14], [62, 24], [72, 12], [70, 34], [82, 30], [82, 60]], r: [[100, 34], [84, 10], [82, 22], [84, 34], [88, 52], [70, 14], [66, 22], [74, 36], [58, 8], [56, 30], [60, 48]], p: [82, 60], a: [[62, 24, 81, 59, 'b']] },
+  ] },
+  hzones: { kind: 'rink', t: 'Zones and a shift', frames: [
+    { c: 'Defensive zone, neutral zone, offensive zone. Blue attacks to the right. Blue retrieves in its own corner.', b: [[12, 42], [20, 76], [34, 66], [40, 42], [34, 16]], r: [[26, 72], [50, 40], [60, 64], [70, 22], [70, 52]], p: [20, 76] },
+    { c: 'Breakout up the wall and through the neutral zone with speed.', b: [[12, 42], [30, 60], [60, 72], [66, 42], [52, 18]], r: [[46, 66], [76, 40], [86, 60], [90, 22], [96, 52]], p: [60, 72], a: [[30, 60, 58, 71, 'b']] },
+    { c: 'Controlled entry over the blue line, then a chance from the slot.', b: [[12, 42], [104, 56], [140, 66], [160, 46], [118, 22]], r: [[172, 42], [150, 28], [152, 62], [136, 40], [120, 52]], p: [160, 46], a: [[140, 66, 158, 48, 'b']] },
+  ] },
+  breakout: { kind: 'rink', t: 'Breakout options', frames: [
+    { c: 'Puck dumped in behind blue’s net. Defenceman D1 retrieves, D2 goes to the net, wingers on the walls, centre swings low.', b: [[11, 42], [6, 30], [22, 52], [36, 76], [36, 8], [30, 42]], r: [[16, 22], [40, 34], [56, 60], [60, 20], [70, 44]], p: [6, 30], hide: [0] },
+    { c: 'Up the wall: D1 passes to the winger at the hash marks. The centre supports in the middle.', b: [[11, 42], [10, 22], [22, 54], [32, 8], [40, 76], [30, 34]], r: [[18, 18], [40, 30], [56, 60], [50, 14], [70, 44]], p: [32, 8], a: [[10, 22, 31, 9, 'b']] },
+    { c: 'If the forechecker takes the wall: reverse behind the net to D2 and go up the other side.', b: [[11, 42], [10, 26], [6, 54], [34, 10], [36, 76], [28, 46]], r: [[16, 26], [34, 18], [52, 60], [50, 30], [70, 44]], p: [6, 54], a: [[10, 26, 6, 52, 'b'], [6, 54, 34, 74, 'b']] },
+  ] },
+  fc122: { kind: 'rink', t: 'Forecheck: 1-2-2 and 2-1-2', frames: [
+    { c: '1-2-2: red retrieves behind its net (right). F1 pressures and steers him to one side, F2 and F3 wait wide, both defencemen hold the blue line.', b: [[11, 42], [182, 30], [158, 16], [158, 68], [128, 24], [128, 60]], r: [[189, 42], [194, 52], [180, 70], [168, 42], [150, 20], [150, 64]], p: [194, 52], a: [[182, 30, 190, 48, 'b']], hide: [0] },
+    { c: '1-2-2: the pass goes up the wall. F2 pinches on it, the defenceman behind him covers.', b: [[11, 42], [186, 52], [166, 74], [156, 40], [134, 62], [126, 26]], r: [[189, 42], [190, 58], [168, 78], [170, 44], [150, 20], [146, 60]], p: [168, 78], a: [[190, 58, 169, 77, 'r'], [158, 68, 166, 75, 'b']], hide: [0] },
+    { c: '2-1-2: two forwards go deep at once, one on the puck, one on the partner. F3 waits in the high slot. More turnovers, more risk.', b: [[11, 42], [190, 50], [184, 28], [160, 42], [134, 24], [134, 60]], r: [[189, 42], [194, 56], [190, 24], [168, 66], [150, 20], [150, 64]], p: [194, 56], a: [[184, 30, 190, 26, 'b']], hide: [0] },
+  ] },
+  lwl: { kind: 'rink', t: 'Left wing lock and the trap', frames: [
+    { c: 'Left wing lock: when blue forechecks, its left winger (top) drops back next to the two defencemen: a line of three.', b: [[11, 42], [178, 50], [150, 68], [128, 14], [128, 42], [128, 70]], r: [[189, 42], [192, 54], [180, 22], [160, 40], [150, 20], [150, 64]], p: [192, 54] },
+    { c: 'Neutral-zone trap (1-2-2): blue sits between the blue lines and waits. Red has to carry through traffic.', b: [[11, 42], [112, 42], [96, 20], [96, 64], [72, 28], [72, 56]], r: [[189, 42], [140, 42], [150, 20], [150, 64], [126, 30], [126, 54]], p: [140, 42] },
+    { c: 'The trap closes: red carries into the middle, two blue players squeeze him at the red line and the puck turns over.', b: [[11, 42], [104, 40], [100, 34], [92, 64], [72, 28], [72, 56]], r: [[189, 42], [106, 36], [140, 18], [140, 66], [126, 30], [126, 54]], p: [102, 38], a: [[112, 42, 105, 39, 'b'], [96, 20, 100, 33, 'b']] },
+  ] },
+  dzone: { kind: 'rink', t: 'Collapsing box +1', frames: [
+    { c: 'Red attacks blue’s end (left). Blue’s four players form a box around the slot, the centre helps low (+1).', b: [[11, 42], [24, 30], [24, 54], [42, 28], [42, 56], [16, 70]], r: [[6, 76], [26, 80], [60, 16], [60, 68], [32, 42]], p: [6, 76] },
+    { c: 'The puck goes to the point. The box shifts but stays tight: the shot comes from far out through bodies.', b: [[11, 42], [24, 34], [26, 56], [44, 22], [42, 48], [20, 64]], r: [[10, 74], [28, 76], [60, 14], [62, 66], [30, 44]], p: [60, 14], a: [[26, 78, 58, 16, 'r']] },
+  ] },
+  pp131: { kind: 'rink', t: 'Power play: 1-3-1 and overload', frames: [
+    { c: '1-3-1: one at the top, two on the half-walls, a bumper in the middle of the slot, one at the net front. Red kills with four.', b: [[11, 42], [136, 42], [158, 14], [158, 70], [164, 42], [182, 46]], r: [[189, 42], [150, 30], [150, 54], [174, 30], [174, 56]], p: [158, 70] },
+    { c: 'Puck moves to the top and across: the half-wall shooter gets the one-timer as the killers shift.', b: [[11, 42], [136, 42], [158, 14], [158, 70], [164, 42], [182, 46]], r: [[189, 42], [146, 38], [154, 58], [174, 34], [174, 58]], p: [158, 14], a: [[158, 70, 137, 43, 'b'], [136, 42, 157, 16, 'b']] },
+    { c: 'Overload: four players on one side (point, half-wall, low, net front) and the weak-side point as an outlet.', b: [[11, 42], [140, 18], [156, 12], [186, 18], [178, 40], [138, 66]], r: [[189, 42], [150, 22], [168, 18], [176, 30], [164, 52]], p: [156, 12] },
+  ] },
+  pkbox: { kind: 'rink', t: 'Penalty kill: box and diamond', frames: [
+    { c: 'Box: blue kills in its own end (left). Two forwards high, two defencemen low around the slot.', b: [[11, 42], [40, 28], [40, 56], [22, 30], [22, 54]], r: [[56, 42], [38, 12], [38, 72], [28, 42], [16, 50]], p: [38, 72] },
+    { c: 'Diamond: one high, two on the sides, one low in front. It takes the bumper in the middle away.', b: [[11, 42], [46, 42], [32, 26], [32, 58], [18, 42]], r: [[58, 42], [38, 12], [38, 72], [32, 42], [16, 52]], p: [38, 12] },
+  ] },
+};
+
+// ---------- Learn: engine ----------
+const OLD_F = ['f-xg', 'f-shots', 'f-press', 'f-territory', 'f-buildup', 'f-transitions', 'f-setpieces', 'f-gamestate'];
+const OLD_H = ['h-corsi', 'h-xg', 'h-slot', 'h-pdo', 'h-gsax', 'h-st', 'h-score', 'h-gdx'];
+const LS = (() => {
+  const s = store.get('learn2', null);
+  if (s) return s;
+  const n = { done: { f: [...done].map(i => OLD_F[i]).filter(Boolean), h: [...hdone].map(i => OLD_H[i]).filter(Boolean) }, quiz: {}, nb: [] };
+  store.set('learn2', n); return n;
+})();
+const lsave = () => store.set('learn2', LS);
+const LSP = () => (isHockey() ? 'h' : 'f');
+const course = (sp = LSP()) => (sp === 'h' ? LEARN_H : LEARN_F);
+const levels = (sp = LSP()) => (sp === 'h' ? LEARN_H_LEVELS : LEARN_F_LEVELS);
+const lvKey = () => (isHockey() ? 'hlv' : 'lv');
+const isDone = (id) => LS.done[id[0]]?.includes(id);
+function setDone(id, on) { const a = LS.done[id[0]] ||= []; const i = a.indexOf(id); if (on && i < 0) a.push(id); if (!on && i >= 0) a.splice(i, 1); lsave(); }
+function openLesson(v) {
+  let id = v;
+  if (/^\d+$/.test(String(v))) id = (isHockey() ? OLD_H : OLD_F)[+v] || 'home';
+  S[lvKey()] = id; S.tab = 'learn'; save(); render(); window.scrollTo(0, 0);
+}
+const QZ = {};
+let BOARDT = null, NBT = null, MAIN, MAINREQ = false, LASTG = {};
+
+function learnView() {
+  if (BOARDT) { clearInterval(BOARDT); BOARDT = null; }
+  if (NBT) { clearInterval(NBT); NBT = null; }
+  const sp = LSP(), v = S[lvKey()] || 'home';
+  if (v.startsWith('tool:')) return toolPage(sp, v.slice(5));
+  const L = course(sp).find(l => l.id === v);
+  return L ? lessonPage(sp, L) : learnHome(sp);
+}
+
+// ---------- home ----------
+function learnHome(sp) {
+  const C = course(sp), LV = levels(sp);
+  const n = C.filter(l => isDone(l.id)).length;
+  const next = C.find(l => !isDone(l.id));
+  let h = `<section class="card span"><div class="row"><h2>Your ${sp === 'h' ? 'hockey' : 'football'} analyst course</h2><span class="note">${n} of ${C.length} done</span></div>
+    <div class="lvbars">${LV.map((name, i) => { const ls = C.filter(l => l.lv === i), d = ls.filter(l => isDone(l.id)).length; return `<div><span>${esc(name)}</span><i><u style="width:${ls.length ? d / ls.length * 100 : 0}%"></u></i><b>${d}/${ls.length}</b></div>`; }).join('')}</div>
+    ${next ? `<button class="btn" data-act="lv" data-v="${next.id}">${n ? 'Continue' : 'Start'}: ${esc(next.t)}</button>` : '<p class="note" style="margin-top:10px">Course complete. Keep using the notebook and the watch-along to practise.</p>'}</section>`;
+  h += watchAlong(sp);
+  const tools = sp === 'h' ? [['hxgcalc', 'xG calculator', 'Tap the rink, see how a shot is rated'], ['boards', 'Tactics boards', 'Forechecks, breakouts, PP and PK animated'], ['notebook', 'Match notebook', 'Tap events live, get a written report'], ['cards', 'Flashcards', 'Learn the vocabulary']]
+    : [['xgcalc', 'xG calculator', 'Tap the pitch, see how a shot is rated'], ['xgwin', 'Chance simulator', 'What xG means for winning'], ['boards', 'Tactics boards', 'Pressing, build-up, blocks animated'], ['notebook', 'Match notebook', 'Tap events live, get a written report'], ['cards', 'Flashcards', 'Learn the vocabulary']];
+  h += `<section class="card span"><h2>Tools</h2><div class="tools">${tools.map(([k, t, d]) => `<button class="tool" data-act="lv" data-v="tool:${k}"><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('')}</div></section>`;
+  LV.forEach((name, i) => {
+    const ls = C.filter(l => l.lv === i);
+    h += `<section class="card"><div class="note">Level ${i + 1}</div><h2>${esc(name)}</h2><div class="lslist">${ls.map(l => { const q = LS.quiz[l.id]; return `<button class="lsrow${isDone(l.id) ? ' done' : ''}" data-act="lv" data-v="${l.id}"><i aria-hidden="true">${isDone(l.id) ? '✓' : ''}</i><span>${esc(l.t)}<small>${l.min} min${l.tool ? ' · interactive' : ''}${q != null ? ` · quiz ${q}/3` : ''}</small></span></button>`; }).join('')}</div></section>`;
+  });
+  const G = sp === 'h' ? [...HGLOSSARY, ...HGLOSSARY_EXTRA] : [...GLOSSARY, ...GLOSSARY_EXTRA];
+  h += `<section class="card span"><details><summary><h2 style="display:inline">Glossary</h2> <span class="note">${G.length} terms</span></summary><dl class="gloss">${G.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details></section>`;
+  return h;
+}
+
+// ---------- lesson ----------
+function lessonPage(sp, L) {
+  const C = course(sp), i = C.indexOf(L), prev = C[i - 1], next = C[i + 1];
+  const now = L.now ? (sp === 'h' ? hLessonNow(L) : lessonNow(L)) : '';
+  const vis = L.visual ? (sp === 'h' ? hLessonVisual(L) : lessonVisual(L)) : '';
+  let h = `<section class="card span lesson-body"><div><button class="link" data-act="lv" data-v="home">‹ All lessons</button><div class="note" style="margin-top:8px">Level ${L.lv + 1}: ${esc(levels(sp)[L.lv])} · Lesson ${i + 1} of ${C.length} · ${L.min} min</div><h1>${esc(L.t)}</h1></div>
+    ${L.body.map(([hd, tx]) => `<div><h3>${esc(hd)}</h3><p class="text">${esc(tx)}</p></div>`).join('')}
+    ${vis}
+    ${now ? `<div class="box"><b style="font:700 15px var(--cond)">${esc(sp === 'h' ? 'Blackhawks' : (D.focus?.short || 'Your team'))} right now</b><p class="text" style="margin-top:4px">${esc(now)}</p></div>` : ''}</section>`;
+  if (L.tool) h += `<section class="card span">${toolBody(sp, L.tool)}</section>`;
+  h += `<section class="card"><h2>Spot it live</h2><ul class="spot">${L.spot.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
+  h += `<section class="card"><h2>Say it like an analyst</h2>${L.say.map(x => `<p class="say">${esc(x)}</p>`).join('')}${L.frame ? `<div class="box" style="margin-top:8px"><b style="font:700 14px var(--cond)">Sentence frame</b><p class="text" style="margin-top:2px">${esc(L.frame)}</p></div>` : ''}</section>`;
+  h += quizBlock(L);
+  h += `<section class="card span"><div class="check"><input type="checkbox" id="ldone" data-act="ldone" data-v="${L.id}"${isDone(L.id) ? ' checked' : ''}><label for="ldone">Mark lesson as done</label></div>
+    <div class="navrow">${prev ? `<button class="btn" data-act="lv" data-v="${prev.id}">‹ ${esc(prev.t)}</button>` : '<span></span>'}${next ? `<button class="btn" data-act="lv" data-v="${next.id}">${esc(next.t)} ›</button>` : `<button class="btn" data-act="lv" data-v="home">Back to the course</button>`}</div></section>`;
+  return h;
+}
+function quizBlock(L) {
+  const st = QZ[L.id] ||= { a: {} };
+  const answered = Object.keys(st.a).length, right = L.quiz.filter((q, k) => st.a[k] === q[2]).length;
+  return `<section class="card span"><div class="row"><h2>Check yourself</h2>${answered === L.quiz.length ? `<span class="note"><b>${right}/${L.quiz.length}</b> correct</span>` : ''}</div>${L.quiz.map((q, k) => {
+    const pick = st.a[k];
+    return `<div class="qz"><p class="text"><b>${k + 1}. ${esc(q[0])}</b></p><div class="qopts">${q[1].map((o, j) => `<button class="qopt${pick != null ? (j === q[2] ? ' ok' : j === pick ? ' bad' : '') : ''}" data-act="qz" data-l="${L.id}" data-q="${k}" data-v="${j}"${pick != null ? ' disabled' : ''}>${esc(o)}</button>`).join('')}</div>${pick != null ? `<p class="note">${pick === q[2] ? 'Right. ' : 'Not quite. '}${esc(q[3])}</p>` : ''}</div>`;
+  }).join('')}${answered === L.quiz.length ? `<button class="btn" data-act="qzreset" data-v="${L.id}">Try again</button>` : ''}</section>`;
+}
+
+// ---------- tools ----------
+function toolPage(sp, k) {
+  const names = { xgcalc: 'xG calculator', hxgcalc: 'xG calculator', xgwin: 'Chance simulator', boards: 'Tactics boards', notebook: 'Match notebook', cards: 'Flashcards' };
+  const rel = { xgcalc: 'f-xgcalc', hxgcalc: 'h-xgcalc', xgwin: 'f-xguse', notebook: sp === 'h' ? 'h-live' : 'f-live' }[k];
+  return `<section class="card span"><button class="link" data-act="lv" data-v="home">‹ All lessons</button><h1 style="margin-top:8px">${esc(names[k] || 'Tool')}</h1>${rel ? `<p class="note" style="margin-top:4px">Goes with the lesson <button class="link" data-act="lv" data-v="${rel}">${esc(course(sp).find(l => l.id === rel)?.t || '')}</button>.</p>` : ''}</section><section class="card span">${toolBody(sp, k === 'boards' ? `board:${S.board && BOARDS[S.board]?.kind === (sp === 'h' ? 'rink' : 'pitch') ? S.board : (sp === 'h' ? 'fc122' : 'press442')}` : k, k === 'boards')}</section>`;
+}
+function toolBody(sp, k, pickBoards) {
+  if (k === 'xgcalc') { setTimeout(() => xgUpdate('f'), 0); return xgShell('f'); }
+  if (k === 'hxgcalc') { setTimeout(() => xgUpdate('h'), 0); return xgShell('h'); }
+  if (k === 'xgwin') { setTimeout(simUpdate, 0); return simShell(); }
+  if (k === 'cards') return cardsBody(sp);
+  if (k === 'notebook') { NBT = setInterval(nbTick, 1000); return notebookBody(sp); }
+  if (k.startsWith('board:')) return boardBody(k.slice(6), pickBoards ? sp : null);
+  return '';
+}
+
+// ----- xG calculators -----
+const XG = { f: { x: 6, d: 11, body: 'foot', ast: 'none', sit: 'open', press: false, pen: false }, h: { x: 72, y: 12, type: 0, reb: false, rush: false, str: 0 } };
+const H_TYPES = ['Wrist', 'Snap', 'Slap', 'Backhand', 'Tip-in', 'Deflection', 'Wrap-around'];
+const H_TADJ = [0, 0.05, 0.1, -0.15, 0.35, 0.3, -0.35];
+const sigm = (z) => 1 / (1 + Math.exp(-z));
+function fxgTerms(s) {
+  const gx = s.x, gy = s.d, dist = Math.hypot(gx, gy);
+  const a1 = Math.atan2(gx + 3.66, gy), a2 = Math.atan2(gx - 3.66, gy), open = Math.abs(a1 - a2);
+  const T = [['Starting point', -1.6], [`Visible goal mouth (${(open * 180 / Math.PI).toFixed(0)}°)`, 1.8 * open], [`Distance ${dist.toFixed(1)} m`, -0.09 * dist]];
+  if (s.body === 'head') T.push(['Header', -1.0]);
+  if (s.ast === 'through') T.push(['Through ball', 0.35]); else if (s.ast === 'cutback') T.push(['Cut-back', 0.3]); else if (s.ast === 'cross') T.push(['From a cross', -0.35]);
+  if (s.sit === 'fast') T.push(['Fast break', 0.25]); else if (s.sit === 'rebound') T.push(['Rebound', 0.45]); else if (s.sit === 'setpiece') T.push(['Set piece', -0.15]);
+  if (s.press) T.push(['Defender close', -0.4]);
+  return T;
+}
+function hxgTerms(s) {
+  const dx = Math.max(0.5, 89 - s.x), dy = Math.abs(s.y), dist = Math.hypot(dx, dy);
+  let ang = Math.atan2(dy, dx) * 180 / Math.PI; if (s.x > 89) ang = 90 + (s.x - 89) * 3;
+  const T = [['Starting point', -0.15], [`Distance ${dist.toFixed(0)} ft`, -0.062 * dist], [`Angle ${ang.toFixed(0)}°`, -0.012 * ang]];
+  if (H_TADJ[s.type]) T.push([`${H_TYPES[s.type]} shot`, H_TADJ[s.type]]);
+  if (s.reb) T.push(['Rebound', 0.85]);
+  if (s.rush) T.push(['Rush chance', 0.3]);
+  if (s.str === 1) T.push(['Power play', 0.25]); else if (s.str === 2) T.push(['Short-handed', 0.1]); else if (s.str === 5) T.push(['Extra attacker', 0.2]);
+  const C = typeof HD?.xgC === 'number' ? HD.xgC : -0.5;
+  T.push(['Calibration', C]);
+  return T;
+}
+function xgShell(sp) {
+  const s = XG[sp];
+  if (sp === 'f') {
+    const pitch = `<rect x="0" y="0" width="68" height="42" fill="var(--pitch-soft, #E5F2EA)"/><line x1="0" y1="0" x2="68" y2="0" stroke="#fff" stroke-width=".4"/>
+      <rect x="13.84" y="0" width="40.32" height="16.5" fill="none" stroke="#fff" stroke-width=".35"/><rect x="24.84" y="0" width="18.32" height="5.5" fill="none" stroke="#fff" stroke-width=".35"/>
+      <circle cx="34" cy="11" r=".5" fill="#fff"/><path d="M26.7 16.5 A9.15 9.15 0 0 0 41.3 16.5" fill="none" stroke="#fff" stroke-width=".35"/><rect x="30.34" y="-1.6" width="7.32" height="1.6" fill="var(--ink)"/>`;
+    return `<p class="note" style="margin-top:0">Tap the pitch to place the shot. A simple teaching model with the same logic as the real ones.</p>
+      <svg id="xgsvg" data-act="xgtap" data-sp="f" viewBox="0 -2 68 44" class="xgsvg" role="img" aria-label="Half pitch">${pitch}<g id="xgmark"></g></svg>
+      <div class="xgctl">
+        <label>Body part <select data-xg="body"><option value="foot"${s.body === 'foot' ? ' selected' : ''}>Foot</option><option value="head"${s.body === 'head' ? ' selected' : ''}>Header</option></select></label>
+        <label>Assist <select data-xg="ast">${[['none', 'Other / dribble'], ['through', 'Through ball'], ['cutback', 'Cut-back'], ['cross', 'Cross']].map(([v, l]) => `<option value="${v}"${s.ast === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label>Situation <select data-xg="sit">${[['open', 'Open play'], ['fast', 'Fast break'], ['rebound', 'Rebound'], ['setpiece', 'Set piece']].map(([v, l]) => `<option value="${v}"${s.sit === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="ck"><input type="checkbox" data-xg="press"${s.press ? ' checked' : ''}> Defender close</label>
+        <label class="ck"><input type="checkbox" data-xg="pen"${s.pen ? ' checked' : ''}> Penalty</label>
+      </div><div id="xgout"></div>`;
+  }
+  const rink = `<rect x="25" y="0" width="75" height="85" fill="var(--board-2)"/><path d="M25 0 H72 A28 28 0 0 1 100 28 V57 A28 28 0 0 1 72 85 H25" fill="none" stroke="var(--line)" stroke-width=".8"/>
+    <line x1="25" y1="0" x2="25" y2="85" stroke="var(--pos)" stroke-width="1.4" opacity=".6"/><line x1="89" y1="2" x2="89" y2="83" stroke="#d33" stroke-width=".6" opacity=".7"/>
+    <circle cx="69" cy="20.5" r="15" fill="none" stroke="#d33" stroke-width=".5" opacity=".5"/><circle cx="69" cy="64.5" r="15" fill="none" stroke="#d33" stroke-width=".5" opacity=".5"/>
+    <circle cx="69" cy="20.5" r="1" fill="#d33" opacity=".6"/><circle cx="69" cy="64.5" r="1" fill="#d33" opacity=".6"/>
+    <path d="M89 36.5 A6 6 0 0 0 89 48.5" fill="#cfe3f7" stroke="#d33" stroke-width=".4"/><rect x="89" y="39.5" width="3.3" height="6" fill="none" stroke="var(--ink)" stroke-width=".7"/>
+    <path d="M69 20.5 L89 39 L89 46 L69 64.5 Z" fill="var(--pos)" opacity=".06"/>`;
+  return `<p class="note" style="margin-top:0">Tap the offensive zone to place the shot. This is the Lab’s real NHL model${typeof HD?.xgC === 'number' ? ' with its current calibration' : ''}. The shaded area is the slot.</p>
+    <svg id="xgsvg" data-act="xgtap" data-sp="h" viewBox="25 0 75 85" class="xgsvg" role="img" aria-label="Offensive zone">${rink}<g id="xgmark"></g></svg>
+    <div class="xgctl">
+      <label>Shot type <select data-xg="type">${H_TYPES.map((t, i) => `<option value="${i}"${s.type === i ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label>Situation <select data-xg="str">${[[0, '5 on 5'], [1, 'Power play'], [2, 'Short-handed'], [5, 'Extra attacker']].map(([v, l]) => `<option value="${v}"${s.str === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="ck"><input type="checkbox" data-xg="reb"${s.reb ? ' checked' : ''}> Rebound</label>
+      <label class="ck"><input type="checkbox" data-xg="rush"${s.rush ? ' checked' : ''}> Rush chance</label>
+    </div><div id="xgout"></div>`;
+}
+function xgUpdate(sp) {
+  const out = document.getElementById('xgout'), mk = document.getElementById('xgmark'); if (!out || !mk) return;
+  const s = XG[sp];
+  let p, T;
+  if (sp === 'f') {
+    mk.innerHTML = `<circle cx="${34 + s.x}" cy="${s.d}" r="1.3" fill="var(--hot)" stroke="#fff" stroke-width=".4"/><line x1="${34 + s.x}" y1="${s.d}" x2="30.34" y2="0" stroke="var(--hot)" stroke-width=".2" opacity=".7"/><line x1="${34 + s.x}" y1="${s.d}" x2="37.66" y2="0" stroke="var(--hot)" stroke-width=".2" opacity=".7"/>`;
+    if (s.pen) { out.innerHTML = `<div class="xgbig"><b>0.76</b><span>xG</span></div><p class="note">Penalties are rated from their own history: about three in four go in, so every penalty gets roughly 0.76 whatever the details.</p>`; return; }
+    T = fxgTerms(s);
+  } else {
+    mk.innerHTML = `<circle cx="${s.x}" cy="${42.5 + s.y}" r="2" fill="var(--hot)" stroke="#fff" stroke-width=".6"/><line x1="${s.x}" y1="${42.5 + s.y}" x2="89" y2="42.5" stroke="var(--hot)" stroke-width=".4" opacity=".7"/>`;
+    T = hxgTerms(s);
+  }
+  const z = T.reduce((a, t) => a + t[1], 0);
+  p = Math.min(0.95, sigm(z));
+  const word = p >= 0.35 ? 'a big chance' : p >= 0.15 ? 'a good chance' : p >= 0.06 ? 'a half-chance' : 'a low-quality shot';
+  out.innerHTML = `<div class="xgbig"><b>${p.toFixed(2)}</b><span>xG: ${word}, scored about ${Math.max(1, Math.round(p * 100))} times in 100</span></div>
+    <table class="t" style="margin-top:8px"><thead><tr><th class="l">Term</th><th class="r">Adds</th></tr></thead><tbody>${T.map(([l, v]) => `<tr><td class="l">${esc(l)}</td><td class="r">${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}</td></tr>`).join('')}<tr><td class="l"><b>Score (log-odds)</b></td><td class="r"><b>${z >= 0 ? '' : '−'}${Math.abs(z).toFixed(2)}</b></td></tr></tbody></table>
+    <p class="note">Probability = 1 / (1 + e<sup>−score</sup>) = 1 / (1 + e<sup>${(-z).toFixed(2)}</sup>) = <b>${p.toFixed(3)}</b>${sp === 'h' && p >= 0.95 ? ' (capped at 0.95)' : ''}.</p>`;
+}
+function xgTap(e, el) {
+  const sp = el.dataset.sp, pt = el.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const q = pt.matrixTransform(el.getScreenCTM().inverse());
+  if (sp === 'f') { XG.f.x = Math.max(-33, Math.min(33, q.x - 34)); XG.f.d = Math.max(0.5, Math.min(41, q.y)); XG.f.pen = false; const c = document.querySelector('[data-xg="pen"]'); if (c) c.checked = false; }
+  else { XG.h.x = Math.max(26, Math.min(98, q.x)); XG.h.y = Math.max(-41, Math.min(41, q.y - 42.5)); }
+  xgUpdate(sp);
+}
+
+// ----- chance simulator -----
+const SIM = { a: [12, 0.1], b: [4, 0.3] };
+function simShell() {
+  const row = (k, l) => `<div class="simrow"><b>${l}</b><label>Shots <input type="range" min="1" max="30" step="1" value="${SIM[k][0]}" data-sim="${k}0"><output id="so${k}0">${SIM[k][0]}</output></label><label>xG per shot <input type="range" min="0.02" max="0.7" step="0.01" value="${SIM[k][1]}" data-sim="${k}1"><output id="so${k}1">${SIM[k][1].toFixed(2)}</output></label></div>`;
+  return `<p class="note" style="margin-top:0">Set the shots and the average xG per shot for two teams. The simulator works out exactly how often each result happens if every shot is an independent chance.</p>${row('a', 'Team A')}${row('b', 'Team B')}<div id="simout"></div>`;
+}
+function dist(n, p) { let d = [1]; for (let i = 0; i < n; i++) { const nd = new Array(d.length + 1).fill(0); d.forEach((v, k) => { nd[k] += v * (1 - p); nd[k + 1] += v * p; }); d = nd; } return d; }
+function simUpdate() {
+  const out = document.getElementById('simout'); if (!out) return;
+  const A = dist(SIM.a[0], SIM.a[1]), B = dist(SIM.b[0], SIM.b[1]);
+  let w = 0, d = 0, l = 0;
+  A.forEach((pa, i) => B.forEach((pb, j) => { if (i > j) w += pa * pb; else if (i === j) d += pa * pb; else l += pa * pb; }));
+  const xa = SIM.a[0] * SIM.a[1], xb = SIM.b[0] * SIM.b[1];
+  const bars = (D2, c) => D2.slice(0, 7).map((v, k) => `<div><i style="height:${(v * 100).toFixed(1)}%;background:${c}"></i><span>${k}${k === 6 ? '+' : ''}</span></div>`).join('');
+  out.innerHTML = `<div class="stats"><div class="stat"><b>${pc(w)}</b><span>Team A wins (${f(xa, 1)} xG)</span></div><div class="stat"><b>${pc(d)}</b><span>Draw</span></div><div class="stat"><b>${pc(l)}</b><span>Team B wins (${f(xb, 1)} xG)</span></div></div>
+    <div class="row" style="margin-top:12px"><h3>Goals scored</h3><span class="note">probability of each total</span></div>
+    <div class="gd2"><div><span class="note">Team A, blanks ${pc(A[0])}</span><div class="gdb">${bars(A, 'var(--pos)')}</div></div><div><span class="note">Team B, blanks ${pc(B[0])}</span><div class="gdb">${bars(B, 'var(--hot)')}</div></div></div>
+    <p class="note">Try equal xG in different shapes, for example 20 × 0.10 against 4 × 0.50. The total is the same, but the spread is not.</p>`;
+}
+
+// ----- tactics boards -----
+const BSTEP = {};
+function boardBody(key, pickSp) {
+  const B = BOARDS[key]; if (!B) return '';
+  const i = Math.min(BSTEP[key] || 0, B.frames.length - 1), F = B.frames[i];
+  const list = pickSp ? Object.entries(BOARDS).filter(([, b]) => b.kind === (pickSp === 'h' ? 'rink' : 'pitch')) : [];
+  const pitch = B.kind === 'pitch';
+  const W = pitch ? 105 : 200, H = pitch ? 68 : 85;
+  const bg = pitch ? `<rect width="105" height="68" fill="var(--pitch-soft, #E5F2EA)"/><g fill="none" stroke="#fff" stroke-width=".45"><rect x=".3" y=".3" width="104.4" height="67.4"/><line x1="52.5" y1="0" x2="52.5" y2="68"/><circle cx="52.5" cy="34" r="9.15"/><rect x="0" y="13.84" width="16.5" height="40.32"/><rect x="0" y="24.84" width="5.5" height="18.32"/><rect x="88.5" y="13.84" width="16.5" height="40.32"/><rect x="99.5" y="24.84" width="5.5" height="18.32"/></g>${F.lanes || B.frames.some(x => x.lanes) ? `<g stroke="var(--ink)" stroke-width=".25" stroke-dasharray="1.5 1.5" opacity=".35">${[13.84, 24.84, 43.16, 54.16].map(y => `<line x1="0" y1="${y}" x2="105" y2="${y}"/>`).join('')}</g>` : ''}`
+    : `<rect x=".5" y=".5" width="199" height="84" rx="28" fill="var(--board-2)" stroke="var(--line)"/><g opacity=".6"><line x1="11" y1="3" x2="11" y2="82" stroke="#d33" stroke-width=".7"/><line x1="189" y1="3" x2="189" y2="82" stroke="#d33" stroke-width=".7"/><line x1="75" y1="0" x2="75" y2="85" stroke="var(--pos)" stroke-width="1.6"/><line x1="125" y1="0" x2="125" y2="85" stroke="var(--pos)" stroke-width="1.6"/><line x1="100" y1="0" x2="100" y2="85" stroke="#d33" stroke-width="1.2"/></g><g fill="none" stroke="#d33" stroke-width=".5" opacity=".45"><circle cx="100" cy="42.5" r="15"/>${[[31, 20.5], [31, 64.5], [169, 20.5], [169, 64.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15"/>`).join('')}</g><rect x="7.7" y="39.5" width="3.3" height="6" fill="none" stroke="var(--ink)" stroke-width=".7"/><rect x="189" y="39.5" width="3.3" height="6" fill="none" stroke="var(--ink)" stroke-width=".7"/>`;
+  const r = pitch ? 2 : 3.4;
+  const dots = (arr, team) => (arr || []).map(([x, y], k) => `<g class="bp" data-t="${team}" data-i="${k}" style="transform:translate(${x}px,${y}px)"><circle r="${r}" fill="${team === 'b' ? 'var(--pos)' : 'var(--mun)'}" stroke="#fff" stroke-width="${pitch ? .5 : .7}"${k === 0 && (pitch ? (x < 8 || x > 97) : (x < 16 || x > 184)) ? ' fill-opacity=".55"' : ''}/></g>`).join('');
+  const maxB = Math.max(...B.frames.map(x => (x.b || []).length)), maxR = Math.max(...B.frames.map(x => (x.r || []).length));
+  const pad = (arr, n) => { const a = (arr || []).slice(); while (a.length < n) a.push([-20, -20]); return a; };
+  return `${list.length ? `<div class="chips wrapchips" role="group" aria-label="Board">${list.map(([k, b]) => `<button class="chip" data-act="board" data-v="${k}" aria-pressed="${k === key}">${esc(b.t)}</button>`).join('')}</div>` : `<h2>${esc(B.t)}</h2>`}
+    <svg viewBox="-2 -2 ${W + 4} ${H + 4}" class="board" id="bd-${key}" role="img" aria-label="${esc(B.t)}">${bg}<g class="arrows">${arrows(F, pitch)}</g>${dots(pad(F.b, maxB), 'b')}${dots(pad(F.r, maxR), 'r')}<g class="bp ball" style="transform:translate(${(F.p || [-20, -20])[0]}px,${(F.p || [-20, -20])[1]}px)"><circle r="${pitch ? 1 : 1.8}" fill="var(--ink)" stroke="#fff" stroke-width=".4"/></g></svg>
+    <p class="text bcap" id="bc-${key}">${esc(F.c)}</p>
+    <div class="navrow"><button class="btn" data-act="bstep" data-k="${key}" data-v="-1"${i === 0 ? ' disabled' : ''}>‹ Back</button><button class="btn" data-act="bstep" data-k="${key}" data-v="1">${i === B.frames.length - 1 ? 'Start again' : 'Next step ›'}</button></div>
+    <p class="note">Step ${i + 1} of ${B.frames.length}. Blue attacks to the right. Faded dots are goalkeepers.</p>`;
+}
+function arrows(F, pitch) {
+  return (F.a || []).map(([x1, y1, x2, y2, t]) => { const c = t === 'b' ? 'var(--pos)' : 'var(--mun)'; const ang = Math.atan2(y2 - y1, x2 - x1), s = pitch ? 1.8 : 3; return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${pitch ? .5 : .8}" stroke-dasharray="${pitch ? '1.2 .8' : '2 1.4'}"/><path d="M${x2} ${y2} L${x2 - s * Math.cos(ang - 0.45)} ${y2 - s * Math.sin(ang - 0.45)} L${x2 - s * Math.cos(ang + 0.45)} ${y2 - s * Math.sin(ang + 0.45)} Z" fill="${c}"/>`; }).join('');
+}
+function boardStep(key, d) {
+  const B = BOARDS[key]; if (!B) return;
+  let i = (BSTEP[key] || 0) + d;
+  if (i >= B.frames.length) i = 0; if (i < 0) i = 0;
+  BSTEP[key] = i;
+  const svg = document.getElementById(`bd-${key}`), F = B.frames[i];
+  if (!svg) { render(); return; }
+  const set = (team, arr) => svg.querySelectorAll(`.bp[data-t="${team}"]`).forEach((g, k) => { const p = (arr || [])[k] || [-20, -20]; g.style.transform = `translate(${p[0]}px,${p[1]}px)`; });
+  set('b', F.b); set('r', F.r);
+  const ball = svg.querySelector('.ball'); const p = F.p || [-20, -20]; ball.style.transform = `translate(${p[0]}px,${p[1]}px)`;
+  svg.querySelector('.arrows').innerHTML = '';
+  setTimeout(() => { const a = svg.querySelector('.arrows'); if (a) a.innerHTML = arrows(F, B.kind === 'pitch'); }, 650);
+  document.getElementById(`bc-${key}`).textContent = F.c;
+  const btns = svg.parentElement.querySelectorAll(`[data-act="bstep"][data-k="${key}"]`);
+  if (btns[0]) btns[0].disabled = i === 0;
+  if (btns[1]) btns[1].textContent = i === B.frames.length - 1 ? 'Start again' : 'Next step ›';
+  const note = btns[0]?.closest('.navrow')?.nextElementSibling; if (note) note.textContent = `Step ${i + 1} of ${B.frames.length}. Blue attacks to the right. Faded dots are goalkeepers.`;
+}
+
+// ----- flashcards -----
+function cardsBody(sp) {
+  const G = sp === 'h' ? [...HGLOSSARY, ...HGLOSSARY_EXTRA] : [...GLOSSARY, ...GLOSSARY_EXTRA];
+  const k = `fc${sp}`, i = ((S[k] || 0) % G.length + G.length) % G.length, flip = S.fcflip;
+  return `<p class="note" style="margin-top:0">Card ${i + 1} of ${G.length}. Say the meaning out loud, then turn the card.</p>
+    <button class="fcard${flip ? ' flip' : ''}" data-act="fcflip"><b>${esc(G[i][0])}</b>${flip ? `<span>${esc(G[i][1])}</span>` : '<span class="note">Tap to turn</span>'}</button>
+    <div class="navrow"><button class="btn" data-act="fcnext" data-v="-1">‹ Previous</button><button class="btn" data-act="fcnext" data-v="1">Next ›</button></div>
+    <button class="btn" data-act="fcnext" data-v="r">Random card</button>`;
+}
+
+// ----- match notebook -----
+const nbTags = (sp) => (sp === 'h' ? NB_TAGS_H : NB_TAGS_F);
+const nbCur = (sp) => LS.nb.find(n => n.id === S[`nb${sp}`] && n.sp === sp);
+function nbNew(sp, title, gid, teams) {
+  const n = { id: Date.now().toString(36), sp, title: title || 'New match', gid: gid || null, teams: teams || ['Home', 'Away'], side: 0, ev: [], start: null, off: 0, per: 1, created: new Date().toISOString() };
+  LS.nb.unshift(n); LS.nb = LS.nb.slice(0, 12); S[`nb${sp}`] = n.id; lsave(); return n;
+}
+const nbMin = (n) => (n.start ? Math.floor((Date.now() - n.start) / 60000) + (n.off || 0) : (n.off || 0));
+function nbTick() { const el = document.getElementById('nbclock'); if (!el) { clearInterval(NBT); NBT = null; return; } const sp = LSP(), n = nbCur(sp); if (n && sp === 'f') el.textContent = `${nbMin(n)}′`; }
+function notebookBody(sp) {
+  const n = nbCur(sp);
+  const past = LS.nb.filter(x => x.sp === sp);
+  if (!n) {
+    return `<p class="text" style="margin-top:0">Log what you see with one tap per event. The notebook counts everything and writes a short report you can copy and share.</p>
+      <button class="btn" data-act="nbnew">Start a new notebook</button>
+      ${past.length ? `<h3 style="margin-top:14px">Earlier notebooks</h3><div class="lslist">${past.map(x => `<button class="lsrow" data-act="nbopen" data-v="${x.id}"><i></i><span>${esc(x.title)}<small>${x.ev.length} events · ${new Date(x.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</small></span></button>`).join('')}</div>` : ''}`;
+  }
+  const tags = nbTags(sp), phases = [...new Set(tags.map(t => t[2]))];
+  const cnt = (side, k) => n.ev.filter(e => e[1] === side && e[2] === k).length;
+  const clock = sp === 'h'
+    ? `<div class="chips" role="group" aria-label="Period">${[1, 2, 3, 4].map(p => `<button class="chip" data-act="nbper" data-v="${p}" aria-pressed="${n.per === p}">${p === 4 ? 'OT' : `P${p}`}</button>`).join('')}</div>`
+    : `<div class="nbclock"><b id="nbclock">${nbMin(n)}′</b><button class="chip" data-act="nbclock" data-v="start">${n.start ? 'Running' : 'Kick-off'}</button><button class="chip" data-act="nbclock" data-v="half">2nd half</button><button class="chip" data-act="nbclock" data-v="stop">Pause</button></div>`;
+  return `<div class="row"><input class="nbtitle" data-nb="title" value="${esc(n.title)}" aria-label="Notebook title"><button class="link" data-act="nbclose">All notebooks</button></div>
+    ${clock}
+    <div class="nbside" role="group" aria-label="Which team">${n.teams.map((t, k) => `<div role="button" tabindex="0" data-act="nbside" data-v="${k}" aria-pressed="${n.side === k}" class="${k ? 'r' : 'b'}"><input data-nb="team${k}" value="${esc(t)}" aria-label="Team name ${k + 1}"><small>${n.side === k ? 'Logging for this team' : 'Tap to log for this team'}</small></div>`).join('')}</div>
+    ${phases.map(ph => `<h3 style="margin-top:12px">${esc(ph)}</h3><div class="nbtags">${tags.filter(t => t[2] === ph).map(t => `<button class="nbtag" data-act="nbtag" data-v="${t[0]}"><span>${esc(t[1])}</span><small><b class="cb">${cnt(0, t[0])}</b> · <b class="cr">${cnt(1, t[0])}</b></small></button>`).join('')}</div>`).join('')}
+    <div class="navrow"><button class="btn" data-act="nbundo"${n.ev.length ? '' : ' disabled'}>Undo last</button><button class="btn" data-act="nbreport">Write the report</button></div>
+    ${S.nbrep === n.id ? nbReport(n) : ''}
+    <button class="link" data-act="nbdel" style="margin-top:12px;color:var(--hot-ink)">Delete this notebook</button>`;
+}
+function nbReport(n) {
+  const tags = nbTags(n.sp), T = Object.fromEntries(tags.map(t => [t[0], t]));
+  const c = (side, k) => n.ev.filter(e => e[1] === side && e[2] === k).length;
+  const lines = [];
+  n.teams.forEach((name, side) => {
+    const evs = n.ev.filter(e => e[1] === side);
+    if (!evs.length) return;
+    const byPh = {};
+    for (const t of tags) { const k = c(side, t[0]); if (k) (byPh[t[2]] ||= []).push([t, k]); }
+    const parts = Object.entries(byPh).map(([ph, arr]) => { arr.sort((a, b) => b[1] - a[1]); const top = arr.slice(0, 2).map(([t, k]) => `${t[3]} (${k})`); return `${ph.toLowerCase()}: ${name} ${top.join(' and ')}`; });
+    lines.push(`${parts.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('. ')}.`);
+  });
+  const talk = [];
+  const pair = (a, b, la, lb) => n.teams.forEach((name, s) => { const x = c(s, a), y = c(s, b); if (x + y >= 4 && Math.max(x, y) >= 2 * Math.min(x, y)) { const [big, small] = x > y ? [a, b] : [b, a]; const mx = Math.max(x, y), mn = Math.min(x, y); talk.push(`${name} ${T[big][3]} ${mx} times${mn ? `, compared with ${mn === 1 ? 'once' : `${mn} times`} when they ${T[small][3]}` : ` and never ${T[small][3]}`}. ${x > y ? la : lb}`); } });
+  if (n.sp === 'f') {
+    pair('left', 'right', 'Look at who they are targeting on that side.', 'Look at who they are targeting on that side.');
+    pair('long', 'short', 'They avoid playing through the press, so the second ball matters.', 'They trust their build-up, so the opponent’s press is the key battle.');
+    pair('cross', 'cutback', 'Crosses give low-quality headers, so volume may not mean danger.', 'Cut-backs give shots with the foot from central areas: dangerous.');
+    n.teams.forEach((name, s) => { const cp = c(s, 'cpress'), ca = c(1 - s, 'caught'); if (cp >= 3) talk.push(`${name} won the ball straight back ${cp} times. Their counter-press set the tone.`); if (ca >= 2) talk.push(`${n.teams[1 - s]} were caught in transition ${ca} times, a sign of thin rest defence.`); });
+  } else {
+    pair('carry', 'dump', 'Carrying in usually produces more shots, so they controlled the neutral zone.', 'Dumping in often means the neutral zone was clogged, so the forecheck had to win pucks back.');
+    pair('slot', 'point', 'Slot chances are the dangerous ones, so their shot quality was high.', 'Shots from the points are low danger unless there is traffic and tips.');
+    pair('fc2', 'fc1', 'An aggressive two-deep forecheck creates turnovers but risks odd-man rushes.', 'A passive forecheck keeps the shape and waits for mistakes.');
+    n.teams.forEach((name, s) => { const fx = c(s, 'failexit'); if (fx >= 3) talk.push(`${name} failed to exit their zone ${fx} times. That is where pressure against them started.`); });
+  }
+  const txt = [`${n.title}`, '', ...lines.flatMap(l => [l, '']), ...(talk.length ? ['Talking points:', ...talk.slice(0, 4).map(t => `• ${t}`)] : [])].join('\n').trim();
+  return `<div class="box nbrep"><b style="font:700 15px var(--cond)">Report</b><pre id="nbtxt">${esc(txt)}</pre><button class="btn" data-act="nbcopy">Copy the report</button>
+    <p class="note">Now turn it into analysis: pick the strongest talking point and add the consequence. What did it lead to? Use the frame: claim, evidence, consequence.</p></div>`;
+}
+
+// ----- watch-along -----
+function loadMain() {
+  if (MAINREQ) return; MAINREQ = true;
+  getJSON('data.json').then(j => { MAIN = j; render(); }).catch(() => { MAIN = null; });
+}
+function favGame(sp) {
+  const fv = (MAIN?.favorites || []).find(x => (sp === 'h' ? x.sport === 'hockey' && (x.ids || []).includes('CHI') : x.sport !== 'hockey' && x.key === 'mun')) || (MAIN?.favorites || []).find(x => (sp === 'h') === (x.sport === 'hockey'));
+  return fv || null;
+}
+function watchAlong(sp) {
+  if (MAIN === undefined) { loadMain(); return ''; }
+  const fv = favGame(sp); if (!fv) return '';
+  const C = course(sp);
+  let h = '';
+  const nx = fv.next, ls = fv.last;
+  const opp = (g) => { const me = (fv.ids || []).includes(String(g.home.id)) || (fv.ids || []).includes(g.home.abbr) || (g.home.name || '').toLowerCase().includes(fv.short.toLowerCase()); return me ? g.away : g.home; };
+  if (nx && new Date(nx.t) - Date.now() < 4 * 86400000) {
+    const seed = String(nx.id).split('').reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    const doneL = C.filter(l => isDone(l.id) && l.lv >= 1);
+    const pool = (doneL.length ? doneL : C.filter(l => l.lv <= 1)).flatMap(l => l.spot.map(s => [l, s]));
+    const pick = []; for (let k = 0; k < pool.length && pick.length < 3; k++) { const it = pool[(seed * 7 + k * 13) % pool.length]; if (!pick.some(p => p[1] === it[1])) pick.push(it); }
+    const hint = teamHint(sp);
+    const when = new Date(nx.t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const gid = `${nx.lg}_${nx.id}`;
+    h += `<section class="card"><div class="note">Watch along · ${esc(when)}</div><h2>${esc(fv.short)} vs ${esc(opp(nx).short || opp(nx).name)}</h2>
+      <h3 style="margin-top:10px">Watch for tonight</h3><ul class="spot">${hint ? `<li>${esc(hint)}</li>` : ''}${pick.map(([l, s]) => `<li>${esc(s)} <button class="link" data-act="lv" data-v="${l.id}">(${esc(l.t)})</button></li>`).join('')}</ul>
+      <button class="btn" data-act="nbgame" data-v="${esc(gid)}" data-t="${esc(`${nx.home.short || nx.home.name} vs ${nx.away.short || nx.away.name}`)}" data-a="${esc(nx.home.short || nx.home.name)}" data-b="${esc(nx.away.short || nx.away.name)}">Open a notebook for this game</button></section>`;
+  }
+  if (ls && ls.done !== false && (ls.s === 'post' || ls.done) && Date.now() - new Date(ls.t) < 8 * 86400000) {
+    const gid = `${ls.lg}_${ls.id}`;
+    if (LASTG[gid] === undefined) { LASTG[gid] = null; getJSON(`games/${encodeURIComponent(gid)}.json`).then(j => { LASTG[gid] = j; render(); }).catch(() => { LASTG[gid] = false; }); }
+    const d = LASTG[gid];
+    const nb = LS.nb.find(x => x.gid === gid);
+    let body = '';
+    if (d?.shots?.length) {
+      const xg = [0, 0], slot = [0, 0], sog = [0, 0];
+      for (const s of d.shots) { xg[s[0]] += s[3]; if (s[1] >= 69 && Math.abs(s[2]) <= 22 && s[1] <= 92) slot[s[0]]++; if (s[4] >= 2) sog[s[0]]++; }
+      body = `<table class="t"><thead><tr><th class="l"></th><th class="r">${esc(ls.home.short || ls.home.name)}</th><th class="r">${esc(ls.away.short || ls.away.name)}</th></tr></thead><tbody><tr><td class="l">Expected goals</td><td class="r">${f(xg[0])}</td><td class="r">${f(xg[1])}</td></tr><tr><td class="l">Shots on goal</td><td class="r">${sog[0]}</td><td class="r">${sog[1]}</td></tr><tr><td class="l">Unblocked shots from the slot</td><td class="r">${slot[0]}</td><td class="r">${slot[1]}</td></tr></tbody></table>`;
+    } else if (d?.stats?.length) {
+      const want = /possession|shots|on target|corners|xg|expected/i;
+      body = `<table class="t"><thead><tr><th class="l"></th><th class="r">${esc(ls.home.short || ls.home.name)}</th><th class="r">${esc(ls.away.short || ls.away.name)}</th></tr></thead><tbody>${d.stats.filter(r => want.test(r[0])).slice(0, 6).map(r => `<tr><td class="l">${esc(r[0])}</td><td class="r">${esc(r[3] === 'pct' ? `${Math.round(r[1])}%` : r[1])}</td><td class="r">${esc(r[3] === 'pct' ? `${Math.round(r[2])}%` : r[2])}</td></tr>`).join('')}</tbody></table>`;
+    }
+    const qs = sp === 'h'
+      ? ['Did the team with more slot shots also have more expected goals? Was the result fair?', 'Which forecheck did the Blackhawks face, and did they break out cleanly against it?', 'Write one sentence with claim, evidence and consequence.']
+      : ['Did possession match where the game was played, or was it sterile?', 'Where did the best chances come from: crosses, cut-backs, counters, set pieces?', 'Write one sentence with claim, evidence and consequence.'];
+    h += `<section class="card"><div class="note">After the game</div><h2>${esc(ls.home.short || ls.home.name)} ${esc(ls.home.score ?? '')}–${esc(ls.away.score ?? '')} ${esc(ls.away.short || ls.away.name)}</h2>
+      ${body ? `<h3 style="margin-top:10px">What the numbers said</h3>${body}` : d === undefined || d === null ? '<p class="note">Loading the match numbers…</p>' : ''}
+      ${nb ? `<p class="text" style="margin-top:8px">Your notebook has ${nb.ev.length} events. <button class="link" data-act="nbopen" data-v="${nb.id}">Open it</button> and compare with the numbers.</p>` : ''}
+      <h3 style="margin-top:10px">Questions to answer</h3><ul class="spot">${qs.map(q => `<li>${esc(q)}</li>`).join('')}</ul>
+      <a class="link" href="index.html#g/${encodeURIComponent(ls.lg)}/${encodeURIComponent(ls.id)}">Full match page in Rink & Pitch ›</a></section>`;
+  }
+  return h;
+}
+function teamHint(sp) {
+  if (sp === 'h') {
+    const me = HD && D.focus && team(D.focus.team); if (!me) return '';
+    if (me.cf5 != null && me.cf5 < 0.48) return `The Blackhawks usually lose the shot battle (${pct1(me.cf5)} at 5v5). Count their zone exits: that is where it starts.`;
+    if (me.pp != null && me.pp > 0.22) return `Their power play scores ${pct1(me.pp)} of the time. On each power play, name the formation: 1-3-1 or overload?`;
+    return 'Count carries versus dump-ins for both teams in the first period.';
+  }
+  const lg = focusLeague?.(), me = focusTeam?.(); if (!lg || !me) return '';
+  const a = avg(lg.teams.map(t => t.ppda));
+  if (me.ppda != null && a != null) return me.ppda < a ? `${D.focus.short} press harder than the league average (PPDA ${f(me.ppda, 1)}). Count how often they win the ball in the opponent’s half.` : `${D.focus.short} press less than the league average (PPDA ${f(me.ppda, 1)}). Watch how deep their block sits and who steps out first.`;
+  return '';
+}
+
+// ----- events -----
+function learnClick(e, b) {
+  const a = b.dataset.act, v = b.dataset.v;
+  if (a === 'lv') { S[lvKey()] = v; S.nbrep = null; save(); render(); window.scrollTo(0, 0); return true; }
+  if (a === 'qz') { const st = QZ[b.dataset.l] ||= { a: {} }; st.a[+b.dataset.q] = +v; const L = course().find(l => l.id === b.dataset.l); if (L && Object.keys(st.a).length === L.quiz.length) { const r = L.quiz.filter((q, k) => st.a[k] === q[2]).length; LS.quiz[L.id] = Math.max(LS.quiz[L.id] || 0, r); if (r === L.quiz.length) setDone(L.id, true); lsave(); } const y = window.scrollY; render(); window.scrollTo(0, y); return true; }
+  if (a === 'qzreset') { QZ[v] = { a: {} }; const y = window.scrollY; render(); window.scrollTo(0, y); return true; }
+  if (a === 'xgtap') { xgTap(e, b); return true; }
+  if (a === 'bstep') { boardStep(b.dataset.k, +v); return true; }
+  if (a === 'board') { S.board = v; const y = window.scrollY; render(); window.scrollTo(0, y); return true; }
+  if (a === 'fcflip') { S.fcflip = !S.fcflip; render(); return true; }
+  if (a === 'fcnext') { const k = `fc${LSP()}`; const n = (LSP() === 'h' ? HGLOSSARY.length + HGLOSSARY_EXTRA.length : GLOSSARY.length + GLOSSARY_EXTRA.length); S[k] = v === 'r' ? Math.floor(Math.random() * n) : ((S[k] || 0) + +v + n) % n; S.fcflip = false; render(); return true; }
+  const sp = LSP(), n = nbCur(sp);
+  const keep = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
+  if (a === 'nbnew') { nbNew(sp); keep(); return true; }
+  if (a === 'nbgame') { const ex = LS.nb.find(x => x.gid === v); if (ex) S[`nb${sp}`] = ex.id; else nbNew(sp, b.dataset.t, v, [b.dataset.a, b.dataset.b]); S[lvKey()] = 'tool:notebook'; render(); window.scrollTo(0, 0); return true; }
+  if (a === 'nbopen') { S[`nb${sp}`] = v; S[lvKey()] = 'tool:notebook'; render(); window.scrollTo(0, 0); return true; }
+  if (a === 'nbclose') { S[`nb${sp}`] = null; keep(); return true; }
+  if (!n) return false;
+  if (a === 'nbside') { if (e.target.tagName === 'INPUT') return true; n.side = +v; lsave(); keep(); return true; }
+  if (a === 'nbtag') { n.ev.push([sp === 'h' ? n.per : nbMin(n), n.side, v]); lsave(); if (navigator.vibrate) navigator.vibrate(15); keep(); return true; }
+  if (a === 'nbundo') { n.ev.pop(); lsave(); keep(); return true; }
+  if (a === 'nbper') { n.per = +v; lsave(); keep(); return true; }
+  if (a === 'nbclock') { if (v === 'start' && !n.start) n.start = Date.now() - 0; if (v === 'half') { n.start = Date.now(); n.off = 45; } if (v === 'stop' && n.start) { n.off = nbMin(n); n.start = null; } lsave(); keep(); return true; }
+  if (a === 'nbreport') { S.nbrep = S.nbrep === n.id ? null : n.id; keep(); return true; }
+  if (a === 'nbcopy') { const t = document.getElementById('nbtxt')?.textContent || ''; navigator.clipboard?.writeText(t).then(() => { b.textContent = 'Copied'; }).catch(() => { b.textContent = 'Copy failed: select the text'; }); return true; }
+  if (a === 'nbdel') { LS.nb = LS.nb.filter(x => x.id !== n.id); S[`nb${sp}`] = null; lsave(); keep(); return true; }
+  return false;
+}
+function learnInput(t) {
+  if (t.dataset.xg) {
+    const sp = isHockey() ? 'h' : 'f', k = t.dataset.xg;
+    XG[sp][k] = t.type === 'checkbox' ? t.checked : (k === 'type' || k === 'str') ? +t.value : t.value;
+    xgUpdate(sp); return true;
+  }
+  if (t.dataset.sim) { const k = t.dataset.sim[0], i = +t.dataset.sim[1]; SIM[k][i] = +t.value; const o = document.getElementById(`so${t.dataset.sim}`); if (o) o.textContent = i ? (+t.value).toFixed(2) : t.value; simUpdate(); return true; }
+  if (t.dataset.nb) { const n = nbCur(LSP()); if (!n) return true; if (t.dataset.nb === 'title') n.title = t.value; else n.teams[+t.dataset.nb.slice(4)] = t.value; lsave(); return true; }
+  return false;
+}
+
+function viewLearn() { return learnView(); }
+function hLearn() { return learnView(); }
 
 // ---------- render + events ----------
 let AXES0 = null, PMETRICS0 = null;
@@ -1106,26 +2302,29 @@ function render() {
 const go = (tab) => { S.tab = tab; save(); render(); window.scrollTo(0, 0); };
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]'); if (!b) return;
+  if (learnClick(e, b)) return;
   const a = b.dataset.act, v = b.dataset.v;
   if (a === 'tab') go(v);
   else if (a === 'sport') { if (S.sport !== v) { S.sport = v; S.team = null; save(); render(); window.scrollTo(0, 0); } }
   else if (a === 'hgame') { S.hgame = v; render(); }
   else if (isHockey() && a === 'league') { S.hleague = v; S.team = null; save(); render(); }
   else if (isHockey() && a === 'compare') { const t = team(v); S.hleague = t?.lg || S.hleague; S.team = v; go('teams'); }
-  else if (isHockey() && a === 'lesson') { S.hlesson = +v; S.tab = 'learn'; save(); render(); window.scrollTo(0, 0); }
+  else if (isHockey() && a === 'lesson') openLesson(v);
   else if (isHockey() && a === 'setA') { S.hpa = v; S.hpb = null; S.tab = 'players'; render(); window.scrollTo(0, 0); }
   else if (a === 'league') { S.league = v; S.team = null; save(); render(); }
   else if (a === 'team') { S.team = v; render(); const sel = document.getElementById('teampick'); if (sel) sel.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   else if (a === 'compare') { const t = team(v); S.league = t?.lg || S.league; S.team = v; go('teams'); }
   else if (a === 'match') { S.match = v; render(); }
   else if (a === 'side') { S.side = v; save(); render(); }
-  else if (a === 'lesson') { S.lesson = +v; S.tab = 'learn'; save(); render(); window.scrollTo(0, 0); }
+  else if (a === 'lesson') openLesson(v);
   else if (a === 'setA') { S.pa = v; S.pb = null; render(); window.scrollTo(0, 0); }
 });
+document.addEventListener('input', (e) => { learnInput(e.target); });
 document.addEventListener('change', (e) => {
   const t = e.target;
   if (t.dataset.act === 'teampick') { S.team = t.value; render(); }
   else if (t.dataset.act === 'pick') { const p = PL.find(x => x.label === t.value); if (p) { S[t.dataset.k] = p.id; if (t.dataset.k === 'hpa') S.hpb = null; render(); } }
+  else if (t.dataset.act === 'ldone') { setDone(t.dataset.v, t.checked); render(); }
   else if (t.dataset.act === 'done') { const set = isHockey() ? hdone : done; const k = +t.dataset.v; if (t.checked) set.add(k); else set.delete(k); store.set(isHockey() ? 'hlessons' : 'lessons', [...set]); render(); }
 });
 

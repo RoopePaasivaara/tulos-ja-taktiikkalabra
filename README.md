@@ -20,7 +20,7 @@ Avaa Lab sovelluksen yläkulman **Lab**-napista tai suoraan osoitteesta `https:/
 - **Teams:** tyylikartta, joukkueiden sormenjäljet, lähimmät tyylivastineet viidestä sarjasta ja odotettujen pisteiden taulukko.
 - **Matches:** Unitedin otteluraportit: xG-kulku, laukauskartat ja pelitapamittarit.
 - **Players:** kahden pelaajan vertailu prosenttipisteinä, viimeistely ja pelaajaprofiilit. Pelaaja B valitaan oletuksena tilastollisesti lähimmäksi vastineeksi.
-- **Learn:** kahdeksan oppituntia, Leverkusenin 2023/24-kauden heatmapit ja syöttöverkosto sekä sanasto.
+- **Learn:** analyytikkokurssi kumpaankin lajiin (22 oppituntia neljällä tasolla: numeroiden lukeminen, pelin vaiheet tai rakenteet, taktiikka, analysointi ja kertominen). Jokaisessa oppitunnissa "Spot it live" -lista, "Say it like an analyst" -esimerkit ja visa. Työkalut: xG-laskuri (jääkiekossa Labin oikea malli), maalipaikkasimulaattori, animoidut taktiikkataulut, ottelumuistio, joka kirjoittaa raportin, ja sanastokortit. Watch along -kortti ennen ja jälkeen suosikin ottelun. Edistyminen tallentuu selaimeen.
 
 Datalähteet:
 
