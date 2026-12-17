@@ -256,6 +256,27 @@ export async function buildHockey(ctx0, prevCache) {
 
     // Blackhawks
     focus = buildFocus(lg, games, xg, teamsNHL, pRows, cache, ctx, sched, lgGrid);
+    // Blackhawksin vaihtotiedot: kentällä-tilastot, hyökkäysketjut ja puolustusparit
+    if (focus) {
+      cache.sh ||= {};
+      const chiGames = games.filter(g => g.h === H_FOCUS.abbr || g.a === H_FOCUS.abbr);
+      const need = chiGames.filter(g => !cache.sh[g.id]);
+      let sOk = 0;
+      await pool(need, 4, async (g) => {
+        try {
+          const j = await getJSON(`${NHLS}/shiftcharts?cayenneExp=${encodeURIComponent(`gameId=${g.id}`)}`);
+          const by = {};
+          for (const r of j?.data || []) {
+            if (r.teamAbbrev !== H_FOCUS.abbr || (r.typeCode != null && r.typeCode !== 517) || !r.startTime || !r.endTime) continue;
+            (by[r.playerId] ||= []).push([r.period, secs(r.startTime), secs(r.endTime)]);
+            if (!cache.names[r.playerId]) cache.names[r.playerId] = [`${r.firstName ?? ''} ${r.lastName ?? ''}`.trim(), '', H_FOCUS.abbr];
+          }
+          if (Object.keys(by).length) { cache.sh[g.id] = by; sOk++; }
+        } catch { /* jatketaan */ }
+      });
+      status.push({ name: `NHL shift charts: ${sOk} new of ${need.length}`, ok: sOk >= need.length * 0.8 });
+      Object.assign(focus, onIce(chiGames, cache, xg, r2));
+    }
   }
 
   // ===== Liiga =====
@@ -386,6 +407,34 @@ function buildFocus(lg, games, xg, teamsNHL, pRows, cache, ctx, sched, lgGrid) {
     grid: { for: scale(gf, n), against: scale(ga, n), league: scale(lgGrid, lgN) },
   };
 }
+function onIce(games, cache, xg, r2) {
+  const P = {}, T = {}, Dp = {};
+  const pos = (id) => String(cache.names[id]?.[1] || '');
+  let used = 0;
+  for (const g of games) {
+    const sh = cache.sh?.[g.id]; if (!sh) continue; used++;
+    const side = g.h === H_FOCUS.abbr ? 0 : 1;
+    for (const [pid, list] of Object.entries(sh)) { const p = (P[pid] ||= { id: pid, gp: 0, toi: 0, cf: 0, ca: 0, xgf: 0, xga: 0 }); p.gp++; p.toi += list.reduce((a, x) => a + Math.max(0, x[2] - x[1]), 0); }
+    for (const s of g.s) {
+      if (s[4] !== 0) continue;
+      const per = s[6], t = s[7] - (per - 1) * 1200, us = s[0] === side, v = xg(s);
+      const on = Object.entries(sh).filter(([pid, list]) => pos(pid) !== 'G' && list.some(x => x[0] === per && x[1] <= t && t <= x[2])).map(([pid]) => pid);
+      if (on.length > 6) continue;
+      for (const pid of on) { const p = P[pid]; if (us) { p.cf++; p.xgf += v; } else { p.ca++; p.xga += v; } }
+      const fw = on.filter(id => /^[CLR]/.test(pos(id))).sort(), de = on.filter(id => pos(id) === 'D').sort();
+      const bump = (M, ids) => { const k = ids.join('-'); const x = (M[k] ||= { ids, cf: 0, ca: 0, xgf: 0, xga: 0 }); if (us) { x.cf++; x.xgf += v; } else { x.ca++; x.xga += v; } };
+      if (fw.length === 3) bump(T, fw);
+      if (de.length === 2) bump(Dp, de);
+    }
+  }
+  if (!used) return {};
+  const nm = (id) => cache.names[id]?.[0] || id;
+  const row = (x) => ({ cf: x.cf, ca: x.ca, cfp: x.cf + x.ca ? r2(x.cf / (x.cf + x.ca), 3) : null, xgf: r2(x.xgf, 2), xga: r2(x.xga, 2), xgp: x.xgf + x.xga ? r2(x.xgf / (x.xgf + x.xga), 3) : null });
+  const players = Object.values(P).filter(p => pos(p.id) !== 'G' && p.gp >= 3).map(p => ({ id: `n${p.id}`, name: nm(p.id), pos: pos(p.id), gp: p.gp, toi: r2(p.toi / 60 / p.gp, 1), ...row(p) })).sort((a, b) => (b.xgp ?? 0) - (a.xgp ?? 0));
+  const combos = (M, n) => Object.values(M).filter(x => x.cf + x.ca >= 15).sort((a, b) => (b.cf + b.ca) - (a.cf + a.ca)).slice(0, n).map(x => ({ names: x.ids.map(id => nm(id).split(' ').slice(-1)[0]), ev: x.cf + x.ca, ...row(x) }));
+  return { onice: { games: used, players, fwd: combos(T, 6), def: combos(Dp, 4) } };
+}
+
 function watch(us, opp) {
   const P = opp.p, U = us.p, out = [];
   if (P.shotshare >= 65) out.push('They tilt the ice: count how long the Blackhawks spend stuck in their own zone, and whether the breakouts get through the neutral zone.');

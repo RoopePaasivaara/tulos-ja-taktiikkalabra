@@ -92,11 +92,11 @@ function parseFootball(j, g, lg) {
     if (!s) continue;
     const pl = (r.roster || []).map(p => {
       const stt = Object.fromEntries((p.stats || []).map(x => [x.name, num(x.value ?? x.displayValue)]));
-      const o = { no: p.jersey || '', name: p.athlete?.displayName || '', pos: p.position?.abbreviation || '', start: !!p.starter, in: p.subbedIn === true || p.subbedIn?.didSub === true, out: p.subbedOut === true || p.subbedOut?.didSub === true, g: stt.totalGoals || 0, a: stt.goalAssists || 0, sh: stt.totalShots || 0, sot: stt.shotsOnTarget || 0, sv: stt.saves || 0, y: stt.yellowCards || 0, r: stt.redCards || 0 };
+      const o = { no: p.jersey || '', name: p.athlete?.displayName || '', pos: p.position?.abbreviation || '', fp: num(p.formationPlace), start: !!p.starter, in: p.subbedIn === true || p.subbedIn?.didSub === true, out: p.subbedOut === true || p.subbedOut?.didSub === true, g: stt.totalGoals || 0, a: stt.goalAssists || 0, sh: stt.totalShots || 0, sot: stt.shotsOnTarget || 0, sv: stt.saves || 0, y: stt.yellowCards || 0, r: stt.redCards || 0 };
       if (o.start || o.in) perf.push({ side: s, ...o, score: o.g * 5 + o.a * 3 + o.sot * 0.8 + o.sh * 0.3 + o.sv * 0.6 });
       return o;
     });
-    lu[s] = { formation: r.formation || null, start: pl.filter(p => p.start).map(p => [p.no, p.name, p.pos, p.out ? 1 : 0, p.g, p.y, p.r]), bench: pl.filter(p => !p.start && p.in).map(p => [p.no, p.name, p.pos, 0, p.g, p.y, p.r]) };
+    lu[s] = { formation: r.formation || null, start: pl.filter(p => p.start).map(p => [p.no, p.name, p.pos, p.out ? 1 : 0, p.g, p.y, p.r, p.fp]), bench: pl.filter(p => !p.start && p.in).map(p => [p.no, p.name, p.pos, 0, p.g, p.y, p.r]) };
   }
   if (lu.h || lu.a) out.lineups = lu;
   out.top = perf.sort((a, b) => b.score - a.score).slice(0, 3).filter(p => p.score > 0).map(p => ({ side: p.side, name: p.name, pos: p.pos, line: [['G', p.g], ['A', p.a], ['Shots', p.sh], ['On target', p.sot], ...(p.sv ? [['Saves', p.sv]] : [])] }));
@@ -161,8 +161,9 @@ function parseNhl(land, box, rail, g, lg) {
     const gk = [];
     for (const [s, t] of [['h', pb.homeTeam], ['a', pb.awayTeam]]) for (const p of t?.goalies || []) if (p.toi && p.toi !== '00:00') gk.push({ side: s, name: pname(p), sv: p.saveShotsAgainst || '', pct: num(p.savePctg), toi: p.toi });
     out.goalies = gk;
-    const sk = (t, s) => [...(t?.forwards || []), ...(t?.defense || [])].map(p => ({ side: s, name: pname(p), pos: p.position || '', g: p.goals || 0, a: p.assists || 0, pts: p.points || 0, sog: p.sog || 0, pm: p.plusMinus || 0, toi: p.toi || '', hits: p.hits || 0 }));
-    out.skaters = { h: sk(pb.homeTeam, 'h').sort((a, b) => b.pts - a.pts || b.sog - a.sog).slice(0, 6), a: sk(pb.awayTeam, 'a').sort((a, b) => b.pts - a.pts || b.sog - a.sog).slice(0, 6) };
+    const tsec = (t) => { const m = String(t || '').match(/(\d+):(\d+)/); return m ? +m[1] * 60 + +m[2] : 0; };
+    const sk = (t, s) => [...(t?.forwards || []).map(p => [p, 'F']), ...(t?.defense || []).map(p => [p, 'D'])].map(([p, grp]) => ({ side: s, grp, no: p.sweaterNumber ?? '', name: pname(p), pos: p.position || grp, g: p.goals || 0, a: p.assists || 0, pts: p.points || 0, sog: p.sog || 0, pm: p.plusMinus || 0, toi: p.toi || '', ts: tsec(p.toi), hits: p.hits || 0, blk: p.blockedShots || 0, pim: p.pim || 0 }));
+    out.skaters = { h: sk(pb.homeTeam, 'h').sort((a, b) => b.ts - a.ts), a: sk(pb.awayTeam, 'a').sort((a, b) => b.ts - a.ts) };
   }
   if (rail?.linescore?.byPeriod?.length) out.periods = rail.linescore.byPeriod.map(p => [perLabel(p.periodDescriptor), p.home, p.away]);
   const ser = rail?.seasonSeries || [];
@@ -206,6 +207,15 @@ function parseLiiga(j, stats, g, lg) {
   }
   if (G.homeTeam?.powerplayInstances != null) st.push(['Power play', `${G.homeTeam.powerplayGoals ?? 0}/${G.homeTeam.powerplayInstances}`, `${G.awayTeam.powerplayGoals ?? 0}/${G.awayTeam.powerplayInstances}`, 'text']);
   if (st.length) out.stats = st;
+  const lines = (list) => {
+    const ps = (list || []).filter(p => !p.removed);
+    if (!ps.length) return null;
+    const by = {};
+    for (const p of ps) { const k = (p.goalkeeper === true || /^(G|GK|MV|GOALIE|GOALKEEPER|MAALIVAHTI)$/i.test(String(p.roleCode || p.role || ''))) ? 'G' : String(p.line ?? '–'); (by[k] ||= []).push([p.jersey ?? '', `${p.firstName ?? ''} ${p.lastName ?? ''}`.trim(), String(p.roleCode || p.role || ''), p.captain ? 'C' : p.alternateCaptain ? 'A' : '']); }
+    return by;
+  };
+  const lh = lines(j?.homeTeamPlayers), la = lines(j?.awayTeamPlayers);
+  if (lh || la) out.liigaLines = { h: lh, a: la };
   if (Array.isArray(G.periods) && G.periods.length) out.periods = G.periods.map((p, i) => [p.index > 3 || i > 2 ? 'OT' : `P${p.index || i + 1}`, p.homeTeamGoals ?? 0, p.awayTeamGoals ?? 0]);
   return out;
 }

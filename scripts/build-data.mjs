@@ -7,6 +7,7 @@ import { writeFile } from 'node:fs/promises';
 import { FOOTBALL_LEAGUES, FAVORITES, FEEDS, ESPN_NEWS, KEYWORDS, LIIGA_GAMES } from './config.mjs';
 import { buildGameDetails } from './game-details.mjs';
 import { fetchSchedule, scheduleGames, writeSchedule } from './schedule-days.mjs';
+import { buildExtras } from './extras.mjs';
 let SCHED = null; // päiväkohtaiset tulokset (ESPN ei enää hyväksy päivämääräväliä)
 
 const OUT = process.argv[2] || 'data.json';
@@ -758,6 +759,10 @@ async function main() {
     const r = await buildGameDetails({ data, outDir: process.env.SITE_DIR || '_site', fetchJSON, now: NOW, extraGames });
     console.log(`Game details: ${r.built} built, ${r.reused} reused from the live site, ${r.failed} failed (${r.total} games)`);
   } catch (e) { console.log('Game details failed:', e.message); }
+
+  // rosterit, pörssit, pudotuspelit, haku ja maali-ilmoitukset
+  try { console.log(`Extras: ${await buildExtras({ data, outDir: process.env.SITE_DIR || '_site', fetchJSON, now: NOW })}`); }
+  catch (e) { console.log('Extras failed:', e.message); }
 }
 
 main().catch(e => { console.error(e); process.exit(1); });
