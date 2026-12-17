@@ -761,7 +761,7 @@ async function main() {
   } catch (e) { console.log('Game details failed:', e.message); }
 
   // rosterit, pörssit, pudotuspelit, haku ja maali-ilmoitukset
-  try { console.log(`Extras: ${await buildExtras({ data, outDir: process.env.SITE_DIR || '_site', fetchJSON, now: NOW })}`); }
+  try { console.log(`Extras: ${await buildExtras({ data, outDir: process.env.SITE_DIR || '_site', fetchJSON, now: NOW, schedGames: SCHED ? Object.values(SCHED.src).flatMap(x => Object.values(x).flat()) : [], liigaAll: liiga?._all || [] })}`); }
   catch (e) { console.log('Extras failed:', e.message); }
 }
 

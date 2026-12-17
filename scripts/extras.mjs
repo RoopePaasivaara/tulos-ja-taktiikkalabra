@@ -1,12 +1,17 @@
 // Rink & Pitch – rosterit, pelaajat, pörssit, loukkaantumiset, pudotuspelit, haku ja maali-ilmoitukset.
 // rosters/<joukkue>.json  pelaajat kauden tilastoineen (NHL:ssä myös viimeiset ottelut) ja poissaolot
 // leaders.json            pistepörssit ja tilastojohtajat sarjoittain
-// playoffs.json           NHL:n ja Liigan pudotuspelikaaviot (kun niitä pelataan)
+// playoffs.json           NHL:n ja Liigan pudotuspelikaaviot (vain keväällä, kun niitä pelataan) sekä
+//                         'jos pudotuspelit alkaisivat tänään' -asetelmat, todennäköisyydet ja NHL:n draft-lotto
 // search.json             joukkueet ja pelaajat hakua varten
+// draft.json              NHL:n Central Scoutingin ranking ja suosikkijoukkueen prospektit tilastoineen
+// moves.json              NHL-joukkueiden siirrot, nostot ja sopimukset (ESPN)
+// proj-cache.json         NHL:n jäljellä oleva otteluohjelma (päivitetään 12 tunnin välein)
 // Rosterit päivitetään 12 tunnin välein; välissä ne luetaan julkaistulta sivustolta (rosters/bundle.json).
 
 import { writeFile, mkdir } from 'node:fs/promises';
 import { slug, teamKey } from './schedule-days.mjs';
+import { nhlProjection, liigaProjection, footballProjection } from './projections.mjs';
 
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports';
 const NHLW = 'https://api-web.nhle.com/v1';
@@ -113,8 +118,11 @@ async function nhlBracket(fetchJSON, now) {
   const y = now.getUTCMonth() + 1 >= 7 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
   try {
     const j = await fetchJSON(`${NHLW}/playoff-bracket/${y}`);
-    const series = (j.series || []).filter(s => s.topSeedTeam || s.bottomSeedTeam);
+    const series = (j.series || []).filter(s => s.topSeedTeam && s.bottomSeedTeam);
     if (!series.length) return null;
+    // Kaavio näytetään vasta, kun pudotuspelit todella ovat käynnissä: huhti–kesäkuu ja ensimmäiset parit selvillä.
+    const m = now.getUTCMonth() + 1;
+    if (m < 4 || m > 6) return null;
     const team = (t) => (t ? { name: txt(t.name) || txt(t.commonName) || t.abbrev, abbr: t.abbrev, logo: t.logo || t.darkLogo || null, key: `h_${slug(`${txt(t.placeName) || ''} ${txt(t.commonName) || txt(t.name)}`)}` } : null);
     const rounds = {};
     for (const s of series) (rounds[s.playoffRound] ||= []).push({ top: team(s.topSeedTeam), bottom: team(s.bottomSeedTeam), tw: s.topSeedWins ?? 0, bw: s.bottomSeedWins ?? 0, title: s.seriesTitle || '', letter: s.seriesLetter || '' });
@@ -125,7 +133,12 @@ async function nhlBracket(fetchJSON, now) {
 async function liigaPlayoffs(fetchJSON, season) {
   try {
     const j = await fetchJSON(`${LIIGA}/games?tournament=playoffs&season=${season}`);
-    const arr = Array.isArray(j) ? j : j?.games || [];
+    const all = Array.isArray(j) ? j : j?.games || [];
+    // vain tämän kevään pudotuspelit (rajapinta voi palauttaa myös edellisen kauden pelejä), ja vain maalis–toukokuussa
+    const m = new Date().getUTCMonth() + 1;
+    if (m < 3 || m > 5) return null;
+    const from = Date.UTC(Number(season), 1, 1), to = Date.now() + 10 * 24 * HOUR;
+    const arr = all.filter(g => { const t = Date.parse(g.start || g.startTime || ''); return t >= from && t <= to; });
     if (!arr.length) return null;
     const ser = new Map();
     for (const g of arr) {
@@ -138,6 +151,80 @@ async function liigaPlayoffs(fetchJSON, season) {
     const list = [...ser.values()].sort((a, b) => String(a.first).localeCompare(String(b.first)));
     return { rounds: [{ name: 'Playoffs', series: list.map(s => ({ top: { name: s.teams[0], key: `l_${slug(s.teams[0])}` }, bottom: { name: s.teams[1], key: `l_${slug(s.teams[1])}` }, tw: s.wins[s.teams[0]] || 0, bw: s.wins[s.teams[1]] || 0 })) }] };
   } catch { return null; }
+}
+
+// ---------- NHL: jäljellä oleva runkosarjan ohjelma ----------
+async function nhlFixtures(fetchJSON, now) {
+  const out = [], seen = new Set();
+  let d = now.toISOString().slice(0, 10);
+  for (let k = 0; k < 30 && d; k++) {
+    let j; try { j = await fetchJSON(`${NHLW}/schedule/${d}`); } catch { break; }
+    for (const w of j.gameWeek || []) for (const g of w.games || []) {
+      if (g.gameType !== 2 || seen.has(g.id)) continue;
+      seen.add(g.id);
+      if (/^(OFF|FINAL)$/.test(g.gameState || '')) continue;
+      if (g.homeTeam?.abbrev && g.awayTeam?.abbrev) out.push([g.homeTeam.abbrev, g.awayTeam.abbrev]);
+    }
+    const next = j.nextStartDate; if (!next || next <= d) break;
+    if (j.regularSeasonEndDate && next > j.regularSeasonEndDate) break;
+    d = next;
+  }
+  return out;
+}
+
+// ---------- NHL: draft-ranking ja prospektit ----------
+async function draftRankings(fetchJSON) {
+  const cats = [[1, 'North American skaters'], [2, 'International skaters'], [3, 'North American goalies'], [4, 'International goalies']];
+  const out = [];
+  let year = null;
+  for (const [c, name] of cats) {
+    try {
+      const j = await fetchJSON(`${NHLW}/draft/rankings/now/${c}`);
+      year = year || j.draftYear || null;
+      const rows = (j.rankings || []).map(r => ({
+        r: r.finalRank ?? r.midtermRank ?? null, mid: r.midtermRank ?? null, name: `${txt(r.firstName)} ${txt(r.lastName)}`.trim(), pos: r.positionCode || '',
+        club: r.lastAmateurClub || '', lg: r.lastAmateurLeague || '', nat: r.birthCountry || '', dob: r.birthDate || null, ht: r.heightInInches || null,
+      })).filter(r => r.name).sort((a, b) => (a.r ?? 999) - (b.r ?? 999)).slice(0, 40);
+      if (rows.length) out.push({ cat: c, name, rows });
+    } catch { /* kategoria ei ole vielä julki */ }
+  }
+  return out.length ? { year, cats: out } : null;
+}
+async function prospects(fetchJSON, abbr, now) {
+  const j = await fetchJSON(`${NHLW}/prospects/${abbr}`);
+  const list = [...(j.forwards || []), ...(j.defensemen || []), ...(j.goalies || [])];
+  const out = [];
+  await pool(list, 4, async (p) => {
+    const base = { id: p.id, name: `${txt(p.firstName)} ${txt(p.lastName)}`.trim(), pos: p.positionCode || '', age: age(p.birthDate, now), nat: p.birthCountry || '' };
+    try {
+      const L = await fetchJSON(`${NHLW}/player/${p.id}/landing`);
+      const tot = (L.seasonTotals || []).filter(x => x.gameTypeId === 2);
+      const lastSeason = tot.length ? Math.max(...tot.map(x => x.season)) : null;
+      const cur = tot.filter(x => x.season === lastSeason).map(x => ({
+        team: txt(x.teamName) || txt(x.teamCommonName), lg: x.leagueAbbrev || '', gp: x.gamesPlayed ?? null,
+        ...(p.positionCode === 'G' ? { sv: x.savePctg ?? null, gaa: x.goalsAgainstAvg ?? null, w: x.wins ?? null } : { g: x.goals ?? null, a: x.assists ?? null, pts: x.points ?? null }),
+      }));
+      const dd = L.draftDetails;
+      out.push({ ...base, season: lastSeason, cur, draft: dd ? { y: dd.year, r: dd.round, o: dd.overallPick } : null, ht: L.heightInCentimeters || null });
+    } catch { out.push(base); }
+  });
+  const order = { C: 0, L: 0, R: 0, D: 1, G: 2 };
+  return out.sort((a, b) => (order[a.pos] ?? 0) - (order[b.pos] ?? 0) || (b.cur?.[0]?.pts ?? -1) - (a.cur?.[0]?.pts ?? -1));
+}
+
+// ---------- NHL: siirrot (ESPN) ----------
+async function nhlMoves(fetchJSON, standings) {
+  const j = await fetchJSON(`${ESPN}/hockey/nhl/transactions?limit=300`);
+  const byName = new Map((standings || []).map(r => [slug(r.name), `h_${slug(r.name)}`]));
+  const byAbbr = new Map((standings || []).map(r => [r.abbr, `h_${slug(r.name)}`]));
+  const out = {};
+  for (const t of j.transactions || []) {
+    const k = byName.get(slug(t.team?.displayName || t.team?.name)) || byAbbr.get(t.team?.abbreviation);
+    if (!k || !t.description) continue;
+    (out[k] ||= []).push([String(t.date || '').slice(0, 10), t.description]);
+  }
+  for (const k of Object.keys(out)) out[k] = out[k].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 25);
+  return out;
 }
 
 // ---------- maali-ilmoitukset (ntfy) ----------
@@ -163,7 +250,7 @@ export async function sendAlerts({ data, prevData, fetchFn }) {
 }
 
 // ---------- pääfunktio ----------
-export async function buildExtras({ data, outDir, fetchJSON, now = new Date(), fetchFn = fetch }) {
+export async function buildExtras({ data, outDir, fetchJSON, now = new Date(), fetchFn = fetch, schedGames = [], liigaAll = [] }) {
   const site = siteBase();
   const log = [];
   await mkdir(`${outDir}/rosters`, { recursive: true });
@@ -266,7 +353,43 @@ export async function buildExtras({ data, outDir, fetchJSON, now = new Date(), f
 
   // pudotuspelit
   const [nb, lp] = await Promise.all([nhlBracket(fetchJSON, now), data.hockey?.liiga?.season ? liigaPlayoffs(fetchJSON, data.hockey.liiga.season) : null]);
-  await writeFile(`${outDir}/playoffs.json`, JSON.stringify({ gen: now.toISOString(), nhl: nb, liiga: lp }));
+  // ennusteet oikealla otteluohjelmalla
+  let pc = null;
+  if (site) { try { pc = await fetchJSON(`${site}/proj-cache.json`); } catch { pc = null; } }
+  if (!pc?.gen || now - new Date(pc.gen) > 12 * HOUR || !pc.nhlFx?.length) {
+    let nhlFx = []; try { nhlFx = await nhlFixtures(fetchJSON, now); } catch { nhlFx = []; }
+    pc = { gen: now.toISOString(), nhlFx };
+  }
+  await writeFile(`${outDir}/proj-cache.json`, JSON.stringify(pc));
+  const proj = {};
+  try { proj.nhl = nhlProjection(data.hockey?.nhl?.standings, { fixtures: pc.nhlFx }); } catch (e) { log.push(`NHL projection failed: ${e.message}`); }
+  try { proj.liiga = liigaProjection(data.hockey?.liiga?.standings, { fixtures: (liigaAll || []).filter(g => !g.done && g.s !== 'post').map(g => [g.home.name, g.away.name]) }); } catch (e) { log.push(`Liiga projection failed: ${e.message}`); }
+  for (const [lg, L] of Object.entries(data.football?.leagues || {})) {
+    if (L.cup) continue;
+    const mine = schedGames.filter(g => g.lg === lg);
+    try { const pj = footballProjection(lg, L, { played: mine.filter(g => g.s === 'post' || g.s === 'in'), future: mine.filter(g => g.s === 'pre') }); if (pj) proj[lg] = pj; } catch (e) { log.push(`${lg} projection failed: ${e.message}`); }
+  }
+  log.push(`projections ${Object.keys(proj).filter(k => proj[k]).join(', ')} (NHL fixtures ${pc.nhlFx?.length || 0})`);
+  await writeFile(`${outDir}/playoffs.json`, JSON.stringify({ gen: now.toISOString(), nhl: nb, liiga: lp, proj }));
+
+  // draft-ranking ja suosikin prospektit (vuorokauden välein), siirrot
+  const prevDraft = site ? await fetchJSON(`${site}/draft.json`).catch(() => null) : null;
+  let draft = prevDraft?.gen && now - new Date(prevDraft.gen) < 24 * HOUR ? prevDraft : null;
+  if (!draft) {
+    draft = { gen: now.toISOString(), rankings: null, prospects: {} };
+    try { draft.rankings = await draftRankings(fetchJSON); } catch { draft.rankings = null; }
+    const favs = (data.favorites || []).filter(f => f.sport === 'hockey').flatMap(f => f.ids || []).filter(a => /^[A-Z]{3}$/.test(a));
+    const nhlAbbr = new Set((data.hockey?.nhl?.standings || []).map(r => r.abbr));
+    for (const ab of favs.filter(a => nhlAbbr.has(a))) {
+      const r = (data.hockey.nhl.standings || []).find(x => x.abbr === ab);
+      try { draft.prospects[`h_${slug(r.name)}`] = await prospects(fetchJSON, ab, now); } catch { /* ei prospekteja */ }
+    }
+  }
+  await writeFile(`${outDir}/draft.json`, JSON.stringify(draft));
+  log.push(`draft rankings ${draft.rankings ? draft.rankings.cats.length + ' lists' : 'not out yet'}, prospects ${Object.values(draft.prospects || {}).map(x => x.length).join('/') || 0}`);
+  let moves = {};
+  try { moves = await nhlMoves(fetchJSON, data.hockey?.nhl?.standings); log.push(`NHL moves ${Object.keys(moves).length} teams`); } catch { log.push('NHL moves failed'); }
+  await writeFile(`${outDir}/moves.json`, JSON.stringify({ gen: now.toISOString(), teams: moves }));
 
   // haku
   const teams = new Map();

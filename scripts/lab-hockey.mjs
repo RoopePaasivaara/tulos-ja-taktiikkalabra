@@ -59,7 +59,7 @@ export function nhlSeason(now) { const y = now.getUTCFullYear(), m = now.getUTCM
 export function liigaSeason(now) { const y = now.getUTCFullYear(), m = now.getUTCMonth() + 1; return m >= 7 ? y + 1 : y; }
 
 // ---------- NHL: ottelutapahtumat ----------
-function rawXg(s) { // s = [side, x, y, type, str, res, per, sec, shooter, goalie, reb, rush, sd]
+export function rawXg(s) { // s = [side, x, y, type, str, res, per, sec, shooter, goalie, reb, rush, sd]
   const dx = Math.max(0.5, 89 - s[1]), dy = Math.abs(s[2]);
   const dist = Math.hypot(dx, dy);
   let ang = Math.atan2(dy, dx) * 180 / Math.PI; if (s[1] > 89) ang = 90 + (s[1] - 89) * 3;
@@ -141,6 +141,7 @@ export async function buildHockey(ctx0, prevCache) {
   const cache = prevCache?.v === CACHE_V ? prevCache : { v: CACHE_V, g: {}, names: {} };
   const season = nhlSeason(NOW), lSeason = liigaSeason(NOW);
   const leagues = [];
+  let xgC = null;
   let focus = null, players = { cols: P_COLS, keys: P_KEYS, labels: P_LABELS, tags: TAGS, rows: [] };
   const pRows = [];
 
@@ -171,6 +172,7 @@ export async function buildHockey(ctx0, prevCache) {
     let lo = -4, hi = 4;
     for (let i = 0; i < 40 && fen.length; i++) { const c = (lo + hi) / 2; const tot = sum(fen, s => sig(rawXg(s) + c)); if (tot > goals) hi = c; else lo = c; }
     const C = (lo + hi) / 2;
+    xgC = C;
     const xg = (s) => (s[5] === 0 ? 0 : s[4] === 4 ? 0 : Math.min(0.95, sig(rawXg(s) + C)));
     status.push({ name: `NHL xG model calibrated on ${fen.length} unblocked shots and ${goals} goals`, ok: fen.length > 1000 });
 
@@ -314,7 +316,7 @@ export async function buildHockey(ctx0, prevCache) {
 
   if (!leagues.length) return null;
   return {
-    out: { generatedAt: NOW.toISOString(), season, liigaSeason: lSeason, seasonLabel: `${season.slice(0, 4)}/${season.slice(6)}`, sport: 'hockey', axes: H_AXES, leagues, players, focus, status },
+    out: { generatedAt: NOW.toISOString(), xgC: xgC == null ? null : Math.round(xgC * 1000) / 1000, season, liigaSeason: lSeason, seasonLabel: `${season.slice(0, 4)}/${season.slice(6)}`, sport: 'hockey', axes: H_AXES, leagues, players, focus, status },
     cache,
   };
 }

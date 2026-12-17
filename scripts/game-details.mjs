@@ -5,6 +5,7 @@
 // Football: ESPN. NHL: NHL:n gamecenter (maalivideot). Liiga: liiga.fi/api/v2.
 
 import { writeFile, mkdir } from 'node:fs/promises';
+import { parsePbp, rawXg } from './lab-hockey.mjs';
 
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports';
 const NHLW = 'https://api-web.nhle.com/v1';
@@ -247,6 +248,10 @@ export async function buildGameDetails({ data, outDir, fetchJSON, now = new Date
   // aiemmin rakennetut tiedot yhtenä tiedostona (yksi haku per ajo)
   let bundle = {};
   if (site) { try { bundle = await fetchJSON(`${site}/games/bundle.json`); } catch { bundle = {}; } }
+  // NHL:n xG-mallin kalibrointi Labista (jos saatavilla)
+  let xgC = -0.5;
+  if (site) { try { const h = await fetchJSON(`${site}/lab/hockey.json`); if (typeof h?.xgC === 'number') xgC = h.xgC; } catch { /* oletus */ } }
+  const sig = (z) => 1 / (1 + Math.exp(-z));
 
   // NHL: ESPN:n ottelutunnukset -> NHL:n omat tunnukset (päivä + joukkueen nimi)
   const nhlNeed = [...cand.values()].filter(c => c.lg === 'nhl' && !/^20\d{8}$/.test(String(c.g.id)));
@@ -265,16 +270,23 @@ export async function buildGameDetails({ data, outDir, fetchJSON, now = new Date
   let built = 0, reused = 0, failed = 0;
   await pool([...cand.entries()], 6, async ([key, c]) => {
     const p = bundle[key], t = new Date(c.g.t).getTime();
-    const fresh = p && ((p.state === 'post' && c.g.s === 'post' && new Date(p.gen) - t > 3 * HOUR) || (p.state === 'pre' && c.g.s === 'pre' && now - new Date(p.gen) < 3 * HOUR));
+    const fresh = p && ((p.state === 'post' && c.g.s === 'post' && new Date(p.gen) - t > 3 * HOUR && (c.lg !== 'nhl' || p.shots)) || (p.state === 'pre' && c.g.s === 'pre' && now - new Date(p.gen) < 3 * HOUR));
     if (fresh) { await writeFile(`${dir}/${key}.json`, JSON.stringify(p)); index[key] = { s: p.state, gen: p.gen }; nextBundle[key] = p; reused++; return; }
     try {
       let d;
       if (c.lg === 'nhl') {
         if (!c.nhlId) throw new Error('no NHL id');
         c.g._nhlId = c.nhlId;
-        const [land, box, rail] = await Promise.all(['landing', 'boxscore', 'right-rail'].map(x => fetchJSON(`${NHLW}/gamecenter/${c.nhlId}/${x}`).catch(() => null)));
+        const parts = ['landing', 'boxscore', 'right-rail', ...(c.g.s !== 'pre' ? ['play-by-play'] : [])];
+        const [land, box, rail, pbp] = await Promise.all(parts.map(x => fetchJSON(`${NHLW}/gamecenter/${c.nhlId}/${x}`).catch(() => null)));
         if (!land && !box) throw new Error('no NHL data');
         d = parseNhl(land, box, rail, c.g, c.lg);
+        if (pbp?.plays?.length) {
+          // laukauskartta ja xG: [puoli 0=koti 1=vieras, x, y, xG, tulos 3=maali 2=torjuttu 1=ohi, sekunnit, tilanne]
+          const P = parsePbp(pbp);
+          const sh = (P.m?.s || []).filter(x => x[5] > 0).map(x => [x[0], x[1], x[2], x[4] === 4 ? 0 : Math.round(Math.min(0.95, sig(rawXg(x) + xgC)) * 1000) / 1000, x[5], x[7], x[4]]);
+          if (sh.length) d.shots = sh;
+        }
       } else if (c.lg === 'liiga') {
         const id = String(c.g.id).replace(/^L/, ''), season = data.hockey?.liiga?.season;
         if (!season) throw new Error('no Liiga season');
