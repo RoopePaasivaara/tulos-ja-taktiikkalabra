@@ -295,6 +295,24 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
 .tlink:hover span, .tlink.fav-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .mhead .tlink.tm { display: flex; flex-direction: column; align-items: center; gap: 6px; font: 600 16px/1.15 var(--cond); }
 .res.rb { display: inline-block; font: 700 12px/1 var(--cond); color: #fff; padding: 3px 6px; border-radius: 4px; letter-spacing: .03em; }
+
+.inj { display: inline-block; font: 700 10px/1 var(--cond); padding: 2px 4px; border-radius: 3px; background: var(--loss); color: #fff; vertical-align: 2px; letter-spacing: .04em; }
+.mt.ros td, .mt.ros th { padding: 7px 4px; }
+.mt.ros td.tl { line-height: 1.25; }
+.ptiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.ptiles div { background: var(--board-2); border-radius: 10px; padding: 8px 6px; text-align: center; }
+.ptiles b { display: block; font: 700 22px/1.1 var(--cond); font-variant-numeric: tabular-nums; }
+.ptiles span { font-size: 12px; color: var(--muted); }
+.q { width: 100%; font: 500 17px var(--sans, inherit); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--board-2); color: var(--ink); }
+.pitch { width: 100%; max-width: 420px; display: block; margin: 0 auto; }
+:root { --grass: #2E7D4F; --grass-line: rgba(255,255,255,.55); }
+.po { display: grid; gap: 12px; }
+.po-r { display: grid; gap: 6px; }
+.po-s { background: var(--board); border-radius: 10px; padding: 6px 10px; display: grid; gap: 2px; }
+.po-t { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.po-t.win { color: var(--ink); font-weight: 700; }
+.po-t b { font: 700 16px var(--cond); }
+@media (min-width: 1024px) { .po { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
 /* ---------- desktop ---------- */
 @media (min-width: 1024px) {
   body { padding-left: 212px; }
@@ -334,7 +352,7 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
 <header class="top">
   <div class="wrap">
     <div class="brand">Rink <span class="amp">&amp;</span> Pitch</div>
-    <div style="display:flex;align-items:center;gap:6px"><a class="lablink" href="lab.html">Lab</a>
+    <div style="display:flex;align-items:center;gap:6px"><button class="lablink" data-act="search" aria-label="Search teams and players" style="display:grid;place-items:center;padding:7px 9px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><a class="lablink" href="lab.html">Lab</a>
     <button class="stamp" id="refresh" aria-label="Refresh data">
       <span id="stamp">Loading…</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
@@ -566,6 +584,7 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
     const N = DATA.hockey?.nhl;
     if (!N) return '<p class="empty">NHL data is not available right now.</p>';
     let h = '';
+    h += playoffsBlock('nhl');
     const dbN = dayBrowser(['nhl'], 'nhlDay2');
     if (dbN) h += `<h2>Scores</h2>${dbN}`;
     else {
@@ -606,6 +625,7 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
     const L = DATA.hockey?.liiga;
     if (!L) return `<p class="empty">Liiga data could not be loaded on the last update. It is retried automatically every 15 minutes.</p>`;
     let h = '';
+    h += playoffsBlock('liiga');
     const dbL = dayBrowser(['liiga'], 'liigaDay2');
     if (dbL) h += `<h2>Ottelut <small>Games</small></h2>${dbL}`;
     else {
@@ -622,6 +642,7 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
     h += `</tbody></table></div><div class="legend"><span><i style="background:var(--win)"></i>Win</span><span><i style="background:var(--otw)"></i>OT/SO win</span><span><i style="background:var(--otl)"></i>OT/SO loss</span><span><i style="background:var(--loss)"></i>Loss</span><span>Table built from game results (3-2-1-0).</span></div>`;
 
     h += hotColdBlock('Kuumat ja kylmät', 'Points from the last 6 games', L.hot, L.cold, x => `${x.pts}/${x.max}`, 'O');
+    h += leadersBlock('liiga');
     const fi = newsItems().filter(n => n.sport === 'hockey' && n.lang === 'fi').slice(0, 8);
     if (fi.length) h += `<div class="sec-head"><h2>Uutiset</h2><button class="link" data-act="set" data-k="hockey" data-v="hnews">Lisää</button></div><div class="news">${fi.map(storyRow).join('')}</div>`;
     return h;
@@ -681,6 +702,7 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
       if (notes.length) h += `<div class="legend">${notes.map(([d, c]) => `<span><i style="background:${/^#?[0-9a-f]{3,8}$/i.test(c || '') ? esc(c.startsWith('#') ? c : '#' + c) : 'transparent'}"></i>${esc(d)}</span>`).join('')}</div>`;
     }
     if (!L.cup) h += hotColdBlock('Form guide', 'Last 5 games in this competition', L.hot, L.cold, x => `${x.pts} pts`);
+    if (!L.cup) h += leadersBlock(cur);
     const ins = (DATA.insights || []).filter(i => i.group === L.name).slice(0, 3);
     if (ins.length) h += `<div class="sec-head"><h2>Talking points</h2><button class="link" data-act="go" data-tab="deep" data-k="deep" data-v="football">More</button></div><div class="ins-grid">${ins.map(insCard).join('')}</div>`;
     view.innerHTML = h;
@@ -780,17 +802,19 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
     else { history.replaceState(null, '', location.pathname + location.search); routeHash(); }
   }
   function routeHash() {
-    const g = location.hash.match(/^#g\/([^/]+)\/(.+)$/), t = location.hash.match(/^#t\/(.+)$/);
-    if (!DATA || (!g && !t)) { if (!sheet.hidden) { sheet.hidden = true; document.body.style.overflow = ''; sheetKey = null; sheetMode = null; sheetReq++; } return; }
+    const g = location.hash.match(/^#g\/([^/]+)\/(.+)$/), t = location.hash.match(/^#t\/(.+)$/), pl = location.hash.match(/^#p\/([^/]+)\/(.+)$/), sr = location.hash === '#s';
+    if (!DATA || (!g && !t && !pl && !sr)) { if (!sheet.hidden) { sheet.hidden = true; document.body.style.overflow = ''; sheetKey = null; sheetMode = null; sheetReq++; } return; }
     sheet.hidden = false; document.body.style.overflow = 'hidden';
     if (g) showGame(decodeURIComponent(g[1]), decodeURIComponent(g[2]));
+    else if (pl) { sheetMode = 'player'; sheetKey = `${decodeURIComponent(pl[1])}|${decodeURIComponent(pl[2])}`; sheet.scrollTop = 0; renderPlayer(sheetKey); }
+    else if (sr) { if (sheetMode !== 'search') { sheetMode = 'search'; sheetKey = 's'; renderSearch(); } }
     else { sheetMode = 'team'; sheetKey = decodeURIComponent(t[1]); sheet.scrollTop = 0; renderTeam(sheetKey); }
   }
   window.addEventListener('popstate', () => { navDepth = Math.max(0, navDepth - 1); routeHash(); });
   document.getElementById('sheet-close').addEventListener('click', () => closeGame());
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !sheet.hidden) closeGame();
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-act="game"], [data-act="team"]')) { e.preventDefault(); e.target.click(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-act="game"], [data-act="team"], [data-act="player"]')) { e.preventDefault(); e.target.click(); }
   });
 
   const ytLink = (g, lg) => {
@@ -886,8 +910,10 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
       if (d.top?.length) h += `<section class="sc-card"><h3>${d.sport === 'hockey' ? 'Three stars' : 'Top performers'}</h3><div class="perf">${d.top.map(p => `<div class="p" style="--side:${p.side === 'h' ? 'var(--rink)' : 'var(--otl)'}"><div><div class="nm">${p.star ? `${'★'.repeat(p.star)} ` : ''}${esc(p.name)} <span class="muted" style="font-weight:400">${esc(p.pos)}</span></div><div class="ln">${p.line.map(([k, v]) => `<span><b>${esc(v)}</b>${esc(k)}</span>`).join('')}</div></div></div>`).join('')}</div></section>`;
       if (d.stats?.length) h += `<section class="sc-card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Team stats</h3><span class="legend" style="margin:0"><span><i style="background:var(--rink)"></i>${esc(g.home.short || g.home.name)}</span><span><i style="background:var(--otl)"></i>${esc(g.away.short || g.away.name)}</span></span></div>${d.lineups?.h?.formation && d.lineups?.a?.formation ? `<div class="sbar" style="margin-bottom:12px"><div class="h"><b>${esc(d.lineups.h.formation)}</b><span>Formation</span><b>${esc(d.lineups.a.formation)}</b></div></div>` : ''}${statBars(d.stats)}</section>`;
       if (d.goalies?.length) h += `<section class="sc-card"><h3>Goalies</h3><table class="mt"><thead><tr><th class="tl">Goalie</th><th>Saves</th><th>Sv%</th><th>TOI</th></tr></thead><tbody>${d.goalies.map(x => `<tr><td class="tl"><b>${esc(x.name)}</b> <span class="muted">${esc(x.side === 'h' ? g.home.abbr || '' : g.away.abbr || '')}</span></td><td>${esc(x.sv)}</td><td>${x.pct != null ? Number(x.pct).toFixed(3).replace(/^0/, '') : '–'}</td><td>${esc(x.toi)}</td></tr>`).join('')}</tbody></table></section>`;
-      if (d.skaters) h += `<section class="sc-card"><h3>Skaters</h3><div class="lu">${['h', 'a'].map(s => `<div><div class="fm">${esc(s === 'h' ? g.home.short : g.away.short)}</div><ol>${(d.skaters[s] || []).map(p => `<li><span>${esc(p.name)} <span class="muted">${p.g}+${p.a}, ${p.sog} SOG</span></span></li>`).join('')}</ol></div>`).join('')}</div></section>`;
-      if (d.lineups && (d.lineups.h || d.lineups.a)) {
+      if (d.skaters) h += nhlLineup(d, g);
+      if (d.liigaLines) h += liigaLineup(d, g);
+      if (d.lineups && (d.lineups.h || d.lineups.a) && d.lineups.h?.start?.length >= 10 && d.lineups.a?.start?.length >= 10) h += pitchLineup(d, g);
+      else if (d.lineups && (d.lineups.h || d.lineups.a)) {
         const col = (L, nm) => L ? `<div><div class="fm">${esc(nm)}${L.formation ? ` <span class="muted" style="font-weight:500">${esc(L.formation)}</span>` : ''}</div><ol>${L.start.map(p => `<li class="${p[3] ? 'out' : ''}"><span class="no">${esc(p[0])}</span><span>${esc(p[1])}${p[4] ? ` ${'⚽'.repeat(Math.min(3, p[4]))}` : ''}${p[6] ? ' 🟥' : p[5] ? ' 🟨' : ''}${p[3] ? ' ▼' : ''}</span></li>`).join('')}</ol>${L.bench.length ? `<div class="muted" style="font-size:12px;margin-top:8px">Came on</div><ol>${L.bench.map(p => `<li><span class="no">${esc(p[0])}</span><span>${esc(p[1])} ▲${p[4] ? ` ${'⚽'.repeat(Math.min(3, p[4]))}` : ''}</span></li>`).join('')}</ol>` : ''}</div>` : '<div></div>';
         h += `<section class="sc-card"><h3>Line-ups</h3><div class="lu">${col(d.lineups.h, g.home.short || g.home.name)}${col(d.lineups.a, g.away.short || g.away.name)}</div></section>`;
       }
@@ -985,11 +1011,13 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
     const res = (g) => { const me = meSide(g), op = me === g.home ? g.away : g.home; if (me.score == null || op.score == null) return ''; if (me.score > op.score || (me.score === op.score && (me.pens ?? 0) > (op.pens ?? 0))) return 'W'; if (me.score === op.score && me.pens == null) return 'D'; return T.sport === 'hockey' && (g.note || /OT|SO/.test(g.d || '')) ? 'O' : 'L'; };
     const form = past.filter(g => g.s === 'post').slice(0, 5).reverse().map(res).join('');
     const st = standingFor(T);
-    const tab = S.teamTab === 'fix' ? 'fix' : S.teamTab === 'res' ? 'res' : 'top';
+    const tab = ['fix', 'res', 'roster'].includes(S.teamTab) ? S.teamTab : 'top';
+    needRoster(k);
+    const R = ROSTERS[k];
     let h = `<section class="sc-card" style="text-align:center"><div class="mhead" style="grid-template-columns:1fr"><div class="tm">${badge(T)}<span style="font-size:22px">${esc(T.name)}</span></div></div>
       ${st ? `<div class="mmeta" style="font-size:14px;color:var(--ink)">${esc(st.text)}</div><div class="mmeta">${esc(st.line)}</div>` : ''}
       ${form ? `<div class="mmeta">Last ${form.length}: ${formDots(form)}</div>` : ''}</section>`;
-    h += `<div class="seg" role="group" aria-label="Team view" style="margin-top:12px">${[['top', 'Overview'], ['res', 'Results'], ['fix', 'Fixtures']].map(([v, l]) => `<button data-act="set" data-k="teamTab" data-v="${v}" aria-pressed="${tab === v}">${l}</button>`).join('')}</div>`;
+    h += `<div class="seg" role="group" aria-label="Team view" style="margin-top:12px">${[['top', 'Overview'], ['res', 'Results'], ['fix', 'Fixtures'], ['roster', 'Roster']].map(([v, l]) => `<button data-act="set" data-k="teamTab" data-v="${v}" aria-pressed="${tab === v}">${l}</button>`).join('')}</div>`;
     const row = (g) => `<div class="games" style="margin-top:6px">${gameRow({ ...g, comp: LG_SHORT(g.lg) }, { comp: true })}</div>`;
     if (tab === 'top') {
       const live = past.find(g => g.s === 'in');
@@ -998,6 +1026,11 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
       const last = past.find(g => g.s === 'post');
       if (last) h += `<div class="daylabel"><span>Previous game · ${esc(keyLabel(localKey(last.t)))}</span></div>${row(last)}`;
       if (fut.length > 1) h += `<div class="daylabel"><span>Coming up</span></div><div class="games">${fut.slice(1, 6).map(g => gameRow({ ...g, comp: LG_SHORT(g.lg) }, { comp: true, date: true })).join('')}</div>`;
+      if (R) h += injuriesBlock(R);
+      const tn = teamNews(T);
+      if (tn.length) h += `<div class="daylabel"><span>News</span></div><div class="news" style="margin-top:6px">${tn.map(storyRow).join('')}</div>`;
+    } else if (tab === 'roster') {
+      h += R === undefined ? '<p class="empty">Loading roster…</p>' : R ? rosterTable(k, R) + `<p class="note" style="text-align:center">Season stats in the league. Updated ${esc(ago(R.gen))}.</p>` : '<p class="empty">The roster for this team is added on the next update.</p>';
     } else {
       const list = tab === 'res' ? past : fut;
       if (!list.length) h += `<p class="empty">${tab === 'res' ? 'No results yet.' : 'No fixtures in the next 30 days.'}</p>`;
@@ -1011,6 +1044,164 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
     }
     h += `<p class="note" style="text-align:center">Games from the season start to 30 days ahead in the competitions this app follows.</p>`;
     sheetBody.innerHTML = h;
+  }
+
+  // ---------- rosters, players, leaders, search, playoffs ----------
+  const ROSTERS = {}, ROSTERREQ = {};
+  let LEADERS, PLAYOFFS, SEARCH;
+  const once = {};
+  function loadOnce(name, url, set) {
+    if (once[name]) return;
+    once[name] = fetch(`${url}?t=${Math.floor(Date.now() / 600000)}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null).then(j => { set(j); rerenderAll(); });
+  }
+  function rerenderAll() { render(); if (!sheet.hidden && sheetMode === 'player') renderPlayer(sheetKey); if (!sheet.hidden && sheetMode === 'search') searchResults(); }
+  function needRoster(k) {
+    if (ROSTERS[k] !== undefined || ROSTERREQ[k]) return;
+    ROSTERREQ[k] = fetch(`rosters/${encodeURIComponent(k)}.json?t=${Math.floor(Date.now() / 600000)}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
+      .then(j => { ROSTERS[k] = j; delete ROSTERREQ[k]; if (!sheet.hidden && sheetMode === 'team' && sheetKey === k) renderTeam(k); if (!sheet.hidden && sheetMode === 'player' && sheetKey.startsWith(`${k}|`)) renderPlayer(sheetKey); });
+  }
+  function openPlayer(teamKey, id) { nav(`#p/${encodeURIComponent(teamKey)}/${encodeURIComponent(id)}`); }
+  const playerBtn = (teamKey, id, label) => `<button class="tlink" data-act="player" data-t="${esc(teamKey)}" data-v="${esc(id)}">${label}</button>`;
+  const ROLE = { GK: 'Goalkeeper', DF: 'Defender', MF: 'Midfielder', FW: 'Forward', F: 'Forward', D: 'Defenceman', G: 'Goalie' };
+  const GROUPS = { GK: 'Goalkeepers', DF: 'Defenders', MF: 'Midfielders', FW: 'Forwards', F: 'Forwards', D: 'Defence', G: 'Goalies' };
+  const injTag = (p) => (p.inj ? `<span class="inj" title="${esc(`${p.inj.s}${p.inj.d ? `: ${p.inj.d}` : ''}`)}">${/susp/i.test(p.inj.s) ? 'SUSP' : 'INJ'}</span>` : '');
+  function rosterTable(k, R) {
+    const hockey = R.lg === 'nhl' || R.lg === 'liiga';
+    const order = hockey ? ['F', 'D', 'G'] : ['GK', 'DF', 'MF', 'FW'];
+    let h = '';
+    for (const grp of order) {
+      const ps = R.players.filter(p => p.g === grp);
+      if (!ps.length) continue;
+      const isG = grp === 'G' || grp === 'GK';
+      ps.sort((a, b) => hockey ? (isG ? (b.gp || 0) - (a.gp || 0) : (b.pts ?? -1) - (a.pts ?? -1)) : ((b.gp ?? -1) - (a.gp ?? -1) || (b.goals ?? 0) - (a.goals ?? 0)));
+      const cols = hockey ? (isG ? ['GP', 'SV%', 'GAA'] : ['GP', 'G', 'A', 'P']) : (isG ? ['GP', 'Saves', ''] : ['GP', 'G', 'A', '']);
+      const vals = (p) => hockey ? (isG ? [p.gp, p.svp != null ? Number(p.svp).toFixed(3).replace(/^0/, '') : '–', p.gaa != null ? Number(p.gaa).toFixed(2) : '–'] : [p.gp, p.goals ?? '–', p.ast ?? '–', p.pts ?? '–']) : (isG ? [p.gp ?? '–', p.sv ?? '–', ''] : [p.gp ?? '–', p.goals ?? '–', p.ast ?? '–', '']);
+      h += `<div class="daylabel"><span>${GROUPS[grp]}</span></div><table class="mt ros"><thead><tr><th>#</th><th class="tl">Player</th>${cols.filter(Boolean).map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>
+        ${ps.map(p => `<tr><td class="rk">${esc(p.no)}</td><td class="tl">${playerBtn(k, p.id, `<b>${esc(p.name)}</b>`)} ${injTag(p)}<div class="muted" style="font-size:12px">${esc([p.pos, p.age ? `${p.age} y` : '', p.nat].filter(Boolean).join(' · '))}</div></td>${vals(p).filter((_, i) => cols[i]).map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+    return h || '<p class="empty">No players listed.</p>';
+  }
+  function injuriesBlock(R) {
+    const list = [...R.players.filter(p => p.inj).map(p => ({ name: p.name, ...p.inj })), ...(R.extraInj || [])];
+    if (!list.length) return '';
+    return `<div class="daylabel"><span>Injuries and suspensions</span></div><div class="sc-card" style="margin-top:6px"><div class="h2h">${list.map(i => `<div><span><b>${esc(i.name)}</b>${i.d ? ` <span class="muted">${esc(i.d)}</span>` : ''}</span><span class="d">${esc(i.s)}${i.ret ? `, back ${esc(new Date(i.ret).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}` : ''}</span></div>`).join('')}</div></div>`;
+  }
+  const GENERIC = /^(united|city|fc|cf|ac|sc|club|town|athletic|real|sporting|inter|the)$/i;
+  function teamNews(T) {
+    const words = [T.name, T.short, ...(String(T.name).split(' ').filter(w => w.length >= 6 && !GENERIC.test(w)))].filter(Boolean);
+    const favT = favs().find(f => tKey(f.sport === 'hockey' ? 'nhl' : 'x', { id: f.ids?.[0], name: f.name }) === T.key);
+    const re = new RegExp(`\\b(${[...new Set(words)].map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'i');
+    return newsItems().filter(n => (favT && (n.fav || []).includes(favT.key)) || re.test(n.title)).slice(0, 6);
+  }
+  function renderPlayer(key) {
+    const [tk, id] = key.split('|');
+    const R = ROSTERS[tk];
+    sheetTtl.textContent = 'Player';
+    if (R === undefined) { sheetBody.innerHTML = '<p class="empty">Loading player…</p>'; needRoster(tk); return; }
+    const p = R?.players.find(x => String(x.id) === String(id));
+    if (!p) { sheetBody.innerHTML = '<p class="empty">This player is not in the current roster data.</p>'; return; }
+    const hockey = R.lg === 'nhl' || R.lg === 'liiga', isG = p.g === 'G' || p.g === 'GK';
+    let h = `<section class="sc-card" style="text-align:center">${p.photo ? `<img src="${href(p.photo)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--board-2)" loading="lazy">` : ''}
+      <div style="font:700 26px/1.1 var(--cond);margin-top:6px">${p.no !== '' ? `<span class="muted">#${esc(p.no)}</span> ` : ''}${esc(p.name)}</div>
+      <div class="mmeta" style="font-size:14px">${esc([ROLE[p.g] || p.pos, p.pos && p.pos !== p.g ? p.pos : ''].filter(Boolean).join(', '))} · ${teamBtn(tk, esc(R.name))}</div>
+      <div class="mmeta">${esc([p.age ? `${p.age} years` : '', p.nat, p.shoots ? `Shoots ${p.shoots}` : '', p.h ? `${p.h} cm` : '', p.w ? `${p.w} kg` : ''].filter(Boolean).join(' · '))}</div>
+      ${p.inj ? `<div class="mmeta" style="color:var(--loss);font-weight:600">${esc(p.inj.s)}${p.inj.d ? `: ${esc(p.inj.d)}` : ''}</div>` : ''}</section>`;
+    const tiles = hockey ? (isG ? [['GP', p.gp], ['Wins', p.wins], ['SV%', p.svp != null ? Number(p.svp).toFixed(3).replace(/^0/, '') : null], ['GAA', p.gaa != null ? Number(p.gaa).toFixed(2) : null], ['Shutouts', p.so]]
+      : [['GP', p.gp], ['Goals', p.goals], ['Assists', p.ast], ['Points', p.pts], ['+/-', p.pm != null ? (p.pm > 0 ? `+${p.pm}` : p.pm) : null], ['Shots', p.shots], ['TOI/GP', p.toi], ['PIM', p.pim], ...(p.xg != null ? [['xG', Number(p.xg).toFixed(1)]] : [])])
+      : (isG ? [['Apps', p.gp], ['Starts', p.st], ['Saves', p.sv], ['Conceded', p.ga], ['Minutes', p.min]]
+        : [['Apps', p.gp], ['Starts', p.st], ['Minutes', p.min], ['Goals', p.goals], ['Assists', p.ast], ['Shots', p.shots], ['Yellow', p.yc], ['Red', p.rc]]);
+    const shown = tiles.filter(([, v]) => v != null && v !== '');
+    if (shown.length) h += `<section class="sc-card"><h3>This season</h3><div class="ptiles">${shown.map(([l, v]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
+      ${!hockey && p.min && p.goals != null ? `<p class="note" style="margin-top:8px">${(p.goals * 90 / p.min).toFixed(2)} goals and ${((p.ast || 0) * 90 / p.min).toFixed(2)} assists per 90 minutes.</p>` : ''}
+      ${hockey && !isG && p.gp ? `<p class="note" style="margin-top:8px">${((p.pts || 0) / p.gp).toFixed(2)} points per game.</p>` : ''}</section>`;
+    if (p.log?.length) h += `<section class="sc-card"><h3>Last games</h3><table class="mt"><thead><tr><th class="tl">Date</th><th class="tl">Opp</th>${isG ? '<th>SA</th><th>GA</th><th>SV%</th><th></th>' : '<th>G</th><th>A</th><th>SOG</th><th>+/-</th><th>TOI</th>'}</tr></thead><tbody>
+      ${p.log.map(x => `<tr><td class="tl">${esc(new Date(`${x.d}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}</td><td class="tl">${x.h ? 'vs' : '@'} ${esc(x.opp)}</td>${isG ? `<td>${esc(x.sa ?? '')}</td><td>${esc(x.ga ?? '')}</td><td>${x.svp != null ? Number(x.svp).toFixed(3).replace(/^0/, '') : ''}</td><td>${esc(x.dec || '')}</td>` : `<td class="${x.g ? 'pts' : ''}">${esc(x.g ?? '')}</td><td>${esc(x.a ?? '')}</td><td>${esc(x.s ?? '')}</td><td>${x.pm > 0 ? '+' : ''}${esc(x.pm ?? '')}</td><td>${esc(x.toi || '')}</td>`}</tr>`).join('')}</tbody></table></section>`;
+    const labLg = ['eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'nhl', 'liiga'];
+    if (labLg.includes(R.lg)) {
+      const lid = R.lg === 'nhl' ? `n${p.id}` : R.lg === 'liiga' ? `l${p.id}` : p.id;
+      h += `<div class="hl" style="margin-top:14px"><a href="lab.html#p=${encodeURIComponent(lid)}&s=${hockey ? 'hockey' : 'football'}">Deep data in the Lab ›</a></div><p class="note" style="text-align:center">The Lab includes players with enough minutes this season.</p>`;
+    }
+    sheetBody.innerHTML = h;
+  }
+  // ---------- leaders ----------
+  function leadersBlock(lg) {
+    if (LEADERS === undefined) { loadOnce('leaders', 'leaders.json', j => { LEADERS = j; }); return ''; }
+    const L = LEADERS?.leagues?.[lg]; if (!L?.cats?.length) return '';
+    const sk = `ldr_${lg}`, cur = L.cats.find(c => c.name === S[sk]) || L.cats[0];
+    return `<h2>Leaders</h2><div class="chips" role="group" aria-label="Leader category">${L.cats.map(c => `<button class="chip" data-act="set" data-k="${esc(sk)}" data-v="${esc(c.name)}" aria-pressed="${c === cur}">${esc(c.name)}</button>`).join('')}</div>
+      ${cur.rows.length ? `<div class="leaders">${cur.rows.map(([id, name, tk, tn, v], i) => `<div class="ldr"><span class="n">${i + 1}</span><span>${playerBtn(tk, id, esc(name))}<span class="tm">${esc(tn)}</span></span><span class="v">${esc(cur.dec ? Number(v).toFixed(cur.dec).replace(/^0/, '') : v)}</span></div>`).join('')}</div>` : '<p class="empty">No data yet.</p>'}`;
+  }
+  // ---------- playoffs ----------
+  function playoffsBlock(which) {
+    if (PLAYOFFS === undefined) { loadOnce('playoffs', 'playoffs.json', j => { PLAYOFFS = j; }); return ''; }
+    const P = PLAYOFFS?.[which]; if (!P?.rounds?.length) return '';
+    const side = (t, w, win) => `<div class="po-t${win ? ' win' : ''}">${t?.logo ? `<img src="${href(t.logo)}" alt="" width="18" height="18">` : ''}<span>${t?.key ? teamBtn(t.key, esc(t.abbr || t.name)) : esc(t?.name || 'TBD')}</span><b>${w}</b></div>`;
+    return `<h2>Playoffs</h2><div class="po">${P.rounds.map(r => `<div class="po-r"><div class="daylabel"><span>${esc(r.name)}</span></div>${r.series.map(s => `<div class="po-s">${side(s.top, s.tw, s.tw >= 4 || (which === 'liiga' && s.tw > s.bw && s.tw >= 3))}${side(s.bottom, s.bw, s.bw >= 4 || (which === 'liiga' && s.bw > s.tw && s.bw >= 3))}</div>`).join('')}</div>`).join('')}</div>`;
+  }
+  // ---------- search ----------
+  function openSearch() { nav('#s'); }
+  function renderSearch() {
+    sheetTtl.textContent = 'Search';
+    sheetBody.innerHTML = `<div class="sc-card"><input id="q" class="q" type="search" placeholder="Team or player" autocomplete="off" aria-label="Search teams and players"></div><div id="qres"></div>`;
+    const q = document.getElementById('q');
+    q.value = S.q || '';
+    q.addEventListener('input', () => { S.q = q.value; searchResults(); });
+    setTimeout(() => q.focus(), 50);
+    if (SEARCH === undefined) loadOnce('search', 'search.json', j => { SEARCH = j; });
+    searchResults();
+  }
+  function searchResults() {
+    const box = document.getElementById('qres'); if (!box) return;
+    const q = slugify(S.q || '');
+    if (SEARCH === undefined) { box.innerHTML = '<p class="empty">Loading…</p>'; return; }
+    if (!SEARCH) { box.innerHTML = '<p class="empty">Search becomes available after the next update.</p>'; return; }
+    if (q.length < 2) { box.innerHTML = '<p class="note" style="text-align:center">Type at least two letters.</p>'; return; }
+    const tm = SEARCH.teams.filter(t => slugify(t[1]).includes(q)).slice(0, 8);
+    const pl = SEARCH.players.filter(p => slugify(p[1]).includes(q)).slice(0, 25);
+    const tName = (k) => (SEARCH.teams.find(t => t[0] === k) || [])[1] || '';
+    box.innerHTML = (tm.length ? `<div class="daylabel"><span>Teams</span></div><div class="sc-card" style="margin-top:6px"><div class="h2h">${tm.map(t => `<div>${teamBtn(t[0], `<b>${esc(t[1])}</b>`)}<span class="d">${esc(t[2])}</span></div>`).join('')}</div></div>` : '')
+      + (pl.length ? `<div class="daylabel"><span>Players</span></div><div class="sc-card" style="margin-top:6px"><div class="h2h">${pl.map(p => `<div>${playerBtn(p[2], p[0], `<b>${esc(p[1])}</b> <span class="muted">${esc(p[3])}</span>`)}<span class="d">${esc(tName(p[2]))}, ${esc(p[4])}</span></div>`).join('')}</div></div>` : '')
+      || '<p class="empty">Nothing found.</p>';
+  }
+  // ---------- line-ups ----------
+  function pitchLineup(d, g) {
+    const L = d.lineups; if (!L?.h?.start?.length && !L?.a?.start?.length) return '';
+    const rank = (pos) => { const p = String(pos || '').toUpperCase(); if (/^G/.test(p)) return 0; if (/^(CD|CB|LB|RB|D|SW|LWB|RWB|WB)|B(-[LR])?$/.test(p)) return 1; if (/^DM/.test(p)) return 2; if (/^(AM|LM|RM|LW|RW|W)/.test(p)) return 4; if (/^(F|CF|ST|S)/.test(p)) return 5; return 3; };
+    const lr = (pos) => { const p = String(pos || '').toUpperCase(); return /(^L|-L$)/.test(p) ? 0 : /(^R|-R$)/.test(p) ? 2 : 1; };
+    const place = (team, bottom) => {
+      const st = team.start.map(p => ({ no: p[0], name: p[1], pos: p[2], out: p[3], g: p[4], y: p[5], r: p[6], fp: p[7] ?? 99 }));
+      const gk = st.filter(p => rank(p.pos) === 0)[0] || st[0];
+      const rest = st.filter(p => p !== gk).sort((a, b) => rank(a.pos) - rank(b.pos) || a.fp - b.fp);
+      let counts = String(team.formation || '').split('-').map(Number).filter(n => n > 0);
+      if (counts.reduce((a, b) => a + b, 0) !== rest.length) { counts = []; for (const p of rest) { const r = rank(p.pos); const last = counts.at(-1); if (last && last.r === r) last.n++; else counts.push({ r, n: 1 }); } counts = counts.map(c => c.n); }
+      const lines = []; let i = 0; for (const n of counts) { lines.push(rest.slice(i, i + n).sort((a, b) => lr(a.pos) - lr(b.pos) || a.fp - b.fp)); i += n; }
+      const out = [{ p: gk, x: 160, y: bottom ? 432 : 28 }];
+      lines.forEach((ln, li) => { const y = bottom ? 380 - li * (150 / Math.max(1, lines.length - 1 || 1)) : 80 + li * (150 / Math.max(1, lines.length - 1 || 1)); ln.forEach((p, k) => out.push({ p, x: bottom ? 30 + (k + 0.5) * 260 / ln.length : 290 - (k + 0.5) * 260 / ln.length, y })); });
+      return out;
+    };
+    const short = (n) => { const w = String(n).split(' '); return w.length > 1 ? w.slice(1).join(' ') : n; };
+    let s = `<svg class="pitch" viewBox="0 0 320 460" role="img" aria-label="Starting line-ups"><rect x="4" y="4" width="312" height="452" rx="8" fill="var(--grass)"/><g fill="none" stroke="var(--grass-line)" stroke-width="1.5"><rect x="12" y="12" width="296" height="436" rx="2"/><line x1="12" y1="230" x2="308" y2="230"/><circle cx="160" cy="230" r="38"/><rect x="88" y="12" width="144" height="56"/><rect x="124" y="12" width="72" height="20"/><rect x="88" y="392" width="144" height="56"/><rect x="124" y="428" width="72" height="20"/></g>`;
+    for (const [team, bottom, col] of [[L.h, true, 'var(--rink)'], [L.a, false, 'var(--otl)']]) {
+      if (!team?.start?.length) continue;
+      for (const { p, x, y } of place(team, bottom)) {
+        s += `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="${col}" stroke="#fff" stroke-width="1.5"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${esc(p.no)}</text>
+          <text x="${x.toFixed(1)}" y="${(y + 24).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="2.5" paint-order="stroke">${esc(short(p.name).slice(0, 14))}${p.g ? ' ⚽' : ''}${p.r ? ' 🟥' : p.y ? ' 🟨' : ''}${p.out ? ' ▼' : ''}</text></g>`;
+      }
+    }
+    s += '</svg>';
+    const subs = (team) => (team?.bench?.length ? team.bench.map(p => `${esc(p[1])}${p[4] ? ' ⚽' : ''}`).join(', ') : '–');
+    return `<section class="sc-card"><h3>Line-ups</h3><div class="sbar" style="margin-bottom:8px"><div class="h"><b>${esc(L.h?.formation || '')}</b><span>${esc(g.away.short || g.away.name)} top, ${esc(g.home.short || g.home.name)} bottom</span><b>${esc(L.a?.formation || '')}</b></div></div>${s}
+      <p class="note" style="margin-top:8px"><b>${esc(g.home.short || g.home.name)} subs used:</b> ${subs(L.h)}</p><p class="note"><b>${esc(g.away.short || g.away.name)} subs used:</b> ${subs(L.a)}</p></section>`;
+  }
+  function nhlLineup(d, g) {
+    if (!d.skaters) return '';
+    const tbl = (list, nm) => `<div class="daylabel"><span>${esc(nm)}</span></div><table class="mt ros"><thead><tr><th>#</th><th class="tl">Player</th><th>G-A</th><th>SOG</th><th>+/-</th><th>TOI</th></tr></thead><tbody>${['F', 'D'].map(grp => list.filter(p => (p.grp || 'F') === grp).map(p => `<tr><td class="rk">${esc(p.no ?? '')}</td><td class="tl"><b>${esc(p.name)}</b> <span class="muted">${esc(p.pos)}</span></td><td class="${p.g ? 'pts' : ''}">${p.g}-${p.a}</td><td>${p.sog}</td><td>${p.pm > 0 ? '+' : ''}${p.pm}</td><td>${esc(p.toi)}</td></tr>`).join('')).join('')}</tbody></table>`;
+    return `<section class="sc-card"><h3>Line-ups</h3><p class="note">Sorted by ice time, forwards first.</p>${tbl(d.skaters.h || [], g.home.short || g.home.name)}${tbl(d.skaters.a || [], g.away.short || g.away.name)}</section>`;
+  }
+  function liigaLineup(d, g) {
+    const LL = d.liigaLines; if (!LL) return '';
+    const team = (by, nm) => { if (!by) return ''; const keys = Object.keys(by).filter(k => k !== 'G').sort(); return `<div class="daylabel"><span>${esc(nm)}</span></div><div class="h2h">${keys.map(k => `<div><span class="d" style="min-width:52px">${k === '–' ? (keys.length === 1 ? 'Players' : 'Other') : `Line ${esc(k)}`}</span><span style="text-align:right">${by[k].map(p => `${esc(p[1])}${p[3] ? ` (${p[3]})` : ''}`).join(', ')}</span></div>`).join('')}${by.G ? `<div><span class="d">Goalies</span><span style="text-align:right">${by.G.map(p => esc(p[1])).join(', ')}</span></div>` : ''}</div>`; };
+    return `<section class="sc-card"><h3>Line-ups</h3>${team(LL.h, g.home.short || g.home.name)}${team(LL.a, g.away.short || g.away.name)}</section>`;
   }
 
   // ---------- render + events ----------
@@ -1052,6 +1243,8 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
     else if (act === 'set') { S[b.dataset.k] = b.dataset.v; save(); render(); }
     else if (act === 'game') { openGame(b.dataset.lg, b.dataset.id); }
     else if (act === 'team') { e.stopPropagation(); openTeam(b.dataset.v); }
+    else if (act === 'player') { e.stopPropagation(); openPlayer(b.dataset.t, b.dataset.v); }
+    else if (act === 'search') { openSearch(); }
     else if (act === 'go') { S.tab = b.dataset.tab; if (b.dataset.k) S[b.dataset.k] = b.dataset.v; save(); render(); window.scrollTo(0, 0); }
   });
 
@@ -1077,7 +1270,7 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
     for (const k of near) delete DAYS[k];
     loadDayIndex();
     render();
-    if (/^#[gt]\//.test(location.hash) && sheet.hidden) routeHash();
+    if (/^#([gtp]\/|s$)/.test(location.hash) && sheet.hidden) routeHash();
     scheduleLive();
   }
 

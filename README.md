@@ -8,8 +8,9 @@ Mukana on myös **Rink & Pitch Lab** (`lab.html`): jalkapallon syvädata ja takt
 
 1. GitHub Actions ajaa noin 15 minuutin välein skriptin `scripts/build-data.mjs`, joka hakee tulokset, sarjataulukot, tilastot ja uutiset (ESPN, NHL:n oma rajapinta, Liiga, The Athletic, BBC, Sky Sports, The Guardian, Yle, Iltalehti, Ilta-Sanomat ym.) ja laskee kuumimmat ja kylmimmät joukkueet sekä syvädatan nostot.
 2. Samassa ajossa `scripts/build-lab.mjs` päivittää Labin syvädatan, mutta vain jos edellinen haku on yli 6 tuntia vanha. Syvädata muuttuu vain otteluiden jälkeen, joten tiheämpi haku ei toisi mitään uutta.
-3. Kaikki julkaistaan GitHub Pagesiin. Puhelimessa sovellus lataa uusimman datan aina kun avaat sen.
-4. Koneella (yli 1024 pikselin levyinen ikkuna) sekä Rink & Pitch että Lab avautuvat työpöytäversiona: välilehdet ovat vasemmassa sivupalkissa ja sisältö kahdessa tai kolmessa palstassa. Yli 2000 pikselin näytöillä (esim. 2K) sisältö levenee koko ruudulle neljään palstaan ja teksti ja kaaviot suurenevat hieman. Puhelimessa näkymä pysyy mobiiliversiona.
+3. Samassa ajossa `scripts/extras.mjs` tekee joukkueiden kokoonpanot (rosterit), pelaajasivut, pistepörssit, pudotuspelikaaviot, haun ja maalihälytykset. Kokoonpanot päivittyvät 12 tunnin välein ja NHL-pelaajien viimeiset pelit kerran vuorokaudessa, joten ensimmäinen ajo kestää muutaman minuutin tavallista kauemmin.
+4. Kaikki julkaistaan GitHub Pagesiin. Puhelimessa sovellus lataa uusimman datan aina kun avaat sen.
+5. Koneella (yli 1024 pikselin levyinen ikkuna) sekä Rink & Pitch että Lab avautuvat työpöytäversiona: välilehdet ovat vasemmassa sivupalkissa ja sisältö kahdessa tai kolmessa palstassa. Yli 2000 pikselin näytöillä (esim. 2K) sisältö levenee koko ruudulle neljään palstaan ja teksti ja kaaviot suurenevat hieman. Puhelimessa näkymä pysyy mobiiliversiona.
 
 ## Rink & Pitch Lab
 
@@ -24,6 +25,10 @@ Avaa Lab sovelluksen yläkulman **Lab**-napista tai suoraan osoitteesta `https:/
 Datalähteet:
 
 - **Understat:** xG, PPDA, syvät syötöt, laukaukset ja pelaajatilastot viidestä sarjasta.
+- **Varalähde (ESPN + FPL):** Understat on ollut alhaalla 2.11.2026 alkaen. Silloin Lab rakentuu ESPN:n ottelutilastoista (pallonhallinta, laukaukset, syötöt, taklaukset, muodostelmat, pelaajat) ja FPL:n Opta-xG:stä Valioliigaan (`scripts/lab-open.mjs`). Otteluiden välimuisti julkaistaan tiedostona `lab/cache.json`, joten jokainen ajo hakee vain uudet ottelut. Kun Understat palaa, Lab vaihtaa siihen takaisin itsestään.
+- **Lätkä-Lab (NHL + Liiga):** `scripts/lab-hockey.mjs`. NHL:n ottelutapahtumista lasketaan oma xG-malli (etäisyys, kulma, laukaustyyppi, paluukiekot, hyökkäykset), joka kalibroidaan kauden maaleihin. Liigasta käytetään Liigan omia tilastoja ja xG:tä. Blackhawksille oma osio. Data: `lab/hockey.json`, otteluvälimuisti `lab/hockey-cache.json`. Labin yläreunassa on Football / Hockey -valitsin.
+- **Ottelunäkymä:** ottelua klikkaamalla aukeaa tapahtumat, tilastot, kokoonpanot, maalivideot (NHL, Liiga) ja YouTube-koosteet. `scripts/game-details.mjs` kirjoittaa jokaisesta lähipäivien ottelusta tiedoston `games/<sarja>_<id>.json`; valmiit ottelut luetaan seuraavilla ajoilla julkaistulta sivustolta.
+- **Päivänvalitsin ja joukkuesivut:** `scripts/schedule-days.mjs` hakee ESPN:n tulokset päivä kerrallaan kauden alusta 30 päivää eteenpäin (menneet päivät vain kerran, arkisto `days/archive.json`) ja kirjoittaa `days/*.json` sekä `teams/*.json`. Joukkuetta klikkaamalla aukeaa sen ottelut, tulokset ja tulevat pelit.
 - **Fantasy Premier League:** Valioliigan pelaajien puolustustilastot ja Optan xG.
 - **StatsBomb open data:** Leverkusenin kausi 2023/24 (valmiiksi laskettu tiedostoon `lab/studio.json`). StatsBomb pyytää mainitsemaan lähteen ja käyttämään heidän logoaan, kun datan pohjalta julkaistaan jotain. Lataa logo StatsBombin Media Packista ja tallenna se nimellä `lab/statsbomb-logo.png`, niin se näkyy oppitunneissa automaattisesti.
 
@@ -41,6 +46,16 @@ Haluatko hakea syvädatan heti? **Actions → Update data and publish → Run wo
 8. Avaa osoite puhelimessa ja lisää se kotinäytölle:
    - **iPhone (Safari):** Jaa-painike → **Lisää Koti-valikkoon**
    - **Android (Chrome):** kolme pistettä → **Lisää aloitusnäyttöön**
+
+## Maalihälytykset puhelimeen
+
+Suosikkijoukkueiden (Blackhawks, Man United, LA Galaxy) pelin alku, maalit ja lopputulos lähtevät ilmaisen ntfy-palvelun kautta.
+
+1. Asenna puhelimeen **ntfy**-sovellus (App Store tai Google Play).
+2. Valitse **Subscribe to topic** ja kirjoita aiheeksi `rinkpitch-6v1xr67pr9av`. Palvelimeksi jää oletus ntfy.sh.
+3. Hälytykset tulevat päivitysajojen tahdissa, eli viive on yleensä 5–20 minuuttia. Reaaliaikaisia ne eivät ole.
+
+Aihe on julkinen kenelle tahansa, joka tietää sen nimen, mutta siinä liikkuu vain tulostietoja. Aiheen nimi on tiedostossa `scripts/extras.mjs` (rivi `NTFY_TOPIC`), jos haluat vaihtaa sen.
 
 ## Päivitys aiemmasta versiosta
 

@@ -876,6 +876,15 @@ function hUnited() {
       <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b>${pct1(me.pp)}</b><span>Power play, ${ord(rk('pp'))} of ${lg.teams.length}</span></div><div class="stat"><b>${pct1(me.pk)}</b><span>Penalty kill, ${ord(rk('pk'))} of ${lg.teams.length}</span></div></div>
       <p class="note" style="margin-top:8px">League average: power play ${pct1(avg(lg.teams.map(t => t.pp)))}, penalty kill ${pct1(avg(lg.teams.map(t => t.pk)))}.</p></section>`;
   }
+  if (F.onice?.fwd?.length || F.onice?.def?.length) {
+    const tbl = (rows, label) => `<table class="t"><thead><tr><th scope="col" class="l" style="width:46%">${label}</th><th scope="col" class="r" style="width:18%">Shots</th><th scope="col" class="r" style="width:18%">CF%</th><th scope="col" class="r" style="width:18%">xGF%</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><th scope="row" class="l" style="font-weight:600">${esc(r.names.join(' – '))}</th><td class="r" style="white-space:nowrap">${r.cf}–${r.ca}</td><td class="r">${pct1(r.cfp)}</td><td class="r ${r.xgp >= 0.55 ? 'pos' : r.xgp <= 0.45 ? 'neg' : ''}"><b>${pct1(r.xgp)}</b></td></tr>`).join('')}</tbody></table>`;
+    h += `<section class="card"><div class="row"><h2>Lines and pairs</h2><button class="link" data-act="lesson" data-v="0">Lesson</button></div><p class="sub">From the NHL’s shift data: 5v5 shot attempts and expected goals while each trio or pair is on the ice together, ${F.onice.games} games. Sorted by how often they play together.</p>
+      ${F.onice.fwd.length ? `<h3>Forward lines</h3>${tbl(F.onice.fwd, 'Line')}` : ''}${F.onice.def.length ? `<h3 style="margin-top:12px">Defence pairs</h3>${tbl(F.onice.def, 'Pair')}` : ''}
+      <p class="note" style="margin-top:8px">Above 50% means the Blackhawks out-shoot or out-chance the opponent with them on the ice.</p></section>`;
+  }
+  if (F.onice?.players?.length) h += `<section class="card"><h2>Who drives play</h2><p class="sub">Each skater’s on-ice 5v5 share of shot attempts (CF%) and expected goals (xGF%)</p><div class="tblwrap"><table class="t"><thead><tr><th scope="col" class="l" style="width:40%">Player</th><th scope="col" class="r" style="width:15%">TOI</th><th scope="col" class="r" style="width:15%">Shots</th><th scope="col" class="r" style="width:15%">CF%</th><th scope="col" class="r" style="width:15%">xGF%</th></tr></thead><tbody>
+    ${F.onice.players.map(p => `<tr><th scope="row" class="l"><button data-act="setA" data-v="${esc(p.id)}">${esc(p.name)}</button> <span class="muted">${esc(p.pos)}</span></th><td class="r">${f(p.toi, 1)}</td><td class="r" style="white-space:nowrap">${p.cf}–${p.ca}</td><td class="r">${pct1(p.cfp)}</td><td class="r ${p.xgp >= 0.55 ? 'pos' : p.xgp <= 0.45 ? 'neg' : ''}"><b>${pct1(p.xgp)}</b></td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:8px">TOI is average minutes per game in all situations.</p></section>`;
   if (F.goalies?.length) h += `<section class="card"><div class="row"><h2>Goaltending</h2><button class="link" data-act="lesson" data-v="4">What is GSAx?</button></div><p class="sub">Goals saved above expected: positive means he stops more than an average goalie would on the same shots.</p>
     <table class="t"><thead><tr><th scope="col" class="l" style="width:46%">Goalie</th><th scope="col" class="r" style="width:16%">GP</th><th scope="col" class="r" style="width:19%">Sv%</th><th scope="col" class="r" style="width:19%">GSAx</th></tr></thead><tbody>
     ${F.goalies.map(g => `<tr><th scope="row" class="l">${esc(g.name)}</th><td class="r">${g.gp}</td><td class="r">${sv3(g.sv)}</td><td class="r"><b>${signed(g.gsax, 1)}</b></td></tr>`).join('')}</tbody></table></section>`;
@@ -1127,7 +1136,15 @@ async function loadHockey() {
   PLH = HD ? decodePlayers(HD.players) : [];
   render();
 }
+function deepLink() {
+  const m = location.hash.match(/p=([^&]+)/); if (!m) return;
+  const id = decodeURIComponent(m[1]), sp = (location.hash.match(/s=(hockey|football)/) || [])[1] || (/^[nl]\d/.test(id) ? 'hockey' : 'football');
+  S.sport = sp; S.tab = 'players';
+  if (sp === 'hockey') { S.hpa = id; S.hpb = null; } else { S.pa = id; S.pb = null; }
+  history.replaceState(null, '', location.pathname);
+}
 async function load() {
+  deepLink();
   const hp = loadHockey();
   const cached = store.get('data', null);
   try { FD = await getJSON('lab/data.json'); try { store.set('data', FD); } catch { /* too big for storage */ } }
