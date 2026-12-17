@@ -309,9 +309,29 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
 .po { display: grid; gap: 12px; }
 .po-r { display: grid; gap: 6px; }
 .po-s { background: var(--board); border-radius: 10px; padding: 6px 10px; display: grid; gap: 2px; }
-.po-t { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.po-t { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
 .po-t.win { color: var(--ink); font-weight: 700; }
 .po-t b { font: 700 16px var(--cond); }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; font: 600 15px var(--cond); letter-spacing: .02em; background: var(--board-2); color: var(--ink); border: 1px solid var(--line); cursor: pointer; }
+.wp { display: flex; height: 26px; border-radius: 8px; overflow: hidden; gap: 2px; }
+.wp span { display: flex; align-items: center; justify-content: center; color: #fff; font: 700 14px var(--cond); min-width: 0; }
+.wp-l { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 5px; gap: 8px; }
+.pv2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px; }
+.pv2 > div { display: grid; gap: 4px; align-content: start; }
+.rinksvg { width: 100%; height: auto; display: block; margin-top: 8px; }
+.flowsvg { width: 100%; height: auto; display: block; }
+.xgrow { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; font-size: 12px; margin-top: 4px; }
+.xgrow b { font: 700 24px var(--cond); display: block; }
+.xgrow > div:first-child b { color: var(--rink); } .xgrow > div:last-child { text-align: right; } .xgrow > div:last-child b { color: var(--otl); }
+.pkbars { display: grid; grid-template-columns: repeat(17, 1fr); gap: 3px; height: 110px; align-items: end; margin-top: 6px; }
+.pkbars > div { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; }
+.pkbars i { display: block; width: 100%; background: var(--rink); border-radius: 3px 3px 0 0; min-height: 1px; }
+.pkbars .po17 i { background: var(--draw); }
+.pkbars span { font: 600 10px var(--cond); color: var(--muted); }
+.mv { display: grid; grid-template-columns: 52px 1fr; gap: 8px; font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mv:last-child { border-bottom: 0; }
+select.q { width: 100%; }
+.po-t .seed { font: 700 12px var(--cond); color: var(--muted); text-align: center; }
 @media (min-width: 1024px) { .po { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
 /* ---------- desktop ---------- */
 @media (min-width: 1024px) {
@@ -608,6 +628,7 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
     });
     h += `</tbody></table></div>`;
     h += `<div class="legend"><span><i style="background:var(--win)"></i>Playoff position today (top three in each division plus two wild cards)</span></div>`;
+    h += projBlock('nhl');
 
     h += hotColdBlock('Who’s hot, who’s not', 'Points over the last 10 games', N.hot, N.cold, x => `${x.rec}${x.streak ? `, ${x.streak}` : ''}`);
 
@@ -637,9 +658,12 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
 
     h += `<h2>Sarjataulukko <small>Table</small></h2><div class="tbl-wrap"><table><thead><tr><th>#</th><th class="tl">Team</th><th>GP</th><th class="hide-sm">W</th><th class="hide-sm">OTW</th><th class="hide-sm">OTL</th><th class="hide-sm">L</th><th>GD</th><th>PTS</th><th>Form</th></tr></thead><tbody>`;
     (L.standings || []).forEach((r, i) => {
-      h += `<tr><td class="rk">${r.rank}</td><td class="tl team"><button class="tlink tm" data-act="team" data-v="l_${esc(slugify(r.team.name))}"><span>${esc(r.team.name)}</span></button></td><td>${esc(r.gp)}</td><td class="hide-sm">${esc(r.w)}</td><td class="hide-sm">${esc(r.otw)}</td><td class="hide-sm">${esc(r.otl)}</td><td class="hide-sm">${esc(r.l)}</td><td>${r.gd > 0 ? '+' : ''}${esc(r.gd)}</td><td class="pts">${esc(r.pts)}</td><td>${formDots(r.form, ',')}</td></tr>`;
+      const zc = r.rank <= 4 ? 'var(--win)' : r.rank <= 12 ? 'var(--otw)' : r.rank <= 16 ? 'var(--otl)' : 'var(--loss)';
+      h += `<tr><td class="rk" style="--zone:${zc}">${r.rank}</td><td class="tl team"><button class="tlink tm" data-act="team" data-v="l_${esc(slugify(r.team.name))}"><span>${esc(r.team.name)}</span></button></td><td>${esc(r.gp)}</td><td class="hide-sm">${esc(r.w)}</td><td class="hide-sm">${esc(r.otw)}</td><td class="hide-sm">${esc(r.otl)}</td><td class="hide-sm">${esc(r.l)}</td><td>${r.gd > 0 ? '+' : ''}${esc(r.gd)}</td><td class="pts">${esc(r.pts)}</td><td>${formDots(r.form, ',')}</td></tr>`;
     });
     h += `</tbody></table></div><div class="legend"><span><i style="background:var(--win)"></i>Win</span><span><i style="background:var(--otw)"></i>OT/SO win</span><span><i style="background:var(--otl)"></i>OT/SO loss</span><span><i style="background:var(--loss)"></i>Loss</span><span>Table built from game results (3-2-1-0).</span></div>`;
+    h += `<div class="legend"><span><i style="background:var(--win)"></i>Quarter-finals (1–4)</span><span><i style="background:var(--otw)"></i>First round (5–12)</span><span><i style="background:var(--otl)"></i>Relegation series (13–16)</span><span><i style="background:var(--loss)"></i>Relegated (17th)</span></div>`;
+    h += projBlock('liiga');
 
     h += hotColdBlock('Kuumat ja kylmät', 'Points from the last 6 games', L.hot, L.cold, x => `${x.pts}/${x.max}`, 'O');
     h += leadersBlock('liiga');
@@ -701,6 +725,7 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
       const notes = [...new Map(grp.rows.filter(r => r.note?.desc).map(r => [r.note.desc, r.note.color])).entries()];
       if (notes.length) h += `<div class="legend">${notes.map(([d, c]) => `<span><i style="background:${/^#?[0-9a-f]{3,8}$/i.test(c || '') ? esc(c.startsWith('#') ? c : '#' + c) : 'transparent'}"></i>${esc(d)}</span>`).join('')}</div>`;
     }
+    if (!L.cup) h += projFootball(cur);
     if (!L.cup) h += hotColdBlock('Form guide', 'Last 5 games in this competition', L.hot, L.cold, x => `${x.pts} pts`);
     if (!L.cup) h += leadersBlock(cur);
     const ins = (DATA.insights || []).filter(i => i.group === L.name).slice(0, 3);
@@ -802,10 +827,11 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
     else { history.replaceState(null, '', location.pathname + location.search); routeHash(); }
   }
   function routeHash() {
-    const g = location.hash.match(/^#g\/([^/]+)\/(.+)$/), t = location.hash.match(/^#t\/(.+)$/), pl = location.hash.match(/^#p\/([^/]+)\/(.+)$/), sr = location.hash === '#s';
-    if (!DATA || (!g && !t && !pl && !sr)) { if (!sheet.hidden) { sheet.hidden = true; document.body.style.overflow = ''; sheetKey = null; sheetMode = null; sheetReq++; } return; }
+    const cm = location.hash.match(/^#c\/([^/]+)\/([^/]*)$/), g = location.hash.match(/^#g\/([^/]+)\/(.+)$/), t = location.hash.match(/^#t\/(.+)$/), pl = location.hash.match(/^#p\/([^/]+)\/(.+)$/), sr = location.hash === '#s';
+    if (!DATA || (!g && !t && !pl && !sr && !cm)) { if (!sheet.hidden) { sheet.hidden = true; document.body.style.overflow = ''; sheetKey = null; sheetMode = null; sheetReq++; } return; }
     sheet.hidden = false; document.body.style.overflow = 'hidden';
-    if (g) showGame(decodeURIComponent(g[1]), decodeURIComponent(g[2]));
+    if (cm) { sheetMode = 'compare'; sheetKey = `${decodeURIComponent(cm[1])}|${decodeURIComponent(cm[2])}`; sheet.scrollTop = 0; renderCompare(decodeURIComponent(cm[1]), decodeURIComponent(cm[2])); }
+    else if (g) showGame(decodeURIComponent(g[1]), decodeURIComponent(g[2]));
     else if (pl) { sheetMode = 'player'; sheetKey = `${decodeURIComponent(pl[1])}|${decodeURIComponent(pl[2])}`; sheet.scrollTop = 0; renderPlayer(sheetKey); }
     else if (sr) { if (sheetMode !== 'search') { sheetMode = 'search'; sheetKey = 's'; renderSearch(); } }
     else { sheetMode = 'team'; sheetKey = decodeURIComponent(t[1]); sheet.scrollTop = 0; renderTeam(sheetKey); }
@@ -901,7 +927,7 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
       ${d?.ref ? `<div class="mmeta">Referee: ${esc(d.ref)}</div>` : ''}
       <div class="hl">${played ? `<a class="yt" href="${href(ytLink(g, lg))}" target="_blank" rel="noopener">▶ Highlights on YouTube</a>` : ''}${(d?.videos || []).map(v => `<a href="${href(v.url)}" target="_blank" rel="noopener">▶ ${esc(v.title.length > 34 ? v.title.slice(0, 32) + '…' : v.title)}</a>`).join('')}</div></section>`;
     if (sheetData === null && g0) h += '<p class="note" style="text-align:center">Loading match details…</p>';
-    if (sheetData === false) h += `<p class="note" style="text-align:center">${played ? 'Detailed stats for this game are added on the next update, usually within 15 minutes.' : 'A preview for this game appears two days before it starts.'}</p>`;
+    if (sheetData === false) h += `<p class="note" style="text-align:center">${played ? 'Detailed stats for this game are added on the next update, usually within 15 minutes.' : 'Line-ups and the season series are added two days before the game.'}</p>`;
     if (d) {
       if (d.periods?.length) h += `<section class="sc-card"><h3>By period</h3><table class="mt"><thead><tr><th class="tl">Team</th>${d.periods.map(p => `<th>${esc(p[0])}</th>`).join('')}<th>T</th></tr></thead><tbody>
         <tr><td class="tl"><b>${esc(g.home.short || g.home.name)}</b></td>${d.periods.map(p => `<td>${esc(p[1])}</td>`).join('')}<td class="pts">${esc(g.home.score)}</td></tr>
@@ -909,6 +935,7 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
       if (d.events?.length) h += `<section class="sc-card"><h3>${d.sport === 'hockey' ? 'Goals and penalties' : 'Timeline'}</h3><div class="tline">${timeline(d)}</div></section>`;
       if (d.top?.length) h += `<section class="sc-card"><h3>${d.sport === 'hockey' ? 'Three stars' : 'Top performers'}</h3><div class="perf">${d.top.map(p => `<div class="p" style="--side:${p.side === 'h' ? 'var(--rink)' : 'var(--otl)'}"><div><div class="nm">${p.star ? `${'★'.repeat(p.star)} ` : ''}${esc(p.name)} <span class="muted" style="font-weight:400">${esc(p.pos)}</span></div><div class="ln">${p.line.map(([k, v]) => `<span><b>${esc(v)}</b>${esc(k)}</span>`).join('')}</div></div></div>`).join('')}</div></section>`;
       if (d.stats?.length) h += `<section class="sc-card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Team stats</h3><span class="legend" style="margin:0"><span><i style="background:var(--rink)"></i>${esc(g.home.short || g.home.name)}</span><span><i style="background:var(--otl)"></i>${esc(g.away.short || g.away.name)}</span></span></div>${d.lineups?.h?.formation && d.lineups?.a?.formation ? `<div class="sbar" style="margin-bottom:12px"><div class="h"><b>${esc(d.lineups.h.formation)}</b><span>Formation</span><b>${esc(d.lineups.a.formation)}</b></div></div>` : ''}${statBars(d.stats)}</section>`;
+      if (d.shots?.length) h += shotMap(d, g);
       if (d.goalies?.length) h += `<section class="sc-card"><h3>Goalies</h3><table class="mt"><thead><tr><th class="tl">Goalie</th><th>Saves</th><th>Sv%</th><th>TOI</th></tr></thead><tbody>${d.goalies.map(x => `<tr><td class="tl"><b>${esc(x.name)}</b> <span class="muted">${esc(x.side === 'h' ? g.home.abbr || '' : g.away.abbr || '')}</span></td><td>${esc(x.sv)}</td><td>${x.pct != null ? Number(x.pct).toFixed(3).replace(/^0/, '') : '–'}</td><td>${esc(x.toi)}</td></tr>`).join('')}</tbody></table></section>`;
       if (d.skaters) h += nhlLineup(d, g);
       if (d.liigaLines) h += liigaLineup(d, g);
@@ -923,6 +950,7 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
           ${d.pre.h2h?.length ? `<div class="muted" style="font-size:13px;margin-bottom:6px">${d.sport === 'hockey' ? `Season series${d.pre.series ? `: ${esc(d.pre.series)}` : ''}` : 'Previous meetings'}</div><div class="h2h">${d.pre.h2h.map(x => `<div><span>${esc(x.h)} <b>${esc(x.hs)}–${esc(x.as)}</b> ${esc(x.a)}</span><span class="d">${x.date ? esc(new Date(x.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) : ''}${x.comp ? `, ${esc(x.comp)}` : ''}</span></div>`).join('')}</div>` : ''}</section>`;
       }
     }
+    if (!played && st !== 'off') h += previewCard(g, lg);
     h += tableRows(g, lg);
     if (d?.gen) h += `<p class="note" style="text-align:center">Details updated ${esc(ago(d.gen))}</p>`;
     sheetBody.innerHTML = h;
@@ -982,7 +1010,7 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
   function needTeam(k) {
     if (TEAMS[k] !== undefined || TEAMREQ[k]) return;
     TEAMREQ[k] = fetch(`teams/${encodeURIComponent(k)}.json?t=${Math.floor(Date.now() / 300000)}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-      .then(j => { TEAMS[k] = j; delete TEAMREQ[k]; if (sheetMode === 'team' && sheetKey === k) renderTeam(k); });
+      .then(j => { TEAMS[k] = j; delete TEAMREQ[k]; if (sheetMode === 'team' && sheetKey === k) renderTeam(k); if (!sheet.hidden && sheetMode === 'compare') rerenderSheet(); });
   }
   function standingFor(T) {
     const nm = (x) => slugify(x);
@@ -1011,13 +1039,13 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
     const res = (g) => { const me = meSide(g), op = me === g.home ? g.away : g.home; if (me.score == null || op.score == null) return ''; if (me.score > op.score || (me.score === op.score && (me.pens ?? 0) > (op.pens ?? 0))) return 'W'; if (me.score === op.score && me.pens == null) return 'D'; return T.sport === 'hockey' && (g.note || /OT|SO/.test(g.d || '')) ? 'O' : 'L'; };
     const form = past.filter(g => g.s === 'post').slice(0, 5).reverse().map(res).join('');
     const st = standingFor(T);
-    const tab = ['fix', 'res', 'roster'].includes(S.teamTab) ? S.teamTab : 'top';
+    const tab = ['fix', 'res', 'roster', ...(k.startsWith('h_') ? ['future'] : [])].includes(S.teamTab) ? S.teamTab : 'top';
     needRoster(k);
     const R = ROSTERS[k];
     let h = `<section class="sc-card" style="text-align:center"><div class="mhead" style="grid-template-columns:1fr"><div class="tm">${badge(T)}<span style="font-size:22px">${esc(T.name)}</span></div></div>
       ${st ? `<div class="mmeta" style="font-size:14px;color:var(--ink)">${esc(st.text)}</div><div class="mmeta">${esc(st.line)}</div>` : ''}
-      ${form ? `<div class="mmeta">Last ${form.length}: ${formDots(form)}</div>` : ''}</section>`;
-    h += `<div class="seg" role="group" aria-label="Team view" style="margin-top:12px">${[['top', 'Overview'], ['res', 'Results'], ['fix', 'Fixtures'], ['roster', 'Roster']].map(([v, l]) => `<button data-act="set" data-k="teamTab" data-v="${v}" aria-pressed="${tab === v}">${l}</button>`).join('')}</div>`;
+      ${form ? `<div class="mmeta">Last ${form.length}: ${formDots(form)}</div>` : ''}${st && lgOfKey(k) ? `<div class="hl" style="margin-top:10px"><button class="pill" data-act="compare" data-a="${esc(k)}" data-b="">Compare with another team ›</button></div>` : ''}</section>`;
+    h += `<div class="seg" role="group" aria-label="Team view" style="margin-top:12px">${[['top', 'Overview'], ['res', 'Results'], ['fix', 'Fixtures'], ['roster', 'Roster'], ...(k.startsWith('h_') ? [['future', 'Future']] : [])].map(([v, l]) => `<button data-act="set" data-k="teamTab" data-v="${v}" aria-pressed="${tab === v}">${l}</button>`).join('')}</div>`;
     const row = (g) => `<div class="games" style="margin-top:6px">${gameRow({ ...g, comp: LG_SHORT(g.lg) }, { comp: true })}</div>`;
     if (tab === 'top') {
       const live = past.find(g => g.s === 'in');
@@ -1026,9 +1054,13 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
       const last = past.find(g => g.s === 'post');
       if (last) h += `<div class="daylabel"><span>Previous game · ${esc(keyLabel(localKey(last.t)))}</span></div>${row(last)}`;
       if (fut.length > 1) h += `<div class="daylabel"><span>Coming up</span></div><div class="games">${fut.slice(1, 6).map(g => gameRow({ ...g, comp: LG_SHORT(g.lg) }, { comp: true, date: true })).join('')}</div>`;
+      h += teamProj(k);
       if (R) h += injuriesBlock(R);
+      h += movesBlock(k);
       const tn = teamNews(T);
       if (tn.length) h += `<div class="daylabel"><span>News</span></div><div class="news" style="margin-top:6px">${tn.map(storyRow).join('')}</div>`;
+    } else if (tab === 'future') {
+      h += futureTab(k);
     } else if (tab === 'roster') {
       h += R === undefined ? '<p class="empty">Loading roster…</p>' : R ? rosterTable(k, R) + `<p class="note" style="text-align:center">Season stats in the league. Updated ${esc(ago(R.gen))}.</p>` : '<p class="empty">The roster for this team is added on the next update.</p>';
     } else {
@@ -1054,11 +1086,17 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
     if (once[name]) return;
     once[name] = fetch(`${url}?t=${Math.floor(Date.now() / 600000)}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null).then(j => { set(j); rerenderAll(); });
   }
+  function rerenderSheet() {
+    if (sheet.hidden) return;
+    if (sheetMode === 'team') renderTeam(sheetKey);
+    else if (sheetMode === 'game' && sheetKey) { const i = sheetKey.indexOf('_'); renderSheet(sheetKey.slice(0, i), sheetKey.slice(i + 1)); }
+    else if (sheetMode === 'compare' && sheetKey) { const [a, b] = sheetKey.split('|'); renderCompare(a, b); }
+  }
   function rerenderAll() { render(); if (!sheet.hidden && sheetMode === 'player') renderPlayer(sheetKey); if (!sheet.hidden && sheetMode === 'search') searchResults(); }
   function needRoster(k) {
     if (ROSTERS[k] !== undefined || ROSTERREQ[k]) return;
     ROSTERREQ[k] = fetch(`rosters/${encodeURIComponent(k)}.json?t=${Math.floor(Date.now() / 600000)}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-      .then(j => { ROSTERS[k] = j; delete ROSTERREQ[k]; if (!sheet.hidden && sheetMode === 'team' && sheetKey === k) renderTeam(k); if (!sheet.hidden && sheetMode === 'player' && sheetKey.startsWith(`${k}|`)) renderPlayer(sheetKey); });
+      .then(j => { ROSTERS[k] = j; delete ROSTERREQ[k]; if (!sheet.hidden && (sheetMode === 'game' || sheetMode === 'compare')) rerenderSheet(); if (!sheet.hidden && sheetMode === 'team' && sheetKey === k) renderTeam(k); if (!sheet.hidden && sheetMode === 'player' && sheetKey.startsWith(`${k}|`)) renderPlayer(sheetKey); });
   }
   function openPlayer(teamKey, id) { nav(`#p/${encodeURIComponent(teamKey)}/${encodeURIComponent(id)}`); }
   const playerBtn = (teamKey, id, label) => `<button class="tlink" data-act="player" data-t="${esc(teamKey)}" data-v="${esc(id)}">${label}</button>`;
@@ -1138,6 +1176,262 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
     const side = (t, w, win) => `<div class="po-t${win ? ' win' : ''}">${t?.logo ? `<img src="${href(t.logo)}" alt="" width="18" height="18">` : ''}<span>${t?.key ? teamBtn(t.key, esc(t.abbr || t.name)) : esc(t?.name || 'TBD')}</span><b>${w}</b></div>`;
     return `<h2>Playoffs</h2><div class="po">${P.rounds.map(r => `<div class="po-r"><div class="daylabel"><span>${esc(r.name)}</span></div>${r.series.map(s => `<div class="po-s">${side(s.top, s.tw, s.tw >= 4 || (which === 'liiga' && s.tw > s.bw && s.tw >= 3))}${side(s.bottom, s.bw, s.bw >= 4 || (which === 'liiga' && s.bw > s.tw && s.bw >= 3))}</div>`).join('')}</div>`).join('')}</div>`;
   }
+  // ---------- jos pudotuspelit alkaisivat tänään ----------
+  const pctTxt = (p) => p == null ? '–' : p >= 0.995 ? '>99%' : p > 0 && p < 0.005 ? '<1%' : `${Math.round(p * 100)}%`;
+  const pct1Txt = (p) => p == null ? '–' : p > 0 && p < 0.001 ? '<0.1%' : `${(p * 100).toFixed(1)}%`;
+  const projRow = (t, right) => `<div class="po-t${favOf({ abbr: t.abbr, name: t.name }) ? ' win' : ''}"><span class="seed">${esc(t.seed ?? '')}</span><span>${t.key ? teamBtn(t.key, esc(t.short || t.name)) : esc(t.name)}</span><b>${right ?? esc(t.pts)}</b></div>`;
+  function projBlock(which) {
+    if (PLAYOFFS === undefined) { loadOnce('playoffs', 'playoffs.json', j => { PLAYOFFS = j; }); return ''; }
+    const P = PLAYOFFS?.proj?.[which]; if (!P) return '';
+    const live = PLAYOFFS?.[which]?.rounds?.length;
+    let h = '';
+    if (which === 'nhl') {
+      if (!live) {
+        h += `<h2>Playoff picture <small>If the playoffs started today</small></h2><div class="po">${P.bracket.map(c => `<div class="po-r"><div class="daylabel"><span>${esc(c.conf)}</span></div>${c.series.map(x => `<div class="po-s">${projRow(x.a)}${projRow(x.b)}</div>`).join('')}${c.chase?.length ? `<p class="note" style="margin:2px 2px 0">Chasing: ${c.chase.map(t => `${esc(t.short)} ${t.back > 0 ? `${t.back} pts back` : 'level on points'}`).join(', ')}</p>` : ''}</div>`).join('')}</div>`;
+        h += `<p class="note">Seeds: A = Atlantic, M = Metropolitan, C = Central, P = Pacific, WC = wild card. Points shown. The best division winner meets the second wild card.</p>`;
+      }
+      const confs = [...new Set(P.odds.map(o => o.conf))];
+      const cur = confs.includes(S.poConf) ? S.poConf : (P.odds.find(o => favOf({ abbr: o.abbr, name: o.name }))?.conf || confs[0]);
+      const rows = P.odds.filter(o => o.conf === cur).sort((a, b) => b.po - a.po || b.proj - a.proj);
+      h += `<h2>Playoff odds</h2><div class="seg" role="group" aria-label="Conference">${confs.map(c => `<button data-act="set" data-k="poConf" data-v="${esc(c)}" aria-pressed="${c === cur}">${esc(c)}</button>`).join('')}</div>`;
+      h += `<div class="tbl-wrap"><table><thead><tr><th class="tl">Team</th><th>PTS</th><th>Proj.</th><th>Playoffs</th><th>#1 pick</th></tr></thead><tbody>${rows.map(o => { const fav = favOf({ abbr: o.abbr, name: o.name }); return `<tr class="${fav ? 'fav-row' : ''}"${fav ? ` style="--team:${esc(teamColor(fav))}"` : ''}><td class="tl team">${teamBtn(o.key, esc(o.short))}</td><td>${o.pts}</td><td>${o.proj}</td><td class="pts">${pctTxt(o.po)}</td><td>${pct1Txt(o.p1)}</td></tr>`; }).join('')}</tbody></table></div>`;
+      h += `<p class="note">Projected points and odds come from ${P.model.sims.toLocaleString('en-GB')} simulations of the rest of the ${P.model.games}-game season${P.model.fixtures ? `, game by game on the real schedule (${P.model.fixtures} games left)` : ''}. Team strength mixes points percentage and goal difference so far, pulled towards average early in the season, with home advantage. Injuries and trades are not modelled. "#1 pick" combines missing the playoffs with the draft lottery.</p>`;
+      if (P.lottery?.length) {
+        h += `<h2>Draft lottery <small>If the season ended today</small></h2><div class="tbl-wrap"><table><thead><tr><th>#</th><th class="tl">Team</th><th>PTS</th><th>#1 odds</th><th>Top 3</th><th class="hide-sm">Likely pick</th></tr></thead><tbody>${P.lottery.map(o => { const fav = favOf({ abbr: o.abbr, name: o.name }); return `<tr class="${fav ? 'fav-row' : ''}"${fav ? ` style="--team:${esc(teamColor(fav))}"` : ''}><td class="rk">${o.seed}</td><td class="tl team">${teamBtn(o.key, esc(o.short))}</td><td>${o.pts}</td><td class="pts">${pct1Txt(o.p1)}</td><td>${pct1Txt(o.top3)}</td><td class="hide-sm">${o.mode}.</td></tr>`; }).join('')}</tbody></table></div>`;
+        h += `<p class="note">The 16 teams outside the playoffs, fewest points first. Two draws decide picks 1 and 2, and a winner can move up at most 10 places, so only the bottom 11 can win the first pick. If someone lower wins the first draw, the last-placed team gets pick 1. Odds per first draw: ${P.lottery.slice(0, 3).map(o => `${(o.first * 100).toFixed(1)}%`).join(', ')}… "#1 odds" includes that rule. Traded picks are not tracked.</p>`;
+      }
+    } else {
+      if (!live) {
+        const T = P.today;
+        h += `<h2>Pudotuspeliasetelma <small>If the season ended today</small></h2><div class="po">`;
+        h += `<div class="po-r"><div class="daylabel"><span>Straight to the quarter-finals</span></div><div class="po-s">${T.direct.map(t => projRow(t)).join('')}</div></div>`;
+        h += `<div class="po-r"><div class="daylabel"><span>First round</span></div>${T.first.map(x => `<div class="po-s">${projRow(x.a)}${projRow(x.b)}</div>`).join('')}</div>`;
+        if (T.relegation?.length) h += `<div class="po-r"><div class="daylabel"><span>Relegation series</span></div><div class="po-s">${T.relegation.map(t => projRow(t)).join('')}</div></div>`;
+        if (T.down?.length) h += `<div class="po-r"><div class="daylabel"><span>Relegated</span></div><div class="po-s">${T.down.map(t => projRow(t)).join('')}</div></div>`;
+        h += `</div><p class="note">2026–27 is a transition season: the top 4 go straight to the quarter-finals, places 5–12 play a first round, 13–16 play relegation series (two of them go down) and the last team is relegated directly. Points shown.</p>`;
+      }
+      const big = P.model.teams > 16;
+      h += `<h2>Todennäköisyydet <small>Odds</small></h2><div class="tbl-wrap"><table><thead><tr><th class="tl">Team</th><th>PTS</th><th class="hide-sm">Proj.</th><th>Top 4</th><th>Top 12</th><th>13–16</th>${big ? '<th>17th</th>' : ''}</tr></thead><tbody>${P.odds.map(o => `<tr><td class="tl team">${teamBtn(o.key, esc(o.name))}</td><td>${o.pts}</td><td class="hide-sm">${o.proj}</td><td>${pctTxt(o.top)}</td><td class="pts">${pctTxt(o.po)}</td><td>${pctTxt(o.rel)}</td>${big ? `<td>${pctTxt(o.down)}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+      h += `<p class="note">${P.model.sims.toLocaleString('en-GB')} simulations of the rest of the ${P.model.games}-game season${P.model.fixtures ? ` on the real schedule (${P.model.fixtures} games left)` : ''}. Team strength mixes points and goal difference so far, pulled towards average early on, with home advantage.</p>`;
+    }
+    return h;
+  }
+  function teamProj(k) {
+    if (PLAYOFFS === undefined) { loadOnce('playoffs', 'playoffs.json', j => { PLAYOFFS = j; }); return ''; }
+    const lg = k.startsWith('h_') ? 'nhl' : k.startsWith('l_') ? 'liiga' : null; if (!lg) return '';
+    const o = PLAYOFFS?.proj?.[lg]?.odds?.find(x => x.key === k); if (!o) return '';
+    const parts = lg === 'nhl'
+      ? [`Playoffs <b>${pctTxt(o.po)}</b>`, `Projected <b>${o.proj}</b> pts`, ...(o.po < 0.9 ? [`#1 pick <b>${pct1Txt(o.p1)}</b>`] : [])]
+      : [`Top 4 <b>${pctTxt(o.top)}</b>`, `Top 12 <b>${pctTxt(o.po)}</b>`, `Projected <b>${o.proj}</b> pts`, ...(o.rel + o.down > 0.05 ? [`Relegation zone <b>${pctTxt(o.rel + o.down)}</b>`] : [])];
+    return `<div class="daylabel"><span>Season outlook</span></div><div class="sc-card" style="margin-top:6px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 16px">${parts.map(x => `<span>${x}</span>`).join('')}</div>`;
+  }
+  // ---------- voimaluvut ja voittotodennäköisyys ----------
+  let DRAFT, MOVES, LABH, LABF;
+  const projOf = (lg) => PLAYOFFS?.proj?.[lg] || null;
+  const lgOfKey = (k) => {
+    if (k.startsWith('h_')) return 'nhl';
+    if (k.startsWith('l_')) return 'liiga';
+    const id = k.slice(2);
+    for (const [lg, L] of Object.entries(DATA?.football?.leagues || {})) if (!L.cup && (L.standings || []).some(g => g.rows.some(r => String(r.team.id) === id))) return lg;
+    return null;
+  };
+  const pois = (l, k) => { let p = Math.exp(-l); for (let i = 1; i <= k; i++) p *= l / i; return p; };
+  // palauttaa { h, d, a } kotijoukkueen näkökulmasta tai null
+  function winProb(lg, hk, ak) {
+    const P = projOf(lg); if (!P?.ratings) return null;
+    const A = P.ratings[hk], B = P.ratings[ak]; if (A == null || B == null) return null;
+    if (lg === 'nhl' || lg === 'liiga') { const o = (A / (1 - A)) / (B / (1 - B)) * 1.12; const h = o / (1 + o); return { h, d: null, a: 1 - h }; }
+    const avg = P.model?.avg || 1.35, lh = avg * 1.12 * A[0] * B[1], la = avg * 0.89 * B[0] * A[1];
+    let h = 0, d = 0, a = 0;
+    for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) { const p = pois(lh, i) * pois(la, j); if (i > j) h += p; else if (i === j) d += p; else a += p; }
+    const s = h + d + a; return { h: h / s, d: d / s, a: a / s, xh: lh, xa: la };
+  }
+  function probBar(p, hn, an) {
+    const seg = (v, c, l) => v > 0.005 ? `<span style="flex:${v};background:${c}">${v >= 0.12 ? `${Math.round(v * 100)}%` : ''}</span>` : '';
+    return `<div class="wp">${seg(p.h, 'var(--rink)', hn)}${p.d != null ? seg(p.d, 'var(--draw)', 'Draw') : ''}${seg(p.a, 'var(--otl)', an)}</div>
+      <div class="wp-l"><span>${esc(hn)} ${Math.round(p.h * 100)}%</span>${p.d != null ? `<span>Draw ${Math.round(p.d * 100)}%</span>` : ''}<span>${esc(an)} ${Math.round(p.a * 100)}%</span></div>`;
+  }
+
+  // ---------- ennakko ennen ottelua ----------
+  function previewCard(g, lg) {
+    if (PLAYOFFS === undefined) { loadOnce('playoffs', 'playoffs.json', j => { PLAYOFFS = j; }); }
+    const hk = tKey(lg, g.home), ak = tKey(lg, g.away);
+    const hn = g.home.short || g.home.name, an = g.away.short || g.away.name;
+    const hockey = lg === 'nhl' || lg === 'liiga';
+    let h = '';
+    const p = winProb(lg, hk, ak);
+    if (p) h += `<div class="daylabel" style="margin-top:0"><span>Win probability</span></div>${probBar(p, hn, an)}
+      <p class="note" style="margin-top:6px">${hockey ? 'Includes overtime and shootout. ' : `Expected goals from the model: ${p.xh.toFixed(1)}–${p.xa.toFixed(1)}. `}Based on each team's results this season and home advantage.</p>`;
+    needRoster(hk); needRoster(ak);
+    const RH = ROSTERS[hk], RA = ROSTERS[ak];
+    const top = (R) => (R?.players || []).filter(x => x.g !== 'G' && x.g !== 'GK').map(x => ({ x, v: hockey ? (x.pts ?? 0) : (x.goals ?? 0) * 2 + (x.ast ?? 0) })).filter(o => o.v > 0).sort((a, b) => b.v - a.v).slice(0, 3).map(o => o.x);
+    const lineP = (x, k) => `${playerBtn(k, x.id, esc(x.name))} <span class="muted">${hockey ? `${x.goals ?? 0}+${x.ast ?? 0}` : `${x.goals ?? 0} G, ${x.ast ?? 0} A`}</span>`;
+    if (RH || RA) {
+      const col = (R, k) => R ? top(R).map(x => `<div>${lineP(x, k)}</div>`).join('') || '<div class="muted">–</div>' : '<div class="muted">Loading…</div>';
+      h += `<div class="daylabel"><span>In form this season</span></div><div class="pv2"><div><b>${esc(hn)}</b>${col(RH, hk)}</div><div><b>${esc(an)}</b>${col(RA, ak)}</div></div>`;
+      if (hockey) {
+        const gl = (R, k) => (R?.players || []).filter(x => x.g === 'G' && x.gp > 0).sort((a, b) => b.gp - a.gp).slice(0, 2).map(x => `<div>${playerBtn(k, x.id, esc(x.name))} <span class="muted">${x.gp} GP${x.svp != null ? `, ${Number(x.svp).toFixed(3).replace(/^0/, '')}` : ''}${x.gaa != null ? `, ${Number(x.gaa).toFixed(2)} GAA` : ''}</span></div>`).join('') || '<div class="muted">–</div>';
+        h += `<div class="daylabel"><span>Goalies this season</span></div><div class="pv2"><div><b>${esc(hn)}</b>${gl(RH, hk)}</div><div><b>${esc(an)}</b>${gl(RA, ak)}</div></div>`;
+      }
+      const out = (R) => [...(R?.players || []).filter(x => x.inj).map(x => `${esc(x.name)} <span class="muted">${esc(x.inj.s || 'Out')}</span>`), ...(R?.extraInj || []).map(x => `${esc(x.name)} <span class="muted">${esc(x.s || 'Out')}</span>`)];
+      const oh = out(RH), oa = out(RA);
+      if (oh.length || oa.length) h += `<div class="daylabel"><span>Missing</span></div><div class="pv2"><div><b>${esc(hn)}</b>${oh.map(x => `<div>${x}</div>`).join('') || '<div class="muted">None reported</div>'}</div><div><b>${esc(an)}</b>${oa.map(x => `<div>${x}</div>`).join('') || '<div class="muted">None reported</div>'}</div></div>`;
+    }
+    if (!h) return '';
+    return `<section class="sc-card"><h3>Preview</h3>${h}<div class="hl" style="margin-top:10px"><button class="pill" data-act="compare" data-a="${esc(hk)}" data-b="${esc(ak)}">Compare the teams ›</button></div></section>`;
+  }
+
+  // ---------- NHL: laukauskartta ja xG-käyrä ----------
+  function shotMap(d, g) {
+    const S2 = d.shots; if (!S2?.length) return '';
+    const hn = g.home.short || g.home.name, an = g.away.short || g.away.name;
+    const xg = [0, 0], cnt = [0, 0];
+    for (const s of S2) { xg[s[0]] += s[3]; if (s[4] >= 2) cnt[s[0]]++; }
+    // kaukalo 200 x 85 jalkaa, keskipiste (100, 42.5); koti hyökkää oikealle
+    const W = 200, H = 85;
+    const pt = (s) => { const x = s[0] === 0 ? s[1] : -s[1], y = s[0] === 0 ? -s[2] : s[2]; return [100 + x, 42.5 + y]; };
+    const col = (side) => side === 0 ? 'var(--rink)' : 'var(--otl)';
+    const dots = S2.slice().sort((a, b) => a[4] - b[4]).map(s => {
+      const [x, y] = pt(s), r = 0.9 + Math.sqrt(s[3]) * 5.2;
+      return s[4] === 3 ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(2.4, r).toFixed(1)}" fill="${col(s[0])}" stroke="#fff" stroke-width=".7"/>`
+        : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${col(s[0])}" fill-opacity="${s[4] === 2 ? 0.35 : 0.12}" stroke="${col(s[0])}" stroke-opacity=".7" stroke-width=".4"/>`;
+    }).join('');
+    const rink = `<rect x=".5" y=".5" width="199" height="84" rx="28" fill="var(--board-2)" stroke="var(--line)"/>
+      <line x1="11" y1="3" x2="11" y2="82" stroke="#d33" stroke-width=".6" opacity=".6"/><line x1="189" y1="3" x2="189" y2="82" stroke="#d33" stroke-width=".6" opacity=".6"/>
+      <line x1="75" y1="0" x2="75" y2="85" stroke="var(--rink)" stroke-width="1.2" opacity=".5"/><line x1="125" y1="0" x2="125" y2="85" stroke="var(--rink)" stroke-width="1.2" opacity=".5"/>
+      <line x1="100" y1="0" x2="100" y2="85" stroke="#d33" stroke-width="1" opacity=".5"/><circle cx="100" cy="42.5" r="15" fill="none" stroke="var(--rink)" stroke-width=".5" opacity=".5"/>
+      ${[[31, 20.5], [31, 64.5], [169, 20.5], [169, 64.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="#d33" stroke-width=".5" opacity=".45"/>`).join('')}
+      <path d="M11 38.5 h-3.3 v8 h3.3" fill="none" stroke="var(--ink)" stroke-width=".7"/><path d="M189 38.5 h3.3 v8 h-3.3" fill="none" stroke="var(--ink)" stroke-width=".7"/>
+      <text x="6" y="-2" font-size="0"> </text>`;
+    const map = `<svg viewBox="0 0 ${W} ${H}" class="rinksvg" role="img" aria-label="Shot map">${rink}${dots}</svg>`;
+    // xG-käyrä
+    const end = Math.max(3600, ...S2.map(s => s[5] + 1));
+    const CW = 320, CH = 130, pad = 22;
+    const maxXg = Math.max(0.5, xg[0], xg[1]);
+    const X = (t) => pad + (CW - pad - 6) * t / end, Y = (v) => CH - 18 - (CH - 30) * v / maxXg;
+    const line = (side) => { let v = 0, p = `M${X(0)} ${Y(0)}`; for (const s of S2.filter(s => s[0] === side).sort((a, b) => a[5] - b[5])) { p += ` H${X(s[5]).toFixed(1)}`; v += s[3]; p += ` V${Y(v).toFixed(1)}`; } return p + ` H${X(end).toFixed(1)}`; };
+    const goals = S2.filter(s => s[4] === 3).map(s => { let v = 0; for (const t of S2) if (t[0] === s[0] && t[5] <= s[5]) v += t[3]; return `<circle cx="${X(s[5]).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.2" fill="${col(s[0])}" stroke="var(--board)" stroke-width="1.2"/>`; }).join('');
+    const per = [1200, 2400, 3600].map((t, i) => `<line x1="${X(t)}" y1="8" x2="${X(t)}" y2="${CH - 18}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${X(t - 600)}" y="${CH - 5}" font-size="9" text-anchor="middle" fill="var(--muted)">P${i + 1}</text>`).join('') + (end > 3600 ? `<text x="${X((3600 + end) / 2)}" y="${CH - 5}" font-size="9" text-anchor="middle" fill="var(--muted)">OT</text>` : '');
+    const yt = [0, maxXg / 2, maxXg].map(v => `<text x="${pad - 4}" y="${Y(v) + 3}" font-size="9" text-anchor="end" fill="var(--muted)">${v.toFixed(1)}</text>`).join('');
+    const flow = `<svg viewBox="0 0 ${CW} ${CH}" class="flowsvg" role="img" aria-label="Expected goals over the game">${per}${yt}<path d="${line(1)}" fill="none" stroke="var(--otl)" stroke-width="2"/><path d="${line(0)}" fill="none" stroke="var(--rink)" stroke-width="2"/>${goals}</svg>`;
+    return `<section class="sc-card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Shot map</h3><span class="legend" style="margin:0"><span><i style="background:var(--rink)"></i>${esc(hn)}</span><span><i style="background:var(--otl)"></i>${esc(an)}</span></span></div>
+      <div class="xgrow"><div><b>${xg[0].toFixed(2)}</b><span>xG</span></div><div class="muted" style="text-align:center">${esc(hn)} attack right →<br>← ${esc(an)} attack left</div><div><b>${xg[1].toFixed(2)}</b><span>xG</span></div></div>
+      ${map}<p class="note" style="margin-top:6px">Filled dots are goals, darker rings shots on goal, faint rings misses. Bigger means a better chance (higher xG). Blocked shots are left out.</p>
+      <h3 style="margin-top:12px">Expected goals over the game</h3>${flow}<p class="note" style="margin-top:4px">The line climbs with every shot by the shot's xG; dots mark the goals. Empty-net shots count as zero.</p></section>`;
+  }
+
+  // ---------- jalkapallon ennuste ----------
+  function projFootball(lg) {
+    if (PLAYOFFS === undefined) { loadOnce('playoffs', 'playoffs.json', j => { PLAYOFFS = j; }); return ''; }
+    const P = projOf(lg); if (!P?.groups?.length) return '';
+    let h = `<h2>Season projection</h2>`;
+    for (const G of P.groups) {
+      const zs = G.zones.slice(0, 4);
+      if (P.groups.length > 1) h += `<h3>${esc(G.name)}</h3>`;
+      const zl = (z) => z.desc.replace(/Qualifiers?/i, 'qual.').replace('Champions League', 'UCL').replace('Europa League', 'UEL').replace('Conference League', 'UECL').replace(/Promotion Playoffs?/i, 'Play-offs').replace(/^Relegation.*/i, 'Relegated');
+      h += `<div class="tbl-wrap"><table><thead><tr><th class="tl">Team</th><th>PTS</th><th class="hide-sm">Proj.</th><th>Win</th>${zs.map(z => `<th title="${esc(z.desc)}">${esc(zl(z))}</th>`).join('')}</tr></thead><tbody>${G.odds.map(o => { const fav = favOf({ id: o.key.slice(2), name: o.name }); return `<tr class="${fav ? 'fav-row' : ''}"${fav ? ` style="--team:${esc(teamColor(fav))}"` : ''}><td class="tl team">${teamBtn(o.key, esc(o.short))}</td><td>${o.pts}</td><td class="hide-sm">${o.proj}</td><td>${pctTxt(o.first)}</td>${zs.map((z, i) => `<td${/relegat/i.test(z.desc) ? '' : ' class="pts"'}>${pctTxt(o.z[G.zones.indexOf(z)])}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
+      h += `<div class="legend">${zs.map(z => `<span>${esc(zl(z))} = ${esc(z.desc)}, places ${z.from}${z.to > z.from ? `–${z.to}` : ''}</span>`).join('')}</div>`;
+    }
+    h += `<p class="note">${P.model.sims.toLocaleString('en-GB')} simulations of the remaining fixtures. Each team's attack and defence come from goals scored and conceded so far (pulled towards average early on), with home advantage. Zones follow the table notes, so they change if the league awards extra places.</p>`;
+    return h;
+  }
+
+  // ---------- Future-välilehti (NHL): varausvuoro, prospektit, ranking ----------
+  function futureTab(k) {
+    if (PLAYOFFS === undefined) loadOnce('playoffs', 'playoffs.json', j => { PLAYOFFS = j; });
+    if (DRAFT === undefined) loadOnce('draft', 'draft.json', j => { DRAFT = j; });
+    const P = projOf('nhl'), o = P?.odds?.find(x => x.key === k);
+    let h = '';
+    if (o) {
+      h += `<section class="sc-card"><h3>Draft position outlook</h3><p class="note" style="margin-top:0">Where the ${esc(o.short)} are likely to pick in the first round, from ${P.model.sims.toLocaleString('en-GB')} simulations of the season and the draft lottery.</p>`;
+      if (o.pk) {
+        const mx = Math.max(...o.pk, o.po);
+        h += `<div class="pkbars">${o.pk.map((v, i) => `<div><i style="height:${(v / mx * 100).toFixed(1)}%"></i><span>${i + 1}</span></div>`).join('')}<div class="po17"><i style="height:${(o.po / mx * 100).toFixed(1)}%"></i><span>17+</span></div></div>`;
+        const best = o.pk.map((v, i) => [v, i + 1]).sort((a, b) => b[0] - a[0]).slice(0, 3).sort((a, b) => a[1] - b[1]);
+        h += `<p style="font-size:14px;margin:8px 0 0">#1 pick <b>${pct1Txt(o.p1)}</b> · Top 3 <b>${pct1Txt(o.top3)}</b> · Playoffs, so pick 17 or later <b>${pctTxt(o.po)}</b><br>Most likely picks: ${best.map(([v, n]) => `${n}. (${pctTxt(v)})`).join(', ')}</p>`;
+      } else h += `<p style="font-size:14px">The ${esc(o.short)} make the playoffs in every simulation, so their pick lands at 17 or later.</p>`;
+      const lt = P.lottery?.find(x => x.key === k);
+      if (lt) h += `<p class="note">If the season ended today they would be lottery seed ${lt.seed}: ${pct1Txt(lt.first)} in the first draw, ${pct1Txt(lt.p1)} for the first pick in total.</p>`;
+      h += `</section>`;
+    }
+    const pros = DRAFT?.prospects?.[k];
+    if (pros?.length) {
+      const st = (p) => { const c = p.cur?.[0]; if (!c) return '<span class="muted">–</span>'; return `${esc(c.team)} <span class="muted">${esc(c.lg)}</span>`; };
+      const nums = (p) => { const c = p.cur || []; if (!c.length) return ''; if (p.pos === 'G') return `<b>${c[0].sv != null ? Number(c[0].sv).toFixed(3).replace(/^0/, '') : '–'}</b><div class="muted" style="font-size:12px">${c[0].gp ?? 0} GP${c[0].gaa != null ? `, ${Number(c[0].gaa).toFixed(2)}` : ''}</div>`; const s2 = c.reduce((a, x) => ({ gp: a.gp + (x.gp || 0), g: a.g + (x.g || 0), a: a.a + (x.a || 0), pts: a.pts + (x.pts || 0) }), { gp: 0, g: 0, a: 0, pts: 0 }); return `<b>${s2.pts} pts</b><div class="muted" style="font-size:12px">${s2.gp} GP, ${s2.g}+${s2.a}</div>`; };
+      h += `<section class="sc-card"><h3>Prospects</h3><p class="note" style="margin-top:0">Players in the organisation outside the NHL roster, with their current club and this season's regular-season numbers (all leagues added together).</p><table class="mt"><thead><tr><th class="tl">Player</th><th>Season</th></tr></thead><tbody>${pros.map(p => `<tr><td class="tl"><b>${esc(p.name)}</b><div class="muted" style="font-size:12px">${esc([p.pos, p.age ? `${p.age} y` : '', p.nat, p.draft ? `#${p.draft.o} in ${p.draft.y}` : ''].filter(Boolean).join(' · '))}</div><div style="font-size:13px">${st(p)}</div></td><td style="white-space:nowrap;vertical-align:top">${nums(p)}</td></tr>`).join('')}</tbody></table></section>`;
+    }
+    const R = DRAFT?.rankings;
+    if (R?.cats?.length) {
+      const cur = R.cats.find(c => String(c.cat) === String(S.dcat)) || R.cats[0];
+      h += `<section class="sc-card"><h3>${esc(R.year || '')} draft: Central Scouting</h3><div class="chips" role="group" aria-label="Ranking list">${R.cats.map(c => `<button class="chip" data-act="set" data-k="dcat" data-v="${c.cat}" aria-pressed="${c === cur}">${esc(c.name)}</button>`).join('')}</div>
+        <table class="mt"><thead><tr><th>#</th><th class="tl">Player</th><th class="tl">Club</th></tr></thead><tbody>${cur.rows.slice(0, 32).map((r, i) => `<tr><td class="rk">${r.r ?? '–'}</td><td class="tl"><b>${esc(r.name)}</b><div class="muted" style="font-size:12px">${esc([r.pos, r.nat].filter(Boolean).join(' · '))}</div></td><td class="tl" style="font-size:13px">${esc(r.club)} <span class="muted">${esc(r.lg)}</span></td></tr>`).join('')}</tbody></table>
+        <p class="note">NHL Central Scouting publishes a midterm list in January and the final one in April. Until then the list can be a players-to-watch list without ranks.</p></section>`;
+    } else if (DRAFT !== undefined) h += `<p class="note">NHL Central Scouting has not published its rankings for the next draft yet.</p>`;
+    return h || '<p class="empty">Loading…</p>';
+  }
+
+  // ---------- siirrot ----------
+  function movesBlock(k) {
+    if (!k.startsWith('h_')) return '';
+    if (MOVES === undefined) { loadOnce('moves', 'moves.json', j => { MOVES = j; }); return ''; }
+    const L = MOVES?.teams?.[k]; if (!L?.length) return '';
+    return `<div class="daylabel"><span>Transactions</span></div><div class="sc-card" style="margin-top:6px;padding:4px 14px">${L.slice(0, 8).map(([d, t]) => `<div class="mv"><span class="muted">${esc(d ? new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '')}</span><span>${esc(t)}</span></div>`).join('')}</div>`;
+  }
+
+  // ---------- joukkuevertailu ----------
+  function openCompare(a, b) { nav(`#c/${encodeURIComponent(a)}/${encodeURIComponent(b || '')}`); }
+  function leagueTeams(lg) {
+    if (lg === 'nhl') return (DATA.hockey?.nhl?.standings || []).map(r => ({ key: `h_${slugify(r.name)}`, name: r.name, short: r.short || r.name, row: r }));
+    if (lg === 'liiga') return (DATA.hockey?.liiga?.standings || []).map(r => ({ key: `l_${slugify(r.team.name)}`, name: r.team.name, short: r.team.name, row: r }));
+    return (DATA.football?.leagues?.[lg]?.standings || []).flatMap(g => g.rows).map(r => ({ key: `f_${r.team.id}`, name: r.team.name, short: r.team.short || r.team.name, row: r, logo: r.team.logo }));
+  }
+  function labTeam(lg, name) {
+    const src = lg === 'nhl' || lg === 'liiga' ? LABH : LABF; if (!src?.leagues) return null;
+    const lgs = lg === 'nhl' ? src.leagues.filter(l => l.key === 'NHL') : lg === 'liiga' ? src.leagues.filter(l => l.key === 'Liiga') : src.leagues;
+    const n = slugify(name);
+    for (const L of lgs) { const t = L.teams.find(t => slugify(t.title) === n) || L.teams.find(t => { const s = slugify(t.title); return s.length > 4 && (n.includes(s) || s.includes(n)); }); if (t) return { t, axes: src.axes }; }
+    return null;
+  }
+  function renderCompare(a, b) {
+    sheetTtl.textContent = 'Compare';
+    const lg = lgOfKey(a);
+    if (!lg) { sheetBody.innerHTML = '<p class="empty">Comparison works for league teams.</p>'; return; }
+    const teams = leagueTeams(lg);
+    const A = teams.find(t => t.key === a), B = teams.find(t => t.key === b);
+    if (!A) { sheetBody.innerHTML = '<p class="empty">Team not found in the current table.</p>'; return; }
+    let h = `<section class="sc-card"><h3>${esc(A.short)} vs …</h3><select class="q" data-act="cmp-pick" aria-label="Pick a team to compare with"><option value="">Pick a team</option>${teams.filter(t => t.key !== a).map(t => `<option value="${esc(t.key)}"${t.key === b ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select></section>`;
+    if (!B) { sheetBody.innerHTML = h; return; }
+    if (PLAYOFFS === undefined) loadOnce('playoffs', 'playoffs.json', j => { PLAYOFFS = j; });
+    const hockey = lg === 'nhl' || lg === 'liiga';
+    if (hockey && LABH === undefined) loadOnce('labh', 'lab/hockey.json', j => { LABH = j; });
+    if (!hockey && LABF === undefined) loadOnce('labf', 'lab/data.json', j => { LABF = j; });
+    needTeam(a); needTeam(b);
+    h += `<section class="sc-card" style="text-align:center"><div class="mhead"><button class="tlink tm" data-act="team" data-v="${esc(a)}">${badge({ name: A.name, short: A.short, abbr: A.row.abbr, logo: A.logo })}<span>${esc(A.short)}</span></button><div class="score pre">vs</div><button class="tlink tm" data-act="team" data-v="${esc(b)}">${badge({ name: B.name, short: B.short, abbr: B.row.abbr, logo: B.logo })}<span>${esc(B.short)}</span></button></div></section>`;
+    const pa = winProb(lg, a, b), pb = winProb(lg, b, a);
+    if (pa && pb) h += `<section class="sc-card"><h3>If they met</h3><div class="daylabel" style="margin-top:0"><span>${esc(A.short)} at home</span></div>${probBar(pa, A.short, B.short)}<div class="daylabel"><span>${esc(B.short)} at home</span></div>${probBar({ h: pb.a, d: pb.d, a: pb.h }, A.short, B.short)}</section>`;
+    const ra = A.row, rb = B.row, gp = (r) => r.gp || 1;
+    const rows = [['Points', ra.pts, rb.pts, ''], ['Points per game', +(ra.pts / gp(ra)).toFixed(2), +(rb.pts / gp(rb)).toFixed(2), 'dec'], ['Goals for per game', +(ra.gf / gp(ra)).toFixed(2), +(rb.gf / gp(rb)).toFixed(2), 'dec'], ['Goals against per game', +(ra.ga / gp(ra)).toFixed(2), +(rb.ga / gp(rb)).toFixed(2), 'dec']];
+    if (lg === 'nhl' && ra.home && rb.home) rows.push(['Home points', ra.home[0] * 2 + ra.home[2], rb.home[0] * 2 + rb.home[2], ''], ['Road points', ra.road[0] * 2 + ra.road[2], rb.road[0] * 2 + rb.road[2], '']);
+    if (lg === 'liiga') rows.push(['Home wins', ra.hw ?? 0, rb.hw ?? 0, ''], ['Away wins', ra.aw ?? 0, rb.aw ?? 0, '']);
+    h += `<section class="sc-card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>This season</h3><span class="legend" style="margin:0"><span><i style="background:var(--rink)"></i>${esc(A.short)}</span><span><i style="background:var(--otl)"></i>${esc(B.short)}</span></span></div>${statBars(rows)}<p class="note" style="margin-top:6px">Goals against: lower is better.</p></section>`;
+    const la = labTeam(lg, A.name), lb = labTeam(lg, B.name);
+    if (la && lb) {
+      const ax = (la.axes || []).filter(x => la.t.p?.[x[0]] != null && lb.t.p?.[x[0]] != null);
+      h += `<section class="sc-card"><h3>Deep data</h3><p class="note" style="margin-top:0">Percentile in the league (100 = best) from the Lab.</p>${statBars(ax.map(x => [x[1], la.t.p[x[0]], lb.t.p[x[0]], '']))}
+        ${la.t.read ? `<p style="font-size:14px;margin:10px 0 4px"><b>${esc(A.short)}:</b> ${esc(la.t.style || '')}. ${esc(la.t.read)}</p>` : ''}${lb.t.read ? `<p style="font-size:14px;margin:4px 0"><b>${esc(B.short)}:</b> ${esc(lb.t.style || '')}. ${esc(lb.t.read)}</p>` : ''}</section>`;
+    }
+    const TA = TEAMS[a];
+    if (TA?.games) {
+      const h2h = TA.games.map(liveVersion).filter(g => g.s === 'post' && (tKey(g.lg, g.home) === b || tKey(g.lg, g.away) === b));
+      const fut = TA.games.filter(g => g.s === 'pre' && (tKey(g.lg, g.home) === b || tKey(g.lg, g.away) === b));
+      if (h2h.length || fut.length) h += `<section class="sc-card"><h3>Head to head this season</h3>${h2h.length ? `<div class="games">${h2h.map(g => gameRow({ ...g, comp: LG_SHORT(g.lg) }, { comp: true, date: true })).join('')}</div>` : '<p class="note">No meetings yet.</p>'}${fut.length ? `<div class="daylabel"><span>Still to come</span></div><div class="games">${fut.slice(0, 3).map(g => gameRow({ ...g, comp: LG_SHORT(g.lg) }, { comp: true, date: true })).join('')}</div>` : ''}</section>`;
+    }
+    const pj = projOf(lg);
+    const oa = pj?.odds?.find(x => x.key === a) || pj?.groups?.flatMap(g => g.odds).find(x => x.key === a), ob = pj?.odds?.find(x => x.key === b) || pj?.groups?.flatMap(g => g.odds).find(x => x.key === b);
+    if (oa && ob) h += `<section class="sc-card"><h3>Season outlook</h3>${statBars([['Projected points', oa.proj, ob.proj, ''], ...(lg === 'nhl' ? [['Playoff odds %', Math.round(oa.po * 100), Math.round(ob.po * 100), '']] : lg === 'liiga' ? [['Top 4 %', Math.round(oa.top * 100), Math.round(ob.top * 100), ''], ['Top 12 %', Math.round(oa.po * 100), Math.round(ob.po * 100), '']] : [['Title %', Math.round(oa.first * 100), Math.round(ob.first * 100), '']])])}</section>`;
+    sheetBody.innerHTML = h;
+  }
+
   // ---------- search ----------
   function openSearch() { nav('#s'); }
   function renderSearch() {
@@ -1211,7 +1505,7 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
     stampEl.textContent = `Updated ${ago(DATA.generatedAt)}`;
     ({ today: renderToday, hockey: renderHockey, football: renderFootball, news: renderNews, deep: renderDeep }[S.tab] || renderToday)();
     groupBlocks();
-    if (!sheet.hidden && sheetMode === 'team') renderTeam(sheetKey);
+    rerenderSheet();
     view.querySelectorAll('.chips').forEach(c => { const a = c.querySelector('[aria-pressed="true"]'); if (a) c.scrollLeft = Math.max(0, a.offsetLeft - c.offsetLeft - (c.clientWidth - a.offsetWidth) / 2); });
   }
 
@@ -1245,10 +1539,15 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
     else if (act === 'team') { e.stopPropagation(); openTeam(b.dataset.v); }
     else if (act === 'player') { e.stopPropagation(); openPlayer(b.dataset.t, b.dataset.v); }
     else if (act === 'search') { openSearch(); }
+    else if (act === 'compare') { e.stopPropagation(); openCompare(b.dataset.a, b.dataset.b || ''); }
     else if (act === 'go') { S.tab = b.dataset.tab; if (b.dataset.k) S[b.dataset.k] = b.dataset.v; save(); render(); window.scrollTo(0, 0); }
   });
 
   refreshBtn.addEventListener('click', () => load(true));
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.matches?.('[data-act="cmp-pick"]') && sheetKey) { const a = sheetKey.split('|')[0]; const b = t.value; sheetKey = `${a}|${b}`; history.replaceState({ rp: 1 }, '', `#c/${encodeURIComponent(a)}/${encodeURIComponent(b)}`); renderCompare(a, b); }
+  });
 
   // ---------- loading ----------
   async function load(manual) {
