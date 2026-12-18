@@ -17,7 +17,6 @@ const ESPN = 'https://site.api.espn.com/apis/site/v2/sports';
 const NHLW = 'https://api-web.nhle.com/v1';
 const LIIGA = 'https://liiga.fi/api/v2';
 const HOUR = 3600000;
-export const NTFY_TOPIC = process.env.NTFY_TOPIC || 'rinkpitch-6v1xr67pr9av';
 
 const num = (v) => { if (v == null || v === '') return null; if (typeof v === 'object') return num(v.value ?? v.displayValue); const n = typeof v === 'number' ? v : parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : null; };
 const txt = (v) => (v == null ? '' : typeof v === 'object' ? (v.default ?? '') : String(v));
@@ -227,37 +226,14 @@ async function nhlMoves(fetchJSON, standings) {
   return out;
 }
 
-// ---------- maali-ilmoitukset (ntfy) ----------
-export async function sendAlerts({ data, prevData, fetchFn }) {
-  if (!prevData?.favorites || process.env.NO_ALERTS) return 0;
-  let sent = 0;
-  const games = (d) => (d.favorites || []).flatMap(f => [f.last, f.next].filter(Boolean).map(g => ({ f, g })));
-  const prev = new Map(games(prevData).map(x => [`${x.g.lg}_${x.g.id}`, x.g]));
-  for (const { f, g } of games(data)) {
-    const p = prev.get(`${g.lg}_${g.id}`); if (!p) continue;
-    const line = `${g.home.short || g.home.name} ${g.home.score ?? 0}–${g.away.score ?? 0} ${g.away.short || g.away.name}`;
-    let title = null, tags = 'sports';
-    if (p.s === 'pre' && g.s === 'in') { title = `${f.short}: game on`; tags = 'stopwatch'; }
-    else if (g.s === 'in' && ((g.home.score ?? 0) !== (p.home.score ?? 0) || (g.away.score ?? 0) !== (p.away.score ?? 0))) {
-      const ids = (f.ids || []).map(String), meHome = ids.includes(String(g.home.abbr)) || ids.includes(String(g.home.id)) || (!ids.includes(String(g.away.abbr)) && !ids.includes(String(g.away.id)) && (g.home.name || '').includes(f.short.split(' ').pop()));
-      const usUp = meHome ? (g.home.score ?? 0) > (p.home.score ?? 0) : (g.away.score ?? 0) > (p.away.score ?? 0);
-      title = usUp ? `${f.short} score!` : `Goal against ${f.short}`; tags = usUp ? 'tada' : 'warning';
-    } else if (p.s !== 'post' && g.s === 'post') { title = `${f.short}: final`; tags = 'checkered_flag'; }
-    if (!title) continue;
-    try { await fetchFn(`https://ntfy.sh/${NTFY_TOPIC}`, { method: 'POST', body: line, headers: { Title: title, Tags: tags, Priority: tags === 'tada' ? '4' : '3' } }); sent++; } catch { /* ei haittaa */ }
-  }
-  return sent;
-}
-
 // ---------- pääfunktio ----------
-export async function buildExtras({ data, outDir, fetchJSON, now = new Date(), fetchFn = fetch, schedGames = [], liigaAll = [] }) {
+export async function buildExtras({ data, outDir, fetchJSON, now = new Date(), schedGames = [], liigaAll = [] }) {
   const site = siteBase();
   const log = [];
   await mkdir(`${outDir}/rosters`, { recursive: true });
-  let bundle = null, prevData = null;
+  let bundle = null;
   if (site) {
     try { bundle = await fetchJSON(`${site}/rosters/bundle.json`); } catch { bundle = null; }
-    try { prevData = await fetchJSON(`${site}/data.json`); } catch { prevData = null; }
   }
   const fresh = bundle?.gen && now - new Date(bundle.gen) < 12 * HOUR && !process.env.FORCE_ROSTERS;
   let rosters = fresh ? bundle.rosters : {};
@@ -400,8 +376,5 @@ export async function buildExtras({ data, outDir, fetchJSON, now = new Date(), f
   for (const [k, R] of Object.entries(rosters)) for (const p of R.players) players.push([p.id, p.name, k, p.pos || p.g, R.lg === 'nhl' ? 'NHL' : R.lg === 'liiga' ? 'Liiga' : data.football?.leagues?.[R.lg]?.short || R.lg]);
   await writeFile(`${outDir}/search.json`, JSON.stringify({ teams: [...teams.values()], players }));
 
-  // ilmoitukset
-  const alerts = await sendAlerts({ data, prevData, fetchFn });
-  log.push(`alerts sent ${alerts}`);
   return log.join(', ');
 }
