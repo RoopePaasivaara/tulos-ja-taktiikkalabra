@@ -2,7 +2,7 @@ name: Update data and publish
 
 on:
   schedule:
-    - cron: "*/15 * * * *"   # noin 15 min välein (GitHub voi viivästyttää ajoja)
+    - cron: "*/10 * * * *"   # herää 10 min välein; gate-vaihe päättää, päivitetäänkö (pelien aikana aina, muuten 2 h välein, yöllä 01–06 ei)
   workflow_dispatch:          # "Run workflow" -nappi Actions-välilehdellä
     inputs:
       force_lab:
@@ -22,7 +22,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          sparse-checkout: scripts/should-run.mjs
+          sparse-checkout-cone-mode: false
+      - name: Decide whether to update now
+        id: gate
+        run: node scripts/should-run.mjs
+
   build:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
