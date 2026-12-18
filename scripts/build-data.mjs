@@ -7,7 +7,7 @@ import { writeFile } from 'node:fs/promises';
 import { FOOTBALL_LEAGUES, FAVORITES, FEEDS, ESPN_NEWS, KEYWORDS, LIIGA_GAMES } from './config.mjs';
 import { buildGameDetails } from './game-details.mjs';
 import { fetchSchedule, scheduleGames, writeSchedule } from './schedule-days.mjs';
-import { buildExtras } from './extras.mjs';
+import { buildExtras, nhlRoster } from './extras.mjs';
 let SCHED = null; // päiväkohtaiset tulokset (ESPN ei enää hyväksy päivämääräväliä)
 
 const OUT = process.argv[2] || 'data.json';
@@ -384,8 +384,34 @@ async function buildNhl() {
   out.finns = {
     skaters: (sk?.data || []).map(p => ({ name: p.skaterFullName, team: p.teamAbbrevs, pos: p.positionCode, gp: p.gamesPlayed, g: p.goals, a: p.assists, p: p.points, pm: p.plusMinus })),
     goalies: (gk?.data || []).map(p => ({ name: p.goalieFullName, team: p.teamAbbrevs, gp: p.gamesPlayed, w: p.wins, sv: round(p.savePct, 3), gaa: round(p.goalsAgainstAverage, 2), so: p.shutouts })),
+    src: 'stats',
   };
+  // Varareitti: jos tilastopalvelu ei vastaa tai palauttaa tyhjää, kootaan lista joukkueiden rostereista (syntymämaa FIN) ja joukkuetilastoista.
+  if (!out.finns.skaters.length || !out.finns.goalies.length) {
+    const fb = await track('NHL Finnish players (from rosters)', () => finnsFromRosters(out.standings.map(r => r.abbr)));
+    if (fb && !out.finns.skaters.length && fb.skaters.length) { out.finns.skaters = fb.skaters; out.finns.src = 'rosters'; }
+    if (fb && !out.finns.goalies.length && fb.goalies.length) out.finns.goalies = fb.goalies;
+  }
   return out;
+}
+async function finnsFromRosters(abbrs) {
+  const sk = [], gk = [];
+  let ok = 0;
+  await pool(abbrs, 6, async (abbr) => {
+    try {
+      const { players } = await nhlRoster(fetchJSON, abbr, NOW);
+      ok++;
+      for (const p of players) {
+        if (p.nat !== 'FIN' || !(p.gp > 0)) continue;
+        if (p.g === 'G') gk.push({ name: p.name, team: abbr, gp: p.gp, w: p.wins ?? 0, sv: p.svp != null ? round(p.svp, 3) : null, gaa: p.gaa != null ? round(p.gaa, 2) : null, so: p.so ?? 0 });
+        else sk.push({ name: p.name, team: abbr, pos: p.pos, gp: p.gp, g: p.goals ?? 0, a: p.ast ?? 0, p: p.pts ?? 0, pm: p.pm ?? 0 });
+      }
+    } catch { /* jatketaan */ }
+  });
+  if (!ok) throw new Error('no rosters');
+  sk.sort((a, b) => b.p - a.p || b.g - a.g || a.gp - b.gp);
+  gk.sort((a, b) => b.w - a.w || (b.sv ?? 0) - (a.sv ?? 0));
+  return { skaters: sk, goalies: gk, src: 'rosters' };
 }
 const streakVal = (s) => { if (!s) return 0; const n = parseInt(s.slice(1)) || 0; return s[0] === 'W' ? n : -n; };
 

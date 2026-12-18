@@ -62,7 +62,7 @@ function labAggregate(cache) {
 }
 
 // ---------- NHL ----------
-async function nhlRoster(fetchJSON, abbr, now) {
+export async function nhlRoster(fetchJSON, abbr, now) {
   const [ro, cs] = await Promise.all([fetchJSON(`${NHLW}/roster/${abbr}/current`), fetchJSON(`${NHLW}/club-stats/${abbr}/now`).catch(() => null)]);
   const sk = new Map((cs?.skaters || []).map(s => [s.playerId, s])), gk = new Map((cs?.goalies || []).map(s => [s.playerId, s]));
   const map = (p, grp) => {
