@@ -6,9 +6,9 @@ Mukana on myös **Rink & Pitch Lab** (`lab.html`): jalkapallon syvädata ja takt
 
 ## Miten se toimii
 
-1. GitHub Actions ajaa noin 15 minuutin välein skriptin `scripts/build-data.mjs`, joka hakee tulokset, sarjataulukot, tilastot ja uutiset (ESPN, NHL:n oma rajapinta, Liiga, The Athletic, BBC, Sky Sports, The Guardian, Yle, Iltalehti, Ilta-Sanomat ym.) ja laskee kuumimmat ja kylmimmät joukkueet sekä syvädatan nostot.
+1. GitHub Actions herää 10 minuutin välein. Ensin `scripts/should-run.mjs` päättää, päivitetäänkö: aina kun jokin peli on käynnissä tai alkamassa, muuten noin kahden tunnin välein, ja yöllä 01–06 Suomen aikaa ei lainkaan (Run workflow toimii aina). Päivitys ajaa skriptin `scripts/build-data.mjs`, joka hakee tulokset, sarjataulukot, tilastot ja uutiset (ESPN, NHL:n oma rajapinta, Liiga, The Athletic, BBC, Sky Sports, The Guardian, Yle, Iltalehti, Ilta-Sanomat ym.) ja laskee kuumimmat ja kylmimmät joukkueet sekä syvädatan nostot.
 2. Samassa ajossa `scripts/build-lab.mjs` päivittää Labin syvädatan, mutta vain jos edellinen haku on yli 6 tuntia vanha. Syvädata muuttuu vain otteluiden jälkeen, joten tiheämpi haku ei toisi mitään uutta.
-3. Samassa ajossa `scripts/extras.mjs` tekee joukkueiden kokoonpanot (rosterit), pelaajasivut, pistepörssit, haun, maalihälytykset, NHL:n siirrot (ESPN), draft-rankingin ja suosikin prospektit. `scripts/projections.mjs` simuloi loppukauden 10 000 kertaa oikealla otteluohjelmalla (NHL, Liiga ja sarjamuotoiset jalkapallosarjat): pudotuspeli- ja sijoitustodennäköisyydet, NHL:n draft-lotto ja joukkueiden voimaluvut, joista sovellus laskee otteluiden voittotodennäköisyydet. Pudotuspelikaaviot näkyvät vain keväällä, kun pudotuspelit ovat käynnissä. NHL-otteluihin tehdään laukauskartta ja xG-käyrä play-by-play-datasta (`scripts/game-details.mjs`, xG-malli Labista).
+3. Samassa ajossa `scripts/extras.mjs` tekee joukkueiden kokoonpanot (rosterit), pelaajasivut, pistepörssit, haun, NHL:n siirrot (ESPN), draft-rankingin ja suosikin prospektit. `scripts/projections.mjs` simuloi loppukauden 10 000 kertaa oikealla otteluohjelmalla (NHL, Liiga ja sarjamuotoiset jalkapallosarjat): pudotuspeli- ja sijoitustodennäköisyydet, NHL:n draft-lotto ja joukkueiden voimaluvut, joista sovellus laskee otteluiden voittotodennäköisyydet. Pudotuspelikaaviot näkyvät vain keväällä, kun pudotuspelit ovat käynnissä. NHL-otteluihin tehdään laukauskartta ja xG-käyrä play-by-play-datasta (`scripts/game-details.mjs`, xG-malli Labista).
 4. Kaikki julkaistaan GitHub Pagesiin. Puhelimessa sovellus lataa uusimman datan aina kun avaat sen.
 5. Koneella (yli 1024 pikselin levyinen ikkuna) sekä Rink & Pitch että Lab avautuvat työpöytäversiona: välilehdet ovat vasemmassa sivupalkissa ja sisältö kahdessa tai kolmessa palstassa. Yli 2000 pikselin näytöillä (esim. 2K) sisältö levenee koko ruudulle neljään palstaan ja teksti ja kaaviot suurenevat hieman. Puhelimessa näkymä pysyy mobiiliversiona.
 
@@ -20,7 +20,7 @@ Avaa Lab sovelluksen yläkulman **Lab**-napista tai suoraan osoitteesta `https:/
 - **Teams:** tyylikartta, joukkueiden sormenjäljet, lähimmät tyylivastineet viidestä sarjasta ja odotettujen pisteiden taulukko.
 - **Matches:** Unitedin otteluraportit: xG-kulku, laukauskartat ja pelitapamittarit.
 - **Players:** kahden pelaajan vertailu prosenttipisteinä, viimeistely ja pelaajaprofiilit. Pelaaja B valitaan oletuksena tilastollisesti lähimmäksi vastineeksi.
-- **Learn:** analyytikkokurssi kumpaankin lajiin (22 oppituntia neljällä tasolla: numeroiden lukeminen, pelin vaiheet tai rakenteet, taktiikka, analysointi ja kertominen). Jokaisessa oppitunnissa "Spot it live" -lista, "Say it like an analyst" -esimerkit ja visa. Työkalut: xG-laskuri (jääkiekossa Labin oikea malli), maalipaikkasimulaattori, animoidut taktiikkataulut, ottelumuistio, joka kirjoittaa raportin, ja sanastokortit. Watch along -kortti ennen ja jälkeen suosikin ottelun. Edistyminen tallentuu selaimeen.
+- **Learn:** analyytikkokurssi kumpaankin lajiin (22 oppituntia neljällä tasolla, tarkistettu valmennusliittojen ja analytiikkalähteiden aineistoja vasten). Jokaisessa oppitunnissa "Spot it live" -lista, "Say it like an analyst" -esimerkit, visa ja aiheen videot. Peruskurssin jälkeen avautuvat syventävät opinnot: kuusi aihetta per laji kolmen ammattilaisen silmin (valmentaja → scout → data-analyytikko), lähteet linkkeineen. Työkalut: xG-laskuri, maalipaikkasimulaattori, animoidut taktiikkataulut, ottelumuistio, videopankki (YouTube) ja sanastokortit. Edistyminen tallentuu selaimeen.
 
 Datalähteet:
 
@@ -46,16 +46,6 @@ Haluatko hakea syvädatan heti? **Actions → Update data and publish → Run wo
 8. Avaa osoite puhelimessa ja lisää se kotinäytölle:
    - **iPhone (Safari):** Jaa-painike → **Lisää Koti-valikkoon**
    - **Android (Chrome):** kolme pistettä → **Lisää aloitusnäyttöön**
-
-## Maalihälytykset puhelimeen
-
-Suosikkijoukkueiden (Blackhawks, Man United, LA Galaxy) pelin alku, maalit ja lopputulos lähtevät ilmaisen ntfy-palvelun kautta.
-
-1. Asenna puhelimeen **ntfy**-sovellus (App Store tai Google Play).
-2. Valitse **Subscribe to topic** ja kirjoita aiheeksi `rinkpitch-6v1xr67pr9av`. Palvelimeksi jää oletus ntfy.sh.
-3. Hälytykset tulevat päivitysajojen tahdissa, eli viive on yleensä 5–20 minuuttia. Reaaliaikaisia ne eivät ole.
-
-Aihe on julkinen kenelle tahansa, joka tietää sen nimen, mutta siinä liikkuu vain tulostietoja. Aiheen nimi on tiedostossa `scripts/extras.mjs` (rivi `NTFY_TOPIC`), jos haluat vaihtaa sen.
 
 ## Päivitys aiemmasta versiosta
 
@@ -85,3 +75,8 @@ Muokkaa tiedostoa suoraan GitHubissa (kynä-ikoni) ja tallenna. Muutos päivitty
 - Repo on julkinen, joten kuka tahansa osoitteen tietävä voi avata sivun. Siinä ei ole mitään henkilökohtaista tietoa suosikkijoukkueita lukuun ottamatta.
 - GitHub voi viivästyttää ajastettuja ajoja ruuhka-aikoina, joten päivitysväli vaihtelee käytännössä 15-30 minuutin välillä.
 - `keepalive.yml` tekee kerran kuussa pienen commitin, koska GitHub pysäyttää ajastetut ajot 60 päivän hiljaisuuden jälkeen.
+
+
+## Värit ja livetulos
+
+Sovellus ja Lab vaihtavat värimaailmaa lajin mukaan (jääkiekko jäänsininen, jalkapallo vihertävä) ja seuraavat puhelimen tummaa tai vaaleaa tilaa. Kun peli on käynnissä ja sovellus on auki, tulos haetaan suoraan selaimessa ESPN:ltä ja Liigalta noin 45 sekunnin välein.

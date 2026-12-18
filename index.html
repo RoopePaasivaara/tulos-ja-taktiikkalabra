@@ -57,6 +57,13 @@
   --live: #FF4D5E; --hot: #F2913A; --cold: #57B1E6; --win: #3DBB7A; --otw: #7FC9A0; --draw: #7D8C99; --otl: #E9B24A; --loss: #F0675C;
   --rink: #6EA8E8; --pitch: #4FBF84; --focus: #6EA8E8;
 }
+/* Lajin mukainen värimaailma: jalkapallo vihertävä, jääkiekko jäänsininen (oletus) */
+:root[data-sport="football"] { --ice: #E8F1EA; --board: #FFFFFF; --board-2: #F2F7F3; --ink: #10261A; --muted: #566A5D; --line: #D2E1D6; --focus: #1D7A4A; }
+@media (prefers-color-scheme: dark) {
+  :root[data-sport="football"]:not([data-theme="light"]) { --ice: #0A1812; --board: #11211A; --board-2: #172C22; --ink: #E6F0EA; --muted: #95AB9E; --line: #22392D; --focus: #4FBF84; }
+}
+:root[data-theme="dark"][data-sport="football"] { --ice: #0A1812; --board: #11211A; --board-2: #172C22; --ink: #E6F0EA; --muted: #95AB9E; --line: #22392D; --focus: #4FBF84; }
+body { transition: background-color .35s ease, color .35s ease; }
 *, *::before, *::after { box-sizing: inherit; }
 html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 64px); -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--ice); color: var(--ink); font: 16px/1.45 var(--body); -webkit-font-smoothing: antialiased; }
@@ -826,7 +833,24 @@ select.q { width: 100%; }
     if (navDepth > 0) history.back();
     else { history.replaceState(null, '', location.pathname + location.search); routeHash(); }
   }
-  function routeHash() {
+  const THEME_ICE = { hockey: ['#EAF0F4', '#0B1823'], football: ['#E8F1EA', '#0A1812'] };
+  function setSportTheme(sp) {
+    const root = document.documentElement;
+    if (sp === 'football') root.dataset.sport = 'football'; else if (sp === 'hockey') root.dataset.sport = 'hockey'; else delete root.dataset.sport;
+    const c = THEME_ICE[sp === 'football' ? 'football' : 'hockey'];
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = /dark/.test(m.media) ? c[1] : c[0]; });
+  }
+  function themeNow() {
+    if (!sheet.hidden && sheetKey) {
+      if (sheetMode === 'game') { const lg = sheetKey.slice(0, sheetKey.indexOf('_')); return lg === 'nhl' || lg === 'liiga' ? 'hockey' : 'football'; }
+      const k = sheetMode === 'compare' ? sheetKey.split('|')[0] : sheetMode === 'player' ? (location.hash.match(/^#p\/([^/]+)/)?.[1] || '') : sheetKey;
+      if (/^f_/.test(k)) return 'football'; if (/^[hl]_/.test(k)) return 'hockey';
+    }
+    return S.tab === 'football' ? 'football' : S.tab === 'hockey' ? 'hockey' : null;
+  }
+  function applyTheme() { setSportTheme(themeNow()); }
+  function routeHash() { routeHashInner(); applyTheme(); }
+  function routeHashInner() {
     const cm = location.hash.match(/^#c\/([^/]+)\/([^/]*)$/), g = location.hash.match(/^#g\/([^/]+)\/(.+)$/), t = location.hash.match(/^#t\/(.+)$/), pl = location.hash.match(/^#p\/([^/]+)\/(.+)$/), sr = location.hash === '#s';
     if (!DATA || (!g && !t && !pl && !sr && !cm)) { if (!sheet.hidden) { sheet.hidden = true; document.body.style.overflow = ''; sheetKey = null; sheetMode = null; sheetReq++; } return; }
     sheet.hidden = false; document.body.style.overflow = 'hidden';
@@ -916,9 +940,13 @@ select.q { width: 100%; }
     const g = d ? { ...g0, ...d, home: { ...(g0?.home || {}), ...d.home, logo: d.home.logo || g0?.home?.logo }, away: { ...(g0?.away || {}), ...d.away, logo: d.away.logo || g0?.away?.logo }, s: d.state || g0?.s, t: d.t || g0?.t } : g0;
     sheetTtl.textContent = LG_NAME(lg);
     if (!g) { sheetBody.innerHTML = '<p class="empty">This game is not in the current data any more.</p>'; return; }
+    // fresher live score fetched in the browser wins over the detail file
+    const lv = LIVE[`${lg}_${id}`];
+    let liveSt = null;
+    if (lv && lv.at > (Date.parse(d?.gen) || 0) && (RANK[g.s || g.state] ?? 0) <= (RANK[lv.s] ?? 0)) { g.s = lv.s; g.state = lv.s; g.home = { ...g.home, score: lv.hs }; g.away = { ...g.away, score: lv.as }; liveSt = lv.d || null; }
     const st = g.s || g.state;
     const played = st === 'post' || st === 'in';
-    const statusTxt = st === 'in' ? (d?.status || liveText(g)) : st === 'post' ? (d?.status || g.d || 'Final') : st === 'off' ? 'Postponed' : fmtWhen(g.t);
+    const statusTxt = st === 'in' ? (liveSt || d?.status || liveText(g)) : st === 'post' ? (liveSt || d?.status || g.d || 'Final') : st === 'off' ? 'Postponed' : fmtWhen(g.t);
     let h = `<section class="sc-card"><div class="mhead">
       <button class="tlink tm" data-act="team" data-v="${esc(tKey(lg, g.home))}">${badge(g.home)}<span>${esc(g.home.short || g.home.name)}</span></button>
       <div><div class="score${played ? '' : ' pre'}">${played ? `${esc(g.home.score ?? '–')}–${esc(g.away.score ?? '–')}` : 'vs'}</div><div class="mstat${st === 'in' ? ' live' : ''}">${esc(statusTxt)}</div></div>
@@ -1500,6 +1528,8 @@ select.q { width: 100%; }
 
   // ---------- render + events ----------
   function render() {
+    applyLive();
+    applyTheme();
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.v === S.tab ? 'page' : 'false'));
     if (!DATA) { view.innerHTML = '<p class="empty">Loading the latest scores…</p>'; return; }
     stampEl.textContent = `Updated ${ago(DATA.generatedAt)}`;
@@ -1573,47 +1603,81 @@ select.q { width: 100%; }
     scheduleLive();
   }
 
-  // ---------- live scores (browser fetch straight from ESPN, if it allows it) ----------
+  // ---------- live scores (browser fetch straight from ESPN and Liiga while games are on) ----------
+  // Fresh results are kept in LIVE and laid over every copy of the game (data.json, day files, team pages),
+  // so a slightly older data.json from the 10-minute build does not roll the score back.
+  const LIVE = {};
+  let liigaLiveOff = false, liveFails = 0;
+  const RANK = { pre: 0, in: 1, post: 2, off: 2 };
+  function patchGame(g, gen) {
+    const p = LIVE[`${g.lg}_${g.id}`]; if (!p || p.at <= gen) return;
+    if ((RANK[g.s] ?? 0) > (RANK[p.s] ?? 0)) return; // never move a game backwards
+    g.s = p.s; g.d = p.d; g.done = p.done;
+    if (g.home) g.home.score = p.hs; if (g.away) g.away.score = p.as;
+  }
+  function walkGames(o, fn, depth = 0) {
+    if (!o || typeof o !== 'object' || depth > 7) return;
+    if (Array.isArray(o)) { for (const x of o) walkGames(x, fn, depth + 1); return; }
+    if (o.lg && o.id != null && o.home && o.away) { fn(o); return; }
+    for (const k in o) { const v = o[k]; if (v && typeof v === 'object') walkGames(v, fn, depth + 1); }
+  }
+  function applyLive() {
+    if (!Object.keys(LIVE).length || !DATA) return;
+    const gen = Date.parse(DATA.generatedAt) || 0;
+    const fn = (g) => patchGame(g, gen);
+    walkGames(DATA, fn); walkGames(DAYS, fn); walkGames(TEAMS, fn);
+  }
   function liveTargets() {
     if (!DATA) return [];
-    const now = Date.now(), near = (g) => g.s === 'in' || (g.s === 'pre' && Math.abs(new Date(g.t) - now) < 20 * 60000);
-    const t = [];
-    if ((DATA.hockey?.nhl?.games || []).some(near)) t.push({ path: 'hockey/nhl', apply: (gs) => merge(DATA.hockey.nhl.games, gs) });
-    for (const [k, L] of Object.entries(DATA.football?.leagues || {})) if ((L.games || []).some(near)) t.push({ path: `soccer/${k}`, apply: (gs) => merge(L.games, gs) });
-    return t;
-  }
-  function merge(list, fresh) {
-    let changed = false;
-    for (const f of fresh) {
-      const g = list.find(x => x.id === f.id);
-      if (!g) continue;
-      if (g.s !== f.s || g.home.score !== f.home.score || g.away.score !== f.away.score || g.d !== f.d) { Object.assign(g, { s: f.s, d: f.d, done: f.done }); g.home.score = f.home.score; g.away.score = f.away.score; changed = true; }
-    }
-    return changed;
+    const now = Date.now(), seen = new Set(), out = [];
+    const near = (g) => g.s === 'in' || (g.s === 'pre' && new Date(g.t) - now < 20 * 60000 && now - new Date(g.t) < 4 * 3600000);
+    const add = (g) => { const k = `${g.lg}_${g.id}`; if (!seen.has(k) && near(g)) { seen.add(k); out.push(g); } };
+    walkGames(DATA, add); walkGames(DAYS[localKey(now)], add);
+    return out;
   }
   function normEspn(ev) {
     const c = ev.competitions?.[0] || {}, st = (c.status || ev.status || {}).type || {}, cs = c.competitors || [];
-    const side = (ha) => { const x = cs.find(t => t.homeAway === ha) || {}; const v = x.score; const n = v == null || v === '' ? null : Number(typeof v === 'object' ? v.value : v); return { score: Number.isFinite(n) ? n : null }; };
-    return { id: String(ev.id), s: st.state || 'pre', done: !!st.completed, d: st.shortDetail || '', home: side('home'), away: side('away') };
+    const side = (ha) => { const x = cs.find(t => t.homeAway === ha) || {}; const v = x.score; const n = v == null || v === '' ? null : Number(typeof v === 'object' ? v.value : v); return Number.isFinite(n) ? n : null; };
+    return { id: String(ev.id), s: st.state || 'pre', done: !!st.completed, d: st.shortDetail || '', hs: side('home'), as: side('away') };
+  }
+  function setLive(k, f) {
+    const p = LIVE[k];
+    if (p && p.s === f.s && p.hs === f.hs && p.as === f.as && p.d === f.d) { p.at = Date.now(); return false; }
+    LIVE[k] = { ...f, at: Date.now() }; return true;
   }
   async function pollLive() {
     const targets = liveTargets();
-    if (!targets.length || liveOff || document.hidden) return scheduleLive();
+    if (!targets.length || document.hidden) return scheduleLive();
     let changed = false;
-    for (const tg of targets) {
+    const espnLgs = [...new Set(targets.filter(g => g.lg !== 'liiga').map(g => g.lg))];
+    if (!liveOff) for (const lg of espnLgs) {
       try {
-        const r = await fetch(`${ESPN}/${tg.path}/scoreboard`, { cache: 'no-store' });
+        const r = await fetch(`${ESPN}/${lg === 'nhl' ? 'hockey/nhl' : `soccer/${lg}`}/scoreboard`, { cache: 'no-store' });
         if (!r.ok) continue;
         const j = await r.json();
-        if (tg.apply((j.events || []).map(normEspn))) changed = true;
-      } catch { liveOff = true; break; } // browser blocked the request, rely on the 15 min updates
+        const want = new Set(targets.filter(g => g.lg === lg).map(g => String(g.id)));
+        for (const ev of j.events || []) { const f = normEspn(ev); if (want.has(f.id) && setLive(`${lg}_${f.id}`, f)) changed = true; }
+        liveFails = 0;
+      } catch { if (++liveFails >= 4) { liveOff = true; break; } } // repeated failures: the browser blocks it, rely on the scheduled updates
     }
-    if (changed) render();
+    const season = DATA.hockey?.liiga?.season;
+    if (!liigaLiveOff && season) for (const g of targets.filter(x => x.lg === 'liiga')) {
+      try {
+        const r = await fetch(`https://liiga.fi/api/v2/games/${season}/${String(g.id).replace(/^L/, '')}`, { cache: 'no-store' });
+        if (!r.ok) continue;
+        const j = await r.json(), x = j.game || j;
+        const ended = x.ended === true || /ENDED/i.test(String(x.finishedType || '')), started = x.started === true;
+        const sec = Number(x.gameTime) || 0, per = Math.min(4, Math.floor(sec / 1200) + 1);
+        const d = ended ? 'Final' : started ? (sec ? `${per > 3 ? 'OT' : `P${per}`} ${String(Math.floor((sec % 1200) / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}` : 'Live') : '';
+        if (setLive(`liiga_${g.id}`, { s: ended ? 'post' : started ? 'in' : 'pre', done: ended, d, hs: Number.isFinite(+x.homeTeam?.goals) ? +x.homeTeam.goals : null, as: Number.isFinite(+x.awayTeam?.goals) ? +x.awayTeam.goals : null })) changed = true;
+      } catch { liigaLiveOff = true; break; }
+    }
+    if (changed) { applyLive(); render(); if (!sheet.hidden && sheetMode === 'game') rerenderSheet(); }
     scheduleLive();
   }
   function scheduleLive() {
     clearTimeout(liveTimer);
-    liveTimer = setTimeout(pollLive, liveTargets().length ? 60000 : 5 * 60000);
+    liveTimer = setTimeout(pollLive, liveTargets().length ? 45000 : 5 * 60000);
   }
 
   // refresh data.json every 5 minutes while open, and when the app comes back to the foreground
