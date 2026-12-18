@@ -685,6 +685,7 @@ select.q { width: 100%; }
     let h = `<h2>Suomalaiset NHL:ssä <small>${F.skaters.length} skaters</small></h2><div class="tbl-wrap"><table><thead><tr><th>#</th><th class="tl">Player</th><th class="tl">Team</th><th>GP</th><th>G</th><th>A</th><th>P</th><th class="hide-sm">+/-</th></tr></thead><tbody>`;
     F.skaters.forEach((p, i) => { h += `<tr><td class="rk">${i + 1}</td><td class="tl">${esc(p.name)} <span class="muted">${esc(p.pos)}</span></td><td class="tl muted">${esc(p.team)}</td><td>${esc(p.gp)}</td><td>${esc(p.g)}</td><td>${esc(p.a)}</td><td class="pts">${esc(p.p)}</td><td class="hide-sm">${p.pm > 0 ? '+' : ''}${esc(p.pm)}</td></tr>`; });
     h += `</tbody></table></div>`;
+    if (F.src === 'rosters') h += `<p class="muted" style="font-size:12px;margin:6px 2px 0">Compiled from team rosters (born in Finland) because the NHL stats service did not answer. A player traded this season shows only his current team's numbers.</p>`;
     if (F.goalies?.length) {
       h += `<h2>Maalivahdit <small>Goalies</small></h2><div class="tbl-wrap"><table><thead><tr><th>#</th><th class="tl">Goalie</th><th class="tl">Team</th><th>GP</th><th>W</th><th>SV%</th><th>GAA</th><th class="hide-sm">SO</th></tr></thead><tbody>`;
       F.goalies.forEach((p, i) => { h += `<tr><td class="rk">${i + 1}</td><td class="tl">${esc(p.name)}</td><td class="tl muted">${esc(p.team)}</td><td>${esc(p.gp)}</td><td>${esc(p.w)}</td><td class="pts">${p.sv != null ? esc(Number(p.sv).toFixed(3).replace(/^0/, '')) : ''}</td><td>${esc(p.gaa)}</td><td class="hide-sm">${esc(p.so)}</td></tr>`; });
