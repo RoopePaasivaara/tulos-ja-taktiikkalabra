@@ -335,6 +335,11 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
 .q { width: 100%; font: 500 17px var(--sans, inherit); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--board-2); color: var(--ink); }
 .pitch { width: 100%; max-width: 420px; display: block; margin: 0 auto; }
 :root { --grass: #2E7D4F; --grass-line: rgba(255,255,255,.55); }
+.kitbtn { border: 0; background: none; color: var(--ink); font: inherit; padding: 4px 2px; cursor: pointer; text-align: left; } .kitbtn:hover { text-decoration: underline; }
+.kitpk { background: var(--board-2); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; font-size: 14px; }
+.kitsw { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin-top: 8px; }
+.kitsw button { display: grid; justify-items: center; gap: 3px; border: 2px solid transparent; border-radius: 10px; background: var(--board); padding: 6px 2px; cursor: pointer; color: var(--ink); }
+.kitsw button[aria-pressed="true"] { border-color: var(--ink); } .kitsw i { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); } .kitsw small { font-size: 11px; color: var(--muted); }
 .lukey { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; font-size: 13.5px; margin: 2px 0 10px; } .lukey i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; border: 1px solid rgba(0,0,0,.15); } .lukey b { font: 700 15px var(--cond); }
 .po { display: grid; gap: 12px; }
 .po-r { display: grid; gap: 6px; }
@@ -1173,7 +1178,7 @@ select.q { width: 100%; }
 
   // ---------- rosters, players, leaders, search, playoffs ----------
   const ROSTERS = {}, ROSTERREQ = {};
-  let LEADERS, PLAYOFFS, SEARCH, WEEKLY, COLORS;
+  let LEADERS, PLAYOFFS, SEARCH, WEEKLY, COLORS, KITS, KITSAT = 0;
   const once = {};
   function loadOnce(name, url, set) {
     if (once[name]) return;
@@ -1651,12 +1656,34 @@ select.q { width: 100%; }
   const cdist = (a, b) => { const x = rgbOf(a), y = rgbOf(b); if (!x || !y) return 999; const rm = (x[0] + y[0]) / 2, dr = x[0] - y[0], dg = x[1] - y[1], db = x[2] - y[2]; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db); };
   const lumOf = (h) => { const c = rgbOf(h); if (!c) return 0; const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
   const GRASS = '#2e7d4f';
-  function kitFor(lg, hk, ak) {
+  function loadKits() {
+    if (Date.now() - KITSAT < 4 * 60000) return; KITSAT = Date.now();
+    fetch(`kits.json?t=${Math.floor(Date.now() / 120000)}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null).then(j => { const before = JSON.stringify(KITS?.games || {}); KITS = j; if (JSON.stringify(j?.games || {}) !== before && !sheet.hidden && sheetMode === 'game') rerenderSheet(); });
+  }
+  function kitFor(lg, hk, ak, gkey) {
     if (COLORS === undefined) { loadOnce('colors', 'colors.json', j => { COLORS = j; }); }
+    loadKits();
+    // the shirts actually worn in this match (from the line-up data) beat everything else
+    const MK = KITS?.games?.[gkey];
+    if (MK?.h && MK?.a) {
+      const mk = (x) => ({ fill: x.shirt, ring: x.ring && cdist(x.ring, x.shirt) > 60 ? x.ring : (lumOf(x.shirt) > 0.6 ? '#1b1b1b' : '#ffffff'), txt: x.num || (lumOf(x.shirt) > 0.45 ? '#111111' : '#ffffff'), dot: x.shirt, gk: x.gk ? { fill: x.gk, txt: x.gkNum || (lumOf(x.gk) > 0.45 ? '#111111' : '#ffffff') } : null });
+      return { h: mk(MK.h), a: mk(MK.a), real: true, match: true };
+    }
     const T = COLORS?.teams || {};
     const usable = (c) => c && cdist(c, GRASS) > 110;
     const pick = (k) => { const x = T[k]; if (!x) return null; return usable(x[0]) ? x[0] : usable(x[1]) ? x[1] : '#ffffff'; };
     const solid = (c) => ({ fill: c, ring: lumOf(c) > 0.6 ? '#1b1b1b' : '#ffffff', txt: lumOf(c) > 0.45 ? '#111111' : '#ffffff', dot: c });
+    const KO = store.get('kits', {});
+    const oh = KO[`${hk}|home`], oa = KO[`${ak}|away`];
+    if (oh || oa) {
+      const h0 = oh || pick(hk) || 'var(--rink)', a0 = oa || pick(ak) || 'var(--otl)';
+      const sol = (c) => (c.startsWith('var') ? { fill: c, ring: '#ffffff', txt: '#ffffff', dot: c } : solid(c));
+      // a colour you picked yourself is always used as it is; only the automatic side adapts if the two clash
+      if (oh && oa) return { h: sol(h0), a: sol(a0), real: true, manual: true };
+      if (oh && !oa && !a0.startsWith('var') && cdist(h0, a0) < 150) { const deep = lumOf(a0) > 0.6 ? '#1b1b1b' : a0; return { h: sol(h0), a: { fill: '#ffffff', ring: deep, txt: deep, dot: deep, outline: true }, real: true, manual: true }; }
+      if (oa && !oh && !h0.startsWith('var') && cdist(h0, a0) < 150) { const deep = lumOf(h0) > 0.6 ? '#1b1b1b' : h0; return { h: { fill: '#ffffff', ring: deep, txt: deep, dot: deep, outline: true }, a: sol(a0), real: true, manual: true }; }
+      return { h: sol(h0), a: sol(a0), real: true, manual: true };
+    }
     const hc = pick(hk), ac = pick(ak);
     if (!hc || !ac) return { h: solid(hc || 'var(--rink)'), a: solid(ac || 'var(--otl)'), real: false };
     const home = solid(hc);
@@ -1665,6 +1692,14 @@ select.q { width: 100%; }
     if (lumOf(hc) > 0.6) { const alt = (T[ak] || [])[1]; const c = alt && usable(alt) && lumOf(alt) < 0.5 && cdist(alt, hc) > 150 ? alt : '#1b1b1b'; return { h: home, a: solid(c), real: true }; }
     const deep = lumOf(ac) > 0.6 ? '#1b1b1b' : ac;
     return { h: home, a: { fill: '#ffffff', ring: deep, txt: deep, dot: deep, outline: true }, real: true };
+  }
+  const KIT_SWATCH = [['#ffffff', 'White'], ['#1b1b1b', 'Black'], ['#0b1f4b', 'Navy'], ['#1d4fb8', 'Blue'], ['#6cabdd', 'Sky blue'], ['#d71920', 'Red'], ['#7a263a', 'Claret'], ['#f2c200', 'Yellow'], ['#f47a20', 'Orange'], ['#5b2b82', 'Purple'], ['#8a8d91', 'Grey'], ['#1f7a3a', 'Green'], ['#e8b4c8', 'Pink']];
+  function kitPicker(lg, k, side, name) {
+    const KO = store.get('kits', {}), cur = KO[`${k}|${side}`], T = COLORS?.teams?.[k] || [];
+    const sw = [...T.map((c, i) => [c, i ? 'Club 2nd' : 'Club main']), ...KIT_SWATCH].filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i);
+    return `<div class="kitpk"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b>${esc(name)} ${side === 'home' ? 'at home' : 'away'}: shirt colour</b><button class="link" data-act="kitpick" data-v="">Close</button></div>
+      <div class="kitsw">${sw.map(([c, l]) => `<button data-act="kitset" data-k="${esc(k)}|${side}" data-v="${esc(c)}" aria-pressed="${cur === c}" title="${esc(l)}"><i style="background:${esc(c)}"></i><small>${esc(l)}</small></button>`).join('')}</div>
+      <p class="note">Used for all ${esc(name)} ${side} games on this device. ${cur ? `<button class="link" data-act="kitset" data-k="${esc(k)}|${side}" data-v="">Back to automatic colours</button>` : ''}</p></div>`;
   }
   function pitchLineup(d, g) {
     const L = d.lineups; if (!L?.h?.start?.length && !L?.a?.start?.length) return '';
@@ -1685,17 +1720,19 @@ select.q { width: 100%; }
     };
     const short = (n) => { const w = String(n).split(' '); return w.length > 1 ? w.slice(1).join(' ') : n; };
     let s = `<svg class="pitch" viewBox="0 0 320 460" role="img" aria-label="Starting line-ups"><rect x="4" y="4" width="312" height="452" rx="8" fill="var(--grass)"/><g fill="none" stroke="var(--grass-line)" stroke-width="1.5"><rect x="12" y="12" width="296" height="436" rx="2"/><line x1="12" y1="230" x2="308" y2="230"/><circle cx="160" cy="230" r="38"/><rect x="88" y="12" width="144" height="56"/><rect x="124" y="12" width="72" height="20"/><rect x="88" y="392" width="144" height="56"/><rect x="124" y="428" width="72" height="20"/></g>`;
-    const lgK = d.lg || g.lg, kit = kitFor(lgK, tKey(lgK, g.home), tKey(lgK, g.away));
+    const lgK = d.lg || g.lg, kit = kitFor(lgK, tKey(lgK, g.home), tKey(lgK, g.away), `${lgK}_${d.id || g.id}`);
     for (const [team, bottom, k] of [[L.h, true, kit.h], [L.a, false, kit.a]]) {
       if (!team?.start?.length) continue;
-      for (const { p, x, y } of place(team, bottom)) {
-        s += `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="${k.fill}" stroke="${k.ring}" stroke-width="${k.outline ? 3 : 1.5}"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${k.txt}">${esc(p.no)}</text>
+      place(team, bottom).forEach(({ p, x, y }, idx) => {
+        const kk = idx === 0 && k.gk ? { fill: k.gk.fill, ring: lumOf(k.gk.fill) > 0.6 ? '#1b1b1b' : '#ffffff', txt: k.gk.txt } : k;
+        s += `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="${kk.fill}" stroke="${kk.ring}" stroke-width="${kk.outline ? 3 : 1.5}"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${kk.txt}">${esc(p.no)}</text>
           <text x="${x.toFixed(1)}" y="${(y + 24).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="2.5" paint-order="stroke">${esc(short(p.name).slice(0, 14))}${p.g ? ' ⚽' : ''}${p.r ? ' 🟥' : p.y ? ' 🟨' : ''}${p.out ? ' ▼' : ''}</text></g>`;
-      }
+      });
     }
     s += '</svg>';
     const subs = (team) => (team?.bench?.length ? team.bench.map(p => `${esc(p[1])}${p[4] ? ' ⚽' : ''}`).join(', ') : '–');
-    return `<section class="sc-card"><h3>Line-ups</h3><div class="lukey"><span><i style="background:${kit.h.dot}"></i>${esc(g.home.short || g.home.name)} <b>${esc(L.h?.formation || '')}</b> · bottom</span><span><i style="background:${kit.a.outline ? '#fff' : kit.a.dot};${kit.a.outline ? `box-shadow:inset 0 0 0 3px ${kit.a.ring}` : ''}"></i>${esc(g.away.short || g.away.name)} <b>${esc(L.a?.formation || '')}</b> · top</span></div>${s}
+    return `<section class="sc-card"><h3>Line-ups</h3><div class="lukey"><button class="kitbtn" data-act="kitpick" data-v="home"><i style="background:${kit.h.outline ? '#fff' : kit.h.dot};${kit.h.outline ? `box-shadow:inset 0 0 0 3px ${kit.h.ring}` : ''}"></i>${esc(g.home.short || g.home.name)} <b>${esc(L.h?.formation || '')}</b> · bottom</button><button class="kitbtn" data-act="kitpick" data-v="away"><i style="background:${kit.a.outline ? '#fff' : kit.a.dot};${kit.a.outline ? `box-shadow:inset 0 0 0 3px ${kit.a.ring}` : ''}"></i>${esc(g.away.short || g.away.name)} <b>${esc(L.a?.formation || '')}</b> · top</button></div>
+      ${S.kitpick ? kitPicker(lgK, S.kitpick === 'home' ? tKey(lgK, g.home) : tKey(lgK, g.away), S.kitpick, S.kitpick === 'home' ? (g.home.short || g.home.name) : (g.away.short || g.away.name)) : (kit.match ? `<p class="note" style="margin:-4px 0 8px">Shirt colours as worn in this match, goalkeepers included (from the line-up data).</p>` : `<p class="note" style="margin:-4px 0 8px">Tap a team to set the shirt colour it wears${kit.manual ? '' : ', for example its away kit'}. The real match shirts appear here automatically once the line-ups are out.</p>`)}${s}
       <p class="note" style="margin-top:8px"><b>${esc(g.home.short || g.home.name)} subs used:</b> ${subs(L.h)}</p><p class="note"><b>${esc(g.away.short || g.away.name)} subs used:</b> ${subs(L.a)}</p></section>`;
   }
   function nhlLineup(d, g) {
@@ -1757,6 +1794,8 @@ select.q { width: 100%; }
     else if (act === 'pcswap' && sheetMode === 'pcompare') { e.stopPropagation(); const [ta, ia, tb, ib] = sheetKey.split('|'); sheetKey = `${tb}|${ib}|${ta}|${ia}`; history.replaceState({ rp: 1 }, '', `#pc/${encodeURIComponent(tb)}/${encodeURIComponent(ib)}/${encodeURIComponent(ta)}/${encodeURIComponent(ia)}`); renderPlayerCompare(tb, ib, ta, ia); }
     else if (act === 'search') { openSearch(); }
     else if (act === 'compare') { e.stopPropagation(); openCompare(b.dataset.a, b.dataset.b || ''); }
+    else if (act === 'kitpick') { e.stopPropagation(); S.kitpick = b.dataset.v || null; const y = sheet.scrollTop; rerenderSheet(); sheet.scrollTop = y; }
+    else if (act === 'kitset') { e.stopPropagation(); const KO = store.get('kits', {}); if (b.dataset.v) KO[b.dataset.k] = b.dataset.v; else delete KO[b.dataset.k]; store.set('kits', KO); S.kitpick = null; const y = sheet.scrollTop; rerenderSheet(); sheet.scrollTop = y; }
     else if (act === 'go') { S.tab = b.dataset.tab; if (b.dataset.k) S[b.dataset.k] = b.dataset.v; save(); render(); window.scrollTo(0, 0); }
   });
 
