@@ -384,6 +384,33 @@ export async function buildExtras({ data, outDir, fetchJSON, now = new Date(), s
   for (const [k, R] of Object.entries(rosters)) for (const p of R.players) players.push([p.id, p.name, k, p.pos || p.g, R.lg === 'nhl' ? 'NHL' : R.lg === 'liiga' ? 'Liiga' : data.football?.leagues?.[R.lg]?.short || R.lg]);
   await writeFile(`${outDir}/search.json`, JSON.stringify({ teams: [...teams.values()], players }));
 
+  // joukkueiden värit (ESPN: pääväri ja varaväri) kokoonpanokenttää varten, haetaan kerran viikossa
+  try {
+    let col = null;
+    if (site) { try { col = await fetchJSON(`${site}/colors.json`); } catch { col = null; } }
+    if (!col?.gen || now - new Date(col.gen) > 7 * 24 * HOUR || !Object.keys(col.teams || {}).length) {
+      const teamsC = {};
+      const hex = (x) => (/^[0-9a-f]{6}$/i.test(String(x || '')) ? `#${String(x).toLowerCase()}` : null);
+      const paths = [...Object.entries(data.football?.leagues || {}).map(([lg]) => [`soccer/${lg}`, 'f']), ['hockey/nhl', 'h']];
+      let ok = 0;
+      for (const [path, kind] of paths) {
+        try {
+          const j = await fetchJSON(`${ESPN}/${path}/teams?limit=400`);
+          for (const t of j.sports?.[0]?.leagues?.[0]?.teams || []) {
+            const T = t.team || t; const c = hex(T.color), a = hex(T.alternateColor);
+            if (!c) continue;
+            const key = kind === 'h' ? `h_${slug(T.displayName)}` : `f_${T.id}`;
+            teamsC[key] = a ? [c, a] : [c];
+          }
+          ok++;
+        } catch { /* seuraava sarja */ }
+      }
+      col = { gen: now.toISOString(), teams: { ...(col?.teams || {}), ...teamsC } };
+      log.push(`team colours ${Object.keys(teamsC).length} (${ok}/${paths.length} leagues)`);
+    } else log.push(`team colours reused (${Object.keys(col.teams).length})`);
+    await writeFile(`${outDir}/colors.json`, JSON.stringify(col));
+  } catch (e) { log.push(`team colours failed (${e.message})`); }
+
   // viikkokatsaus suosikeista
   try { log.push(await buildWeekly({ data, outDir, fetchJSON, site, now })); } catch (e) { log.push(`weekly failed (${e.message})`); }
 
