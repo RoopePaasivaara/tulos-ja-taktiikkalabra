@@ -204,6 +204,26 @@ svg text { font-family: var(--body); }
 .nbtags { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin-top: 6px; }
 .nbtag { display: grid; gap: 3px; text-align: left; padding: 10px; min-height: 58px; border-radius: 10px; border: 1px solid var(--line); background: var(--board); color: var(--ink); font: 600 14px var(--body); cursor: pointer; }
 .nbtag:active { transform: scale(.97); background: var(--board-2); } .nbtag small { font-size: 12px; color: var(--muted); } .nbtag .cb { color: var(--pos); } .nbtag .cr { color: var(--mun); }
+.nbbar { position: sticky; top: var(--toph, 0px); z-index: 6; background: var(--board); margin: 10px -4px 0; padding: 6px 4px 8px; border-bottom: 1px solid var(--line); }
+.nbclock b { display: inline-grid; font-variant-numeric: tabular-nums; line-height: 1; } .nbclock b small { font: 500 11px var(--body); color: var(--muted); margin-top: 2px; }
+.nbclock { margin-top: 0; } .nbclock .btn.nbgo { width: auto; flex: 0 0 auto; min-height: 40px; padding: 0 20px; margin: 0; } .nbgo.on { background: var(--board-2); color: var(--ink); }
+.nbclock .chips { margin: 0; } @media (max-width: 520px) { .nbclock .chips { flex-basis: 100%; } }
+.nbbar .nbside { margin-top: 8px; } .nbbar .nbside > div { padding: 6px 8px; }
+.nbadjw { margin-top: 8px; } .nbadjw summary { cursor: pointer; font-size: 14px; }
+.nbadj { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+.nbsync { display: inline-flex; gap: 6px; align-items: center; } .nbsync input { width: 74px; min-height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--board-2); color: var(--ink); font: 600 15px var(--body); padding: 0 8px; }
+.nbgrid { display: grid; gap: 6px; }
+@media (min-width: 960px) { .nbgrid { grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: 22px; align-items: start; } }
+.nbtag.goal { border-color: var(--ink); }
+.nbkeys { display: none; } @media (hover: hover) and (pointer: fine) { .nbkeys { display: block; } }
+.nbkeys kbd { font: 600 11px var(--body); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; background: var(--board-2); }
+.tlwrap { margin-top: 6px; } .tlleg { display: flex; gap: 12px; font-size: 13px; align-items: center; } .tlleg b { margin-left: auto; font: 700 18px var(--cond); }
+.nbtl { width: 100%; height: 110px; display: block; margin-top: 6px; } .tla { fill: var(--pos); opacity: .6; } .tlb { fill: var(--mun); opacity: .6; } .tlga { fill: var(--pos); } .tlgb { fill: var(--mun); } .tlmark { fill: var(--line); } .tlaxis { fill: var(--muted); }
+.tlticks { position: relative; height: 16px; font-size: 11px; color: var(--muted); margin: 2px 8px 0; } .tlticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.nblog { margin-top: 12px; } .nblog summary { cursor: pointer; } .nblog ul { list-style: none; padding: 0; margin: 8px 0 0; max-height: 340px; overflow: auto; }
+.nblog li { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1.4fr) 34px; gap: 6px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.nblog li .t { font-variant-numeric: tabular-nums; color: var(--muted); } .nblog li .cb { color: var(--pos); font-weight: 600; } .nblog li .cr { color: var(--mun); font-weight: 600; }
+.nblog .x { border: 0; background: none; color: var(--muted); font-size: 20px; cursor: pointer; min-height: 34px; }
 .nbrep { margin-top: 12px; } .nbrep pre { white-space: pre-wrap; font: 14px/1.5 var(--body); margin: 8px 0 0; }
 details summary { cursor: pointer; list-style: none; } details summary::-webkit-details-marker { display: none; }
 .deep-home .lslist { margin-top: 10px; }
@@ -1748,6 +1768,8 @@ const NB_TAGS_F = [
   ['cross', 'Cross', 'In possession', 'crossed from wide'],
   ['cutback', 'Cut-back', 'In possession', 'pulled the ball back from the byline'],
   ['longshot', 'Shot from distance', 'In possession', 'shot from distance'],
+  ['shot', 'Shot', 'In possession', 'took shots'],
+  ['overload', 'Overload', 'In possession', 'created overloads'],
   ['bigchance', 'Big chance', 'In possession', 'created big chances'],
   ['highpress', 'High press', 'Out of possession', 'pressed high'],
   ['midblock', 'Mid block', 'Out of possession', 'sat in a mid block'],
@@ -1755,9 +1777,12 @@ const NB_TAGS_F = [
   ['linebroken', 'Press beaten by a pass', 'Out of possession', 'had their press played through'],
   ['cpress', 'Counter-press win', 'Transitions', 'won the ball back straight after losing it'],
   ['counter', 'Counter-attack', 'Transitions', 'broke on the counter'],
+  ['lost', 'Ball lost', 'Transitions', 'lost the ball'],
   ['caught', 'Caught in transition', 'Transitions', 'were caught out in transition'],
   ['corner', 'Corner', 'Set pieces', 'won corners'],
   ['spchance', 'Set-piece chance', 'Set pieces', 'created chances from set pieces'],
+  ['goal', 'Goal', 'Key moments', 'scored'],
+  ['sub', 'Substitution or change', 'Key moments', 'made changes'],
 ];
 const NB_TAGS_H = [
   ['cleanexit', 'Clean breakout', 'Own zone', 'broke out cleanly'],
@@ -1769,6 +1794,7 @@ const NB_TAGS_H = [
   ['fc1', 'Passive forecheck (1 deep)', 'Forecheck', 'forechecked with one and sat back'],
   ['fcwin', 'Forecheck turnover', 'Forecheck', 'won pucks back on the forecheck'],
   ['cycle', 'Cycle low', 'Offensive zone', 'cycled the puck low'],
+  ['shotatt', 'Shot attempt', 'Offensive zone', 'attempted shots'],
   ['point', 'Point shot', 'Offensive zone', 'shot from the points'],
   ['slot', 'Slot chance', 'Offensive zone', 'got chances from the slot'],
   ['rebound', 'Rebound chance', 'Offensive zone', 'got rebound chances'],
@@ -1777,6 +1803,10 @@ const NB_TAGS_H = [
   ['ppentry', 'PP entry failed', 'Special teams', 'struggled to enter on the power play'],
   ['ppchance', 'PP chance', 'Special teams', 'created power-play chances'],
   ['save', 'Big save', 'Goalies', 'needed big saves from their goalie'],
+  ['ozfo', 'Offensive-zone faceoff', 'Faceoffs', 'had offensive-zone faceoffs'],
+  ['dzfo', 'Defensive-zone faceoff', 'Faceoffs', 'had defensive-zone faceoffs'],
+  ['goal', 'Goal', 'Key moments', 'scored'],
+  ['pull', 'Goalie pulled', 'Key moments', 'pulled their goalie'],
 ];
 const GLOSSARY_EXTRA = [
   ['Field tilt', 'Share of the action in the attacking third. Shows who pins whom.'],
@@ -1974,7 +2004,7 @@ function toolBody(sp, k, pickBoards) {
   if (k === 'xgwin') { setTimeout(simUpdate, 0); return simShell(); }
   if (k === 'cards') return cardsBody(sp);
   if (k === 'videos') return videosBody(sp);
-  if (k === 'notebook') { NBT = setInterval(nbTick, 1000); return notebookBody(sp); }
+  if (k === 'notebook') { if (!NBT) NBT = setInterval(nbTick, 1000); setTimeout(nbTop, 0); return notebookBody(sp); }
   if (k.startsWith('board:')) return boardBody(k.slice(6), pickBoards ? sp : null);
   return '';
 }
@@ -2140,31 +2170,131 @@ function cardsBody(sp) {
 const nbTags = (sp) => (sp === 'h' ? NB_TAGS_H : NB_TAGS_F);
 const nbCur = (sp) => LS.nb.find(n => n.id === S[`nb${sp}`] && n.sp === sp);
 function nbNew(sp, title, gid, teams) {
-  const n = { id: Date.now().toString(36), sp, title: title || 'New match', gid: gid || null, teams: teams || ['Home', 'Away'], side: 0, ev: [], start: null, off: 0, per: 1, created: new Date().toISOString() };
+  const n = { id: Date.now().toString(36), sp, title: title || 'New match', gid: gid || null, teams: teams || ['Home', 'Away'], side: 0, ev: [], start: null, off: 0, per: 1, clk: { run: false, t0: 0, base: 0, per: 1 }, created: new Date().toISOString() };
   LS.nb.unshift(n); LS.nb = LS.nb.slice(0, 12); S[`nb${sp}`] = n.id; lsave(); return n;
 }
-const nbMin = (n) => (n.start ? Math.floor((Date.now() - n.start) / 60000) + (n.off || 0) : (n.off || 0));
-function nbTick() { const el = document.getElementById('nbclock'); if (!el) { clearInterval(NBT); NBT = null; return; } const sp = LSP(), n = nbCur(sp); if (n && sp === 'f') el.textContent = `${nbMin(n)}′`; }
+// match clock: seconds, synced to the TV picture
+function nbClk(n) {
+  if (!n.clk) { const base = (n.off || 0) * 60 + (n.start ? (Date.now() - n.start) / 1000 : 0); n.clk = { run: !!n.start, t0: Date.now(), base, per: n.sp === 'h' ? (n.per || 1) : (base >= 2700 ? 2 : 1) }; }
+  return n.clk;
+}
+const nbSec = (n) => { const c = nbClk(n); return Math.max(0, Math.floor(c.base + (c.run ? (Date.now() - c.t0) / 1000 : 0))); };
+const nbMin = (n) => Math.floor(nbSec(n) / 60);
+const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const NB_PLEN = 1200;
+function nbClockText(n) {
+  const s = nbSec(n);
+  if (n.sp === 'h') { const left = Math.max(0, (nbClk(n).per === 4 ? 300 : NB_PLEN) - s); return `${mmss(s)}<small>${mmss(left)} left</small>`; }
+  return `${mmss(s)}<small>${nbClk(n).per === 2 ? '2nd half' : '1st half'}</small>`;
+}
+function nbTop() { const t = document.querySelector('.top'); const h = t && getComputedStyle(t).position === 'sticky' ? Math.round(t.getBoundingClientRect().height) : 0; document.documentElement.style.setProperty('--toph', `${h}px`); }
+function nbTick() { const el = document.getElementById('nbclock'); if (!el) { clearInterval(NBT); NBT = null; return; } nbTop(); const n = nbCur(LSP()); if (n) el.innerHTML = nbClockText(n); }
+// event: [minute or period (old format), side, tag, seconds, half/period]
+const evPer = (n, e) => e[4] || (n.sp === 'h' ? e[0] : (e[0] >= 45 ? 2 : 1));
+const evSec = (n, e) => (e[3] != null ? e[3] : (n.sp === 'h' ? 0 : e[0] * 60));
+const evAbs = (n, e) => (n.sp === 'h' ? (evPer(n, e) - 1) * NB_PLEN + evSec(n, e) : evSec(n, e));
+const evLabel = (n, e) => (n.sp === 'h' ? `${evPer(n, e) === 4 ? 'OT' : `P${evPer(n, e)}`} ${mmss(evSec(n, e))}` : mmss(evSec(n, e)));
+const NB_GOAL = 'goal';
+function nbScore(n, upto = Infinity) { const g = [0, 0]; n.ev.forEach(e => { if (e[2] === NB_GOAL && evAbs(n, e) <= upto) g[e[1]]++; }); return g; }
+
+function nbTimeline(n) {
+  const evs = n.ev; if (!evs.length) return '<p class="note">The timeline fills in as you tag events.</p>';
+  const H = n.sp === 'h', maxAbs = Math.max(...evs.map(e => evAbs(n, e)), nbSec(n) + (H ? (nbClk(n).per - 1) * NB_PLEN : 0));
+  const span = H ? Math.max(3 * NB_PLEN, Math.ceil((maxAbs + 1) / NB_PLEN) * NB_PLEN) : Math.max(5400, Math.ceil((maxAbs + 60) / 300) * 300);
+  const bucket = H ? 240 : 300, nb = Math.ceil(span / bucket);
+  const cnt = [Array(nb).fill(0), Array(nb).fill(0)];
+  evs.forEach(e => { if (e[2] !== NB_GOAL) cnt[e[1]][Math.min(nb - 1, Math.floor(evAbs(n, e) / bucket))]++; });
+  const mx = Math.max(1, ...cnt[0], ...cnt[1]), W = 1000, mid = 60, bw = W / nb;
+  let svg = `<svg viewBox="0 0 ${W} 120" preserveAspectRatio="none" class="nbtl" role="img" aria-label="Timeline of tagged events">`;
+  const marks = H ? [1, 2, 3].map(p => p * NB_PLEN).filter(x => x < span) : [2700].filter(x => x < span);
+  marks.forEach(x => { svg += `<rect x="${x / span * W - 1}" y="0" width="2" height="120" class="tlmark"/>`; });
+  for (let i = 0; i < nb; i++) {
+    const a = cnt[0][i] / mx * 46, b = cnt[1][i] / mx * 46;
+    if (a) svg += `<rect x="${i * bw + 2}" y="${mid - a}" width="${bw - 4}" height="${a}" class="tla"/>`;
+    if (b) svg += `<rect x="${i * bw + 2}" y="${mid}" width="${bw - 4}" height="${b}" class="tlb"/>`;
+  }
+  svg += `<rect x="0" y="${mid - 0.5}" width="${W}" height="1" class="tlaxis"/>`;
+  evs.forEach(e => { if (e[2] === NB_GOAL) { const x = evAbs(n, e) / span * W; svg += `<rect x="${x - 3}" y="${e[1] ? mid : 4}" width="6" height="${mid - 4}" class="${e[1] ? 'tlgb' : 'tlga'}"/>`; } });
+  svg += '</svg>';
+  const ticks = H ? Array.from({ length: Math.round(span / NB_PLEN) }, (_, i) => [((i + 0.5) * NB_PLEN) / span, i === 3 ? 'OT' : `P${i + 1}`]) : [[0, '0′'], [900 / span, '15′'], [1800 / span, '30′'], [2700 / span, 'HT'], [3600 / span, '60′'], [4500 / span, '75′'], [Math.min(1, 5400 / span), '90′']];
+  const sc = nbScore(n);
+  return `<div class="tlwrap"><div class="tlleg"><span class="cb">■ ${esc(n.teams[0])}</span><span class="cr">■ ${esc(n.teams[1])}</span>${n.ev.some(e => e[2] === NB_GOAL) ? `<b>${sc[0]}–${sc[1]}</b>` : ''}</div>${svg}
+    <div class="tlticks">${ticks.map(([p, t]) => `<span style="left:${(p * 100).toFixed(1)}%">${t}</span>`).join('')}</div>
+    <p class="note">Bars show how many events each team had in every ${H ? 'four' : 'five'}-minute spell: above the line ${esc(n.teams[0])}, below ${esc(n.teams[1])}. Tall marks are goals.</p></div>`;
+}
+function nbLog(n) {
+  if (!n.ev.length) return '';
+  const T = Object.fromEntries(nbTags(n.sp).map(t => [t[0], t]));
+  const rows = n.ev.map((e, i) => [e, i]).slice(-40).reverse();
+  return `<details class="nblog"${S.nblog ? ' open' : ''}><summary data-act="nblogt"><b>Event log</b> <span class="note">${n.ev.length} events · tap × to remove one</span></summary><ul>${rows.map(([e, i]) => `<li><span class="t">${esc(evLabel(n, e))}</span><span class="${e[1] ? 'cr' : 'cb'}">${esc(n.teams[e[1]])}</span><span>${esc(T[e[2]]?.[1] || e[2])}</span><button class="x" data-act="nbdelev" data-v="${i}" aria-label="Remove">×</button></li>`).join('')}</ul></details>`;
+}
 function notebookBody(sp) {
   const n = nbCur(sp);
   const past = LS.nb.filter(x => x.sp === sp);
   if (!n) {
-    return `<p class="text" style="margin-top:0">Log what you see with one tap per event. The notebook counts everything and writes a short report you can copy and share.</p>
+    return `<p class="text" style="margin-top:0">Log what you see with one tap per event. The match clock stamps every tag, so you get a timeline, a momentum chart and a written report you can copy and share. Sync the clock to the TV picture and it stays in step.</p>
       <button class="btn" data-act="nbnew">Start a new notebook</button>
       ${past.length ? `<h3 style="margin-top:14px">Earlier notebooks</h3><div class="lslist">${past.map(x => `<button class="lsrow" data-act="nbopen" data-v="${x.id}"><i></i><span>${esc(x.title)}<small>${x.ev.length} events · ${new Date(x.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</small></span></button>`).join('')}</div>` : ''}`;
   }
+  const c = nbClk(n), H = sp === 'h';
   const tags = nbTags(sp), phases = [...new Set(tags.map(t => t[2]))];
   const cnt = (side, k) => n.ev.filter(e => e[1] === side && e[2] === k).length;
-  const clock = sp === 'h'
-    ? `<div class="chips" role="group" aria-label="Period">${[1, 2, 3, 4].map(p => `<button class="chip" data-act="nbper" data-v="${p}" aria-pressed="${n.per === p}">${p === 4 ? 'OT' : `P${p}`}</button>`).join('')}</div>`
-    : `<div class="nbclock"><b id="nbclock">${nbMin(n)}′</b><button class="chip" data-act="nbclock" data-v="start">${n.start ? 'Running' : 'Kick-off'}</button><button class="chip" data-act="nbclock" data-v="half">2nd half</button><button class="chip" data-act="nbclock" data-v="stop">Pause</button></div>`;
+  const pers = H ? [1, 2, 3, 4] : [1, 2];
+  const runLabel = c.run ? 'Pause' : nbSec(n) ? 'Resume' : H ? 'Start the period' : 'Kick-off';
+  const bar = `<div class="nbbar">
+      <div class="nbclock"><b id="nbclock">${nbClockText(n)}</b><button class="btn nbgo${c.run ? ' on' : ''}" data-act="nbrun">${runLabel}</button>
+        <div class="chips" role="group" aria-label="${H ? 'Period' : 'Half'}">${pers.map(p => `<button class="chip" data-act="nbper" data-v="${p}" aria-pressed="${c.per === p}">${H ? (p === 4 ? 'OT' : `P${p}`) : (p === 1 ? '1st half' : '2nd half')}</button>`).join('')}</div></div>
+      <div class="nbside" role="group" aria-label="Which team">${n.teams.map((t, k) => `<div role="button" tabindex="0" data-act="nbside" data-v="${k}" aria-pressed="${n.side === k}" class="${k ? 'r' : 'b'}"><input data-nb="team${k}" value="${esc(t)}" aria-label="Team name ${k + 1}"><small>${n.side === k ? 'Logging for this team' : 'Tap to log for this team'}</small></div>`).join('')}</div>
+    </div>
+    <details class="nbadjw"${S.nbadjo ? ' open' : ''}><summary><b>Sync the clock</b> <span class="note">with the TV picture</span></summary>
+      <div class="nbadj"><button class="chip" data-act="nbadj" data-v="-60">−1 min</button><button class="chip" data-act="nbadj" data-v="-10">−10 s</button><button class="chip" data-act="nbadj" data-v="10">+10 s</button><button class="chip" data-act="nbadj" data-v="60">+1 min</button>
+        <span class="nbsync"><input data-nbsync inputmode="numeric" autocomplete="off" placeholder="${H ? '14:32' : '23:45'}" aria-label="${H ? 'Time left on the TV clock' : 'Match time on the TV clock'}" value="${esc(S.nbsync || '')}"><button class="chip" data-act="nbsync">${H ? 'Set to TV (time left)' : 'Set to TV time'}</button></span></div>
+      <p class="note">${H ? 'Type the time left shown on the TV clock, for example 14:32, and tap Set. Pick the period first.' : 'Type the match time shown on TV, for example 23:45, and tap Set. If you watch with a delay, the clock still matches the picture.'}</p></details>`;
   return `<div class="row"><input class="nbtitle" data-nb="title" value="${esc(n.title)}" aria-label="Notebook title"><button class="link" data-act="nbclose">All notebooks</button></div>
-    ${clock}
-    <div class="nbside" role="group" aria-label="Which team">${n.teams.map((t, k) => `<div role="button" tabindex="0" data-act="nbside" data-v="${k}" aria-pressed="${n.side === k}" class="${k ? 'r' : 'b'}"><input data-nb="team${k}" value="${esc(t)}" aria-label="Team name ${k + 1}"><small>${n.side === k ? 'Logging for this team' : 'Tap to log for this team'}</small></div>`).join('')}</div>
-    ${phases.map(ph => `<h3 style="margin-top:12px">${esc(ph)}</h3><div class="nbtags">${tags.filter(t => t[2] === ph).map(t => `<button class="nbtag" data-act="nbtag" data-v="${t[0]}"><span>${esc(t[1])}</span><small><b class="cb">${cnt(0, t[0])}</b> · <b class="cr">${cnt(1, t[0])}</b></small></button>`).join('')}</div>`).join('')}
-    <div class="navrow"><button class="btn" data-act="nbundo"${n.ev.length ? '' : ' disabled'}>Undo last</button><button class="btn" data-act="nbreport">Write the report</button></div>
-    ${S.nbrep === n.id ? nbReport(n) : ''}
-    <button class="link" data-act="nbdel" style="margin-top:12px;color:var(--hot-ink)">Delete this notebook</button>`;
+    ${bar}
+    <p class="note nbkeys">Keyboard: <kbd>Space</kbd> starts or pauses the clock, <kbd>T</kbd> switches team, <kbd>U</kbd> undoes the last tag, <kbd>←</kbd> <kbd>→</kbd> move the clock 10 seconds.</p>
+    <div class="nbgrid"><div class="nbmain">
+      ${phases.map(ph => `<h3 style="margin-top:12px">${esc(ph)}</h3><div class="nbtags">${tags.filter(t => t[2] === ph).map(t => `<button class="nbtag${t[0] === NB_GOAL ? ' goal' : ''}" data-act="nbtag" data-v="${t[0]}"><span>${esc(t[1])}</span><small><b class="cb">${cnt(0, t[0])}</b> · <b class="cr">${cnt(1, t[0])}</b></small></button>`).join('')}</div>`).join('')}
+    </div><aside class="nbaside">
+      <h3 style="margin-top:12px">Timeline</h3>${nbTimeline(n)}
+      ${nbLog(n)}
+      <div class="navrow"><button class="btn" data-act="nbundo"${n.ev.length ? '' : ' disabled'}>Undo last</button><button class="btn" data-act="nbreport">${S.nbrep === n.id ? 'Hide the report' : 'Write the report'}</button></div>
+      ${S.nbrep === n.id ? nbReport(n) : ''}
+      <button class="link" data-act="nbdel" style="margin-top:12px;color:var(--hot-ink)">Delete this notebook</button>
+    </aside></div>`;
+}
+function nbTimeReport(n) {
+  const H = n.sp === 'h', out = [];
+  const T = Object.fromEntries(nbTags(n.sp).map(t => [t[0], t]));
+  const CH = H ? ['shotatt', 'slot', 'point', 'rush', 'rebound', 'oddman', 'ppchance'] : ['shot', 'bigchance', 'longshot', 'spchance'];
+  const goals = n.ev.filter(e => e[2] === NB_GOAL).sort((a, b) => evAbs(n, a) - evAbs(n, b));
+  if (goals.length) { const sc = nbScore(n); out.push(`Score as logged: ${n.teams[0]} ${sc[0]}–${sc[1]} ${n.teams[1]}.`); }
+  const bucket = H ? 240 : 300;
+  const spell = (b) => H ? `P${Math.floor(b * bucket / NB_PLEN) + 1} ${mmss((b * bucket) % NB_PLEN)}–${mmss((b * bucket) % NB_PLEN + bucket)}` : `${b * 5}′–${b * 5 + 5}′`;
+  n.teams.forEach((name, s) => {
+    const m = {}; n.ev.forEach(e => { if (e[1] === s && e[2] !== NB_GOAL) { const b = Math.floor(evAbs(n, e) / bucket); m[b] = (m[b] || 0) + 1; } });
+    const best = Object.entries(m).sort((a, b) => b[1] - a[1])[0];
+    if (best && best[1] >= 3) out.push(`${name}’s strongest spell was ${spell(+best[0])} with ${best[1]} events.`);
+  });
+  if (goals.length) {
+    const g0 = goals[0], t0 = evAbs(n, g0);
+    const ch = (s, after) => n.ev.filter(e => e[1] === s && CH.includes(e[2]) && (after ? evAbs(n, e) > t0 : evAbs(n, e) <= t0)).length;
+    const b0 = ch(0, false), b1 = ch(1, false), a0 = ch(0, true), a1 = ch(1, true);
+    if (b0 + b1 + a0 + a1 >= 4) {
+      const scorer = g0[1], other = 1 - scorer;
+      let line = `Before the first goal (${evLabel(n, g0)}) the chances were ${b0}–${b1}; after it ${a0}–${a1}.`;
+      const shareBefore = (b0 + b1) ? [b0, b1][other] / (b0 + b1) : 0.5, shareAfter = (a0 + a1) ? [a0, a1][other] / (a0 + a1) : 0.5;
+      if (a0 + a1 >= 3 && shareAfter > shareBefore + 0.15) line += ` ${n.teams[other]} pushed after going behind: a classic score effect.`;
+      else if (a0 + a1 >= 3 && shareAfter < shareBefore - 0.15) line += ` ${n.teams[scorer]} kept attacking after scoring.`;
+      out.push(line);
+    }
+  }
+  const segs = H ? [1, 2, 3] : [1, 2];
+  n.teams.forEach((name, s) => {
+    const top = segs.map(p => { const m = {}; n.ev.forEach(e => { if (e[1] === s && evPer(n, e) === p && e[2] !== NB_GOAL) m[e[2]] = (m[e[2]] || 0) + 1; }); const t = Object.entries(m).sort((a, b) => b[1] - a[1])[0]; return t && t[1] >= 2 ? [p, t[0], t[1]] : null; }).filter(Boolean);
+    if (top.length >= 2 && new Set(top.map(x => x[1])).size > 1) out.push(`${name} changed their approach: ${top.map(([p, k, c]) => `${H ? `P${p}` : p === 1 ? '1st half' : '2nd half'} they mostly ${T[k]?.[3] || k} (${c})`).join(', ')}.`);
+  });
+  return out;
 }
 function nbReport(n) {
   const tags = nbTags(n.sp), T = Object.fromEntries(tags.map(t => [t[0], t]));
@@ -2191,7 +2321,8 @@ function nbReport(n) {
     pair('fc2', 'fc1', 'An aggressive two-deep forecheck creates turnovers but risks odd-man rushes.', 'A passive forecheck keeps the shape and waits for mistakes.');
     n.teams.forEach((name, s) => { const fx = c(s, 'failexit'); if (fx >= 3) talk.push(`${name} failed to exit their zone ${fx} times. That is where pressure against them started.`); });
   }
-  const txt = [`${n.title}`, '', ...lines.flatMap(l => [l, '']), ...(talk.length ? ['Talking points:', ...talk.slice(0, 4).map(t => `• ${t}`)] : [])].join('\n').trim();
+  const tl = nbTimeReport(n);
+  const txt = [`${n.title}`, '', ...lines.flatMap(l => [l, '']), ...(tl.length ? ['Over time:', ...tl.map(t => `• ${t}`), ''] : []), ...(talk.length ? ['Talking points:', ...talk.slice(0, 4).map(t => `• ${t}`)] : [])].join('\n').trim();
   return `<div class="box nbrep"><b style="font:700 15px var(--cond)">Report</b><pre id="nbtxt">${esc(txt)}</pre><button class="btn" data-act="nbcopy">Copy the report</button>
     <p class="note">Now turn it into analysis: pick the strongest talking point and add the consequence. What did it lead to? Use the frame: claim, evidence, consequence.</p></div>`;
 }
@@ -2282,10 +2413,13 @@ function learnClick(e, b) {
   if (a === 'nbclose') { S[`nb${sp}`] = null; keep(); return true; }
   if (!n) return false;
   if (a === 'nbside') { if (e.target.tagName === 'INPUT') return true; n.side = +v; lsave(); keep(); return true; }
-  if (a === 'nbtag') { n.ev.push([sp === 'h' ? n.per : nbMin(n), n.side, v]); lsave(); if (navigator.vibrate) navigator.vibrate(15); keep(); return true; }
+  if (a === 'nbtag') { const c = nbClk(n), sec = nbSec(n); n.ev.push([sp === 'h' ? c.per : Math.floor(sec / 60), n.side, v, sec, c.per]); lsave(); if (navigator.vibrate) navigator.vibrate(15); keep(); return true; }
+  if (a === 'nbdelev') { n.ev.splice(+v, 1); lsave(); keep(); return true; }
+  if (a === 'nbrun') { const c = nbClk(n), now = Date.now(); if (c.run) { c.base += (now - c.t0) / 1000; c.run = false; } else { c.t0 = now; c.run = true; } lsave(); keep(); return true; }
+  if (a === 'nbadj') { const c = nbClk(n); c.base += +v; const cur = c.base + (c.run ? (Date.now() - c.t0) / 1000 : 0); if (cur < 0) c.base -= cur; lsave(); keep(); return true; }
+  if (a === 'nbsync') { const m = String(S.nbsync || '').trim().match(/^(\d{1,3})(?:[:.,](\d{1,2}))?$/); if (!m) { b.textContent = 'Type mm:ss'; return true; } const c = nbClk(n); let t = +m[1] * 60 + +(m[2] || 0); if (sp === 'h') t = Math.max(0, (c.per === 4 ? 300 : NB_PLEN) - t); c.base = t; c.t0 = Date.now(); S.nbsync = ''; lsave(); keep(); return true; }
   if (a === 'nbundo') { n.ev.pop(); lsave(); keep(); return true; }
-  if (a === 'nbper') { n.per = +v; lsave(); keep(); return true; }
-  if (a === 'nbclock') { if (v === 'start' && !n.start) n.start = Date.now() - 0; if (v === 'half') { n.start = Date.now(); n.off = 45; } if (v === 'stop' && n.start) { n.off = nbMin(n); n.start = null; } lsave(); keep(); return true; }
+  if (a === 'nbper') { const c = nbClk(n), p = +v; if (c.per !== p) { c.per = p; n.per = p; c.run = false; c.base = sp === 'h' ? 0 : (p === 2 ? 2700 : 0); } lsave(); keep(); return true; }
   if (a === 'nbreport') { S.nbrep = S.nbrep === n.id ? null : n.id; keep(); return true; }
   if (a === 'nbcopy') { const t = document.getElementById('nbtxt')?.textContent || ''; navigator.clipboard?.writeText(t).then(() => { b.textContent = 'Copied'; }).catch(() => { b.textContent = 'Copy failed: select the text'; }); return true; }
   if (a === 'nbdel') { LS.nb = LS.nb.filter(x => x.id !== n.id); S[`nb${sp}`] = null; lsave(); keep(); return true; }
@@ -2298,6 +2432,7 @@ function learnInput(t) {
     xgUpdate(sp); return true;
   }
   if (t.dataset.sim) { const k = t.dataset.sim[0], i = +t.dataset.sim[1]; SIM[k][i] = +t.value; const o = document.getElementById(`so${t.dataset.sim}`); if (o) o.textContent = i ? (+t.value).toFixed(2) : t.value; simUpdate(); return true; }
+  if ('nbsync' in t.dataset) { S.nbsync = t.value; return true; }
   if (t.dataset.nb) { const n = nbCur(LSP()); if (!n) return true; if (t.dataset.nb === 'title') n.title = t.value; else n.teams[+t.dataset.nb.slice(4)] = t.value; lsave(); return true; }
   return false;
 }
@@ -2471,6 +2606,180 @@ const DEEP_F = [
       watch: ['Mentally rate each shot, then compare with the match xG after the game.'],
       task: 'Use the xG calculator: find three positions where moving the ball one metre changes xG the most.',
       src: [['StatsBomb: What are expected goals?', 'https://statsbomb.com/?p=96246'], ['Mark Clare: How much is a penalty really worth?', 'https://markclare1992.github.io/football/penalty'], ['FBref: xG explained', 'https://aws.fbref.com/en/expected-goals-model-explained']] } },
+
+  { id: 'df-rest', t: 'Rest defence', base: ['f-rest', 'f-transitions'], vids: ['FvUxn0_7N_s'],
+    coach: { lead: 'The coach decides how many players stay behind the ball while the team attacks, and where they stand.',
+      body: [
+        ['Five and five', `Coaches’ Voice describes the usual split as five players attacking and five outfield players in rest defence. A team that is more assertive, or desperate for a goal, may go six and four. The rest defenders are “left over” from the attack: close enough to support it, placed to stop a counter if the ball is lost.`],
+        ['The shape follows the build-up', `The popular 3-2 and 3-1 build-up shapes mean that when the ball is lost, four or five players are already in position to deal with the counter. That is why coaches design the attacking shape and the rest defence together, not one after the other.`],
+        ['The best rest defence is a good attack', `The same Coaches’ Voice piece makes a simple point: the surest way to stop a counter is to finish your own attack. Because goals are rare, the rest-defence unit still has to manage its distances so it can react the moment a pass is cut out.`],
+      ],
+      watch: ['Count how many players are behind the ball when the team has it in the final third.', 'Where are the full-backs? Inside next to the midfielder, or high and wide?', 'When the ball is lost, does the nearest rest defender step in or drop off?'],
+      task: 'In one half, draw the rest-defence shape (for example 3+2) three times. Did it change when the team was chasing a goal?',
+      src: [['Coaches’ Voice: What is rest defence?', 'https://learning.coachesvoice.com/?p=71763'], ['Squawka: Tactical explainer, what is rest defence?', 'https://www.squawka.com/en/features/tactical-explainer-what-is-rest-defence/']] },
+    scout: { lead: 'The scout looks for the players who make a rest defence work: the ones who stop counters before they start.',
+      body: [
+        ['The midfield screen', `Squawka uses Casemiro at Manchester United as an example: much of the team’s rest defence depended on how quickly he could slow a transition down. A scout watching a holding midfielder looks at what happens in the two or three seconds after his team loses the ball, not only at his passing.`],
+        ['Defenders who defend forward', `Rest defenders need to step out and win the ball in front of them, and also to recognise when to drop. Pace over 20 metres, a good first step and reading the pass before it is played are the traits to grade.`],
+        ['Watch without the ball', `As with pressing, this is off-the-ball work. Scouts repeat that you cannot judge a player only when he has the ball. Rest defence is the clearest case: a good one often looks like nothing happened.`],
+      ],
+      watch: ['Pick the holding midfielder: where is he when his team is in the opponent’s box?', 'When a counter starts, does a centre-back step in early or retreat?', 'Does anyone commit a tactical foul to stop a counter? Who?'],
+      task: 'Scout one holding midfielder for a half. Note every turnover and what he did in the next five seconds.',
+      src: [['Squawka: Tactical explainer, what is rest defence?', 'https://www.squawka.com/en/features/tactical-explainer-what-is-rest-defence/'], ['FourFourTwo: What makes a good football scout', 'https://www.fourfourtwo.com/features/what-makes-good-football-scout-europes-player-spotters-tell-fft']] },
+    analyst: { lead: 'The analyst measures what happens after the ball is lost, which is the real test of the rest defence.',
+      body: [
+        ['What research says', `A 2023 study in the Journal of Sports Science and Medicine concluded that regaining possession as fast as possible after a ball loss is the most important success factor in defensive transition. It builds on Bauer and Anzer (2021), who identified counter-pressing situations automatically in over 4,000 matches.`],
+        ['Counting counters', `Practical measures are shots and xG conceded within a few seconds of losing the ball, and the number of fast breaks conceded. If a team concedes few shots overall but many from counters, the problem is the rest defence, not the low block.`],
+        ['Context first', `A team chasing a goal will leave fewer players back on purpose, so it concedes more counters. Split the numbers by game state before blaming the structure.`],
+      ],
+      watch: ['Log each opponent counter: where was the ball lost, and how many defenders were behind it?', 'Note how many seconds until the ball was won back or a shot came.'],
+      task: 'Use the match notebook: tag “Ball lost” and “Caught in transition” for a half, then write one line on where the team was exposed.',
+      src: [['Journal of Sports Science and Medicine: Success factors in defensive transition', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10690503/'], ['StatsBomb: Measuring counter-pressing', 'https://blogarchive.statsbomb.com/articles/soccer/how-statsbomb-data-helps-measure-counter-pressing/']] } },
+
+  { id: 'df-overload', t: 'Half-spaces and overloads', base: ['f-overload', 'f-buildup'], vids: ['qLmV-m0SxhI'],
+    coach: { lead: 'The coach decides where to create the extra player, and what that overload is supposed to open up.',
+      body: [
+        ['Why the half-space', `Coaches’ Voice calls the half-spaces the inside channels. The centre is usually the most crowded part of the pitch, so the half-space is the next best route to goal. A player there can see the goal and the wing at the same time, which Spielverlagerung describes as the strategic advantage of the zone.`],
+        ['How teams get there', `An inverted full-back moving inside can overload the half-space in the build-up. Number 8s and 10s drift into it between the lines, and disguised passes help find them. The risk is that, high up, the player there can be crowded very quickly.`],
+        ['Overload with a purpose', `Spielverlagerung’s article on overloads makes the key coaching point: an overload is a tool, not a goal. Overloading the opponent’s first pressing line lowers the risk of losing the ball. Overloading your own half too much removes options to play forward. The score often decides which overload is worth it.`],
+      ],
+      watch: ['Where does the team create a 3v2 or 4v3? Near the ball, or on purpose on one side?', 'Who drifts into the half-space: a full-back, an 8 or the winger?', 'After the overload, where does the ball go? A switch to an isolated winger is the classic plan.'],
+      task: 'Note three overloads in a half. For each, write who created it and where the ball went next.',
+      src: [['Coaches’ Voice: The half-spaces explained', 'https://learning.coachesvoice.com/?p=57163'], ['Spielverlagerung: The half-space (glossary)', 'https://spielverlagerung.com/glossary/pitch-zones/half-space/'], ['Spielverlagerung: Overloads in possession', 'https://spielverlagerung.com/2025/01/15/overloads-in-possession-mh/']] },
+    scout: { lead: 'The scout looks for players who can receive in tight half-spaces and make the overload count.',
+      body: [
+        ['Receiving between the lines', `FourFourTwo notes that half-spaces are most associated with number 8s, while many 10s drift there to force an overload. The skills to look for are scanning before the ball arrives, an open body shape and a first touch that turns forward.`],
+        ['The player who drops', `Spielverlagerung uses Toni Kroos dropping into the half-left position at Real Madrid as an example of a build-up shaped around one player’s strengths. A scout notices how a player moves to make the overload happen, not only what he does with the ball.`],
+        ['Fit to the model', `A winger who loves to stay wide and go 1v1 suits a team that overloads one side and switches. An inside forward suits a team that floods the half-space. The same player can look ordinary in the wrong system.`],
+      ],
+      watch: ['How often does the 8 check over his shoulder before receiving?', 'Does he receive on the half-turn, or always with his back to goal?', 'When he cannot turn, does he set the ball back quickly?'],
+      task: 'Scout one midfielder for 20 minutes: count receptions between the lines and how many he turned with.',
+      src: [['FourFourTwo: Half-space, football tactics explained', 'https://fourfourtwo.com/features/half-space-football-tactics-explained'], ['Spielverlagerung: Overloads in possession', 'https://spielverlagerung.com/2025/01/15/overloads-in-possession-mh/']] },
+    analyst: { lead: 'The analyst checks whether the overloads lead anywhere, using where passes are received and what follows.',
+      body: [
+        ['Where the ball is received', `Event data records the start and end point of every pass. Mapping receptions in the half-spaces between the lines shows whether a team actually reaches the zones its coach talks about.`],
+        ['Value, not volume', `Expected threat (xT) values passes and carries by how much they raise the chance of scoring soon after. It shows whether a team’s overloads create danger or just extra passes.`],
+        ['Pass networks', `Average positions and pass links show the overload’s shape: a thick line from the inverted full-back to the 8 is a sign of a deliberate pattern. Remember that average positions hide movement, so check with clips.`],
+      ],
+      watch: ['Tally passes received between the lines in each half-space.', 'Note what happened next: shot, switch, back pass or loss.'],
+      task: 'Use the match notebook: tag “Overload” and “Switch of play” for one half. What share of overloads ended in a switch?',
+      src: [['Opta Analyst: Opta football stats definitions', 'https://theanalyst.com/articles/opta-football-stats-definitions'], ['Opta Analyst: Possessions and sequences', 'https://theanalyst.com/2021/03/possessions-and-sequences-in-football/']] } },
+
+  { id: 'df-wide', t: 'Wide play: crosses and cut-backs', base: ['f-wide'], vids: [],
+    coach: { lead: 'The coach decides how the team attacks wide areas, and what kind of delivery it trains.',
+      body: [
+        ['Why crosses came back', `In FIFA’s technical analysis of the 2022 World Cup, goals from crosses rose clearly compared with 2018: 18 from wide right (4 in 2018) and 14 from the left (6 in 2018). Jürgen Klinsmann explained that teams defending narrow in mid and low blocks keep their full-backs close to the centre-backs, which leaves space to cross from.`],
+        ['Quality of the delivery', `Coaches separate the hopeful cross from deep from the low, driven ball or cut-back from near the byline. The second is harder to defend because defenders are running towards their own goal.`],
+        ['Bodies in the box', `A cross is only as good as the runs. Coaches train the near-post run, the far-post run and the player arriving late at the penalty spot or edge of the box for the cut-back.`],
+      ],
+      watch: ['Where are crosses delivered from: deep, or from inside the box near the byline?', 'How many attackers are in the box when the cross comes?', 'Does anyone arrive late for the cut-back?'],
+      task: 'Count crosses for one team in a half and sort them: deep, from the byline, cut-back.',
+      src: [['FIFA: The use of wide areas, more goals from crosses (World Cup 2022)', 'https://www.fifatrainingcentre.com/en/fwc2022/technical-and-tactical-analysis/use-of-wide-areas.php'], ['American Soccer Analysis: The five progressive passes (cut-backs defined)', 'https://www.americansocceranalysis.com/home/2021/2/25/where-goals-come-from-the-five-progressive-passes']] },
+    scout: { lead: 'The scout grades wide players on decisions, not just on how often they cross.',
+      body: [
+        ['Volume is not quality', `Opta’s definition of a successful open-play cross is strict, and high totals often belong to players on teams that cross a lot. A scout asks whether the player picks the right moment and target, or just delivers because the ball is wide.`],
+        ['Getting to the byline', `Because the most valuable deliveries come from close to goal, the ability to beat a full-back and reach the byline or the edge of the box matters more than a long, accurate cross from deep.`],
+        ['The other side of the ball', `For a full-back, defending the cross is half the job: body shape, staying tight to the winger and protecting the inside space the narrow block leaves.`],
+      ],
+      watch: ['When the winger has the ball, does he look up before crossing?', 'How often does he reach the byline compared with crossing from deep?', 'Who is he aiming at, or is it a cross to an area?'],
+      task: 'Scout one winger: for each cross, write where it came from and whether a teammate was the clear target.',
+      src: [['Squawka: The most crosses in the Premier League 2025/26 (Opta definition)', 'https://www.squawka.com/en/?p=1395743'], ['StatsBomb: How low can you go? Assorted thoughts about crosses', 'https://blogarchive.statsbomb.com/articles/soccer/how-low-can-you-go-assorted-thoughts-about-crosses/']] },
+    analyst: { lead: 'The analyst explains why “crosses are inefficient” is only half true.',
+      body: [
+        ['The headline numbers', `An analysis of about 35,000 open-play crosses in the Premier League (2013–2015) found that only 1.2% led directly to a goal. Counting the second balls, corners and penalties they produce, Stats Perform’s analysis found roughly one goal per 45 crosses: much better, though still low.`],
+        ['Teams that cross more score less?', `Jan Vecer found that teams that cross less score more. But the Stats Perform analysis showed that teams cross more when they are behind, so part of that link is game state. There is no evidence that simply crossing less adds goals.`],
+        ['Location matters', `StatsBomb found that crosses from the edge of the box and inside it convert at around 5%, far higher than from deep. Teams that rely heavily on crosses for their shots tend to collect fewer points, and better teams naturally prefer low crosses.`],
+      ],
+      watch: ['Split crosses into deep, edge of box and byline, and note which led to a shot.', 'Check the score when crosses pile up: is the team chasing?'],
+      task: 'Use the match notebook: tag “Cross” and “Cut-back” for a half. Which produced more shots?',
+      src: [['Stats Perform: The art of crossing', 'https://www.statsperform.com/resource/the-art-of-crossing'], ['StatsBomb: How low can you go? Assorted thoughts about crosses', 'https://blogarchive.statsbomb.com/articles/soccer/how-low-can-you-go-assorted-thoughts-about-crosses/'], ['inkl: The art of crossing can still count', 'https://www.inkl.com/news/art-of-crossing-can-still-count-in-an-age-of-crowded-central-areas']] } },
+
+  { id: 'df-roles', t: 'Player roles', base: ['f-roles', 'f-shape'], vids: [],
+    coach: { lead: 'The coach gives each player a role, which says more than the position on the team sheet.',
+      body: [
+        ['Position versus role', `A position is where a player lines up in the formation. A role is what he actually does: a full-back who inverts into midfield, a 9 who drops to create, a winger who stays wide to stretch the block. Two teams in a 4-3-3 can use completely different roles.`],
+        ['Roles fit together', `Roles are designed in pairs and groups. If one full-back inverts, the other may stay high and wide. If the 9 drops, a winger or 8 must run in behind. Coaches build the roles around the game model and the players they have.`],
+        ['Roles change with phase', `The same player can have one role in possession and another without it. A winger may be a wide attacker with the ball and the first presser on the centre-back without it.`],
+      ],
+      watch: ['Pick one position and describe the role in one line: “left-back who becomes a third centre-back”.', 'Which pairs of roles work together?', 'Does a player’s role change when the team loses the ball?'],
+      task: 'Write the role of every outfield player of one team in one short line each, after 30 minutes.',
+      src: [['American Soccer Analysis: Defining roles, how every player contributes to goals', 'https://www.americansocceranalysis.com/home/2020/8/3/defining-roles-how-every-player-contributes-to-goals'], ['Coaches’ Voice: The half-spaces explained (inverted full-backs)', 'https://learning.coachesvoice.com/?p=57163']] },
+    scout: { lead: 'The scout looks for players who fit a role, not just a position.',
+      body: [
+        ['Recruiting by role', `Researchers point out that a player’s role can be distinct from his position. Recruitment departments use role profiles to find players who do similar things to a current squad member, even if they play a different position elsewhere.`],
+        ['Playing styles within a position', `A Stats Perform study grouped players into eight positions and then found different playing styles within each. Attacking midfielders, for example, split into styles like wide attack creation, incisive attack creation, proactive defending and forward support.`],
+        ['The fit question', `A good scout report answers two questions: what role does this player do well, and does our coach use that role? A creative 10 is wasted in a system that has no 10.`],
+      ],
+      watch: ['For one player, list the three actions he does most often.', 'Would those actions fit a different role in another team?'],
+      task: 'Scout one player and name his role in your own words. Then name one team where that role would not fit, and why.',
+      src: [['International Journal of Computer Science in Sport: Player roles from event data (PDF)', 'https://reference-global.com/2/v2/download/article/10.2478/ijcss-2025-0013.pdf'], ['Stats Perform: Playing style interactions', 'https://www.statsperform.com/resource/playing-style-interactions-and-optimising-player-relationships/']] },
+    analyst: { lead: 'The analyst defines roles from data, because “formations are a lie, for the most part”.',
+      body: [
+        ['Clustering', `American Soccer Analysis grouped players by what they do, using clustering on 19 statistics such as shots, non-penalty xG, key passes, expected assists and the share of possession chains a player takes part in. Players with similar profiles land in the same group whatever their listed position.`],
+        ['What it is good for', `Clusters help find similar players for recruitment, show how a player’s role changed under a new coach, and check whether a team really plays the roles the coach describes.`],
+        ['Limits', `Roles from event data only see actions on the ball. Off-the-ball runs and positioning need tracking data or video, so data roles are a starting point, not a verdict.`],
+      ],
+      watch: ['Count one player’s touches by zone in a half: where does he really play?', 'Compare with his listed position.'],
+      task: 'Use the match notebook to log one player’s actions for 20 minutes, then write his role in one line with a number in it.',
+      src: [['American Soccer Analysis: Defining roles', 'https://www.americansocceranalysis.com/home/2020/8/3/defining-roles-how-every-player-contributes-to-goals'], ['StatsBomb: Clustering women’s football players (PDF)', 'https://blogarchive.statsbomb.com/uploads/2023/10/Clustering-Womens-Football-Players-Identifying-Functional-Patterns-for-Performance-Optimisation.pdf']] } },
+
+  { id: 'df-gamestate', t: 'Game state and in-game changes', base: ['f-gamestate', 'f-changes'], vids: [],
+    coach: { lead: 'The coach changes the plan as the score changes, and has to decide when and how.',
+      body: [
+        ['Leading versus chasing', `When leading, teams usually take fewer risks: deeper block, fewer players forward, more long balls. When chasing, they push full-backs on, add an attacker and cross more. Some coaches keep attacking with a lead; Opta’s game-state analysis showed teams differ a lot here.`],
+        ['Tools for change', `Coaches change the game with substitutions, a new shape (for example a back three to win the midfield), different pressing heights or a direct player off the bench. The change should answer a specific problem.`],
+        ['Timing', `A change made too late cannot affect the game, one made too early can break a working plan. Coaches look for a clear trigger: a tired presser, a mismatch on one flank, a booked defender.`],
+      ],
+      watch: ['After a goal, what changes in the next ten minutes: block height, number of players forward?', 'When a substitute comes on, what problem is he supposed to solve?', 'Did the shape change, or only the players?'],
+      task: 'Note every change after a goal or substitution and write one line on whether it worked.',
+      src: [['Opta Analyst: Game state, how Premier League teams play', 'https://theanalyst.com/articles/game-state-how-premier-league-teams-play-expected-goals'], ['StatsBomb: Using xPass to measure the impact of game state on team style', 'https://statsbomb.com/articles/soccer/using-xpass-to-measure-the-impact-of-gamestate-on-team-style']] },
+    scout: { lead: 'The scout notes how a player behaves in different game states, because that is when character shows.',
+      body: [
+        ['Same player, different game', `A defender may look calm when his team is winning and sitting deep, but struggle when the team must push up. Seeing a player in only one game state gives an incomplete picture.`],
+        ['Impact substitutes', `For players who come off the bench, the useful question is what they change: pace against tired legs, aerial threat when the team needs crosses, or calm passing to close a game.`],
+        ['Mentality', `Scouts watch body language after a goal against, and whether a player keeps doing his job when the team is chasing and the shape breaks.`],
+      ],
+      watch: ['How does your player react in the five minutes after his team concedes?', 'Does a substitute change the team’s behaviour, or just replace a player?'],
+      task: 'Watch one player before and after a goal in the same match and describe one difference.',
+      src: [['FourFourTwo: What makes a good football scout', 'https://www.fourfourtwo.com/features/what-makes-good-football-scout-europes-player-spotters-tell-fft'], ['Opta Analyst: Game state, how Premier League teams play', 'https://theanalyst.com/articles/game-state-how-premier-league-teams-play-expected-goals']] },
+    analyst: { lead: 'The analyst splits every number by game state, because score effects distort raw totals.',
+      body: [
+        ['Score effects', `StatsBomb found that when the score is level, the total shots ratio is 50%, as expected. Teams leading by one goal are out-shot on average, about 46.6% to 53.4%, because they protect the lead and the trailing team pushes.`],
+        ['xG by game state', `Opta’s analysis splits each team’s xG for and against into drawing, leading and trailing. It shows which teams keep attacking when ahead and which sit back, and warns that a team rarely in one state gives a small sample.`],
+        ['Style by game state', `StatsBomb used expected pass completion (xPass) to show that teams play riskier or safer passes depending on the score. It is a way to see a change in mindset in the data.`],
+      ],
+      watch: ['Log the minute of each goal and split the shots before and after it.', 'Note when each team changes shape or makes substitutions.'],
+      task: 'Use the match notebook: tag “Shot” and “Goal” for both teams; the report compares chances before and after the first goal. Write one sentence on the score effect.',
+      src: [['StatsBomb: Score effects', 'https://blogarchive.statsbomb.com/articles/soccer/score-effects/'], ['Opta Analyst: Game state, how Premier League teams play', 'https://theanalyst.com/articles/game-state-how-premier-league-teams-play-expected-goals'], ['StatsBomb: Using xPass to measure the impact of game state', 'https://statsbomb.com/articles/soccer/using-xpass-to-measure-the-impact-of-gamestate-on-team-style']] } },
+
+  { id: 'df-model', t: 'The game model', base: ['f-pattern', 'f-phases', 'f-explain'], vids: [],
+    coach: { lead: 'The coach starts from a game model: the way the team wants to play, broken into principles that can be trained.',
+      body: [
+        ['Where the idea comes from', `Tactical periodization was developed by Vítor Frade, a sports science professor at the University of Porto. Its core idea is that the tactical dimension sits above everything else, and that training should always serve the team’s way of playing.`],
+        ['Principles in a hierarchy', `Frade’s advice, often quoted: understand the way of playing you want, connect the principles to each other and rank them. Coaches describe macro principles (the identity of the team, for example ball progression) and smaller sub-principles for each moment of the game.`],
+        ['Four moments', `The game model is usually organised around the four moments: in possession, out of possession and the two transitions. Every exercise in training should include at least one of these moments, so the patterns become habits.`],
+      ],
+      watch: ['Write the team’s idea in one sentence for each of the four moments.', 'Which principle seems most important to them? What do they never give up?', 'Do the same patterns repeat across different matches?'],
+      task: 'After a match, write a game model of one team: one sentence per moment and the main principle above them.',
+      src: [['University of Denver Sport Sense: What’s your game idea? Tactical periodization', 'https://www.du.edu/sport-sense/news/whats-your-game-idea-tactical-periodization-building-way-play-supported-way-train'], ['Spielverlagerung: Understanding the tactical periodization methodology', 'https://spielverlagerung.com/2020/05/23/understanding-the-tactical-periodization-methodology/'], ['FIGC UEFA Pro thesis: Football organised by the operationalisation of a game model (PDF)', 'https://figc.it/media/187790/vulcano-luciano_english-version.pdf']] },
+    scout: { lead: 'The scout uses the club’s game model as the filter for every player report.',
+      body: [
+        ['The brief comes first', `A scout does not look for “a good player”, but for a player who solves a problem in this model: a centre-back who can step into midfield, a 9 who presses from the front. The game model turns into a list of must-have traits.`],
+        ['Principles into behaviours', `Principles like “win the ball back fast” or “progress through the half-spaces” become things a scout can see: reaction after losing the ball, receiving on the half-turn, scanning.`],
+        ['Context of the current team', `A player who is excellent in a counter-attacking side might struggle in a possession side, and the other way round. Scouts note the player’s current model so the club can judge how much the role would change.`],
+      ],
+      watch: ['Describe your player’s current team model in one line.', 'Which of his behaviours would carry over to a very different model?'],
+      task: 'Write a short scout note: one player, his current model, and two traits that fit your favourite team’s model.',
+      src: [['FourFourTwo: What makes a good football scout', 'https://www.fourfourtwo.com/features/what-makes-good-football-scout-europes-player-spotters-tell-fft'], ['University of Denver Sport Sense: Training a game idea, ball progression', 'https://www.du.edu/sport-sense/news/training-tactical-periodization-game-idea-principle-example-ball-progression']] },
+    analyst: { lead: 'The analyst turns the game model into numbers that show whether the team is doing what it says.',
+      body: [
+        ['Key performance indicators per principle', `Each principle gets one or two measures. “Win the ball back high” becomes PPDA and high turnovers. “Control the game” becomes possession share and field tilt. “Protect the box” becomes shots and xG conceded inside it.`],
+        ['Style profiles', `Opta’s playing-style analysis describes teams along dimensions like build-up speed, directness, pressing and crossing. Comparing a team with its own model and with the league shows where it is unusual.`],
+        ['Report it simply', `The output for a coach is short: the principle, the number, the trend, and two clips. If a number goes against the model, it is a question to ask, not a verdict.`],
+      ],
+      watch: ['Pick one principle and count something that shows it, live.', 'Compare first and second half.'],
+      task: 'Use the match notebook for a full match, then write a three-line game-model report with one number per line.',
+      src: [['Opta Analyst: Premier League playing styles 2024-25', 'https://theanalyst.com/eu/2025/04/analysing-premier-league-playing-styles-2024-25'], ['StatsBomb (Trainor): Measuring the intensity of a high press', 'https://statsbomb.com/?p=10118']] } },
 ];
 
 const DEEP_H = [
@@ -2626,6 +2935,180 @@ const DEEP_H = [
       watch: ['Note which shots you think a model would rate highly, then check the shot map.'],
       task: 'Open the hockey xG calculator and find the cut-off where a wrist shot drops below 0.05.',
       src: [['Seattle Kraken: Analytics with Alison, expected goal models', 'https://www.nhl.com/kraken/news/seattle-kraken-analytics-with-alison-expected-goal-models-328756620'], ['nhlscraper: Building and understanding xG models', 'https://archive.linux.duke.edu/cran/web/packages/nhlscraper/vignettes/example.html']] } },
+
+  { id: 'dh-nz', t: 'The neutral zone and the trap', base: ['h-nz', 'h-zones'], vids: [],
+    coach: { lead: 'The coach decides whether to meet the opponent early or wait in the neutral zone and make them come through a wall.',
+      body: [
+        ['What a trap is', `The neutral zone trap is a defensive strategy that stops the opponent from moving through the neutral zone and forces turnovers. A common version has one forechecker in the offensive zone and four players set up in the neutral zone. It is most associated with Jacques Lemaire’s New Jersey Devils from the mid-1990s.`],
+        ['The coach’s answer to critics', `Lemaire was criticised for making games dull. His reply, quoted by NHL.com: “We score more than most teams and it helps us win games.” The trap was never illegal; it was a choice about risk.`],
+        ['The 1-3-1 and how to beat it', `Guy Boucher’s Tampa Bay Lightning used a 1-3-1 that put almost no pressure on the puck until it reached centre ice. In November 2011 the Flyers answered by simply holding the puck in their own zone and refusing to attack. Coaches’ real answers are quicker: fast D-to-D passes to move the first forechecker, stretch passes, and chip-and-chase into space behind the line.`],
+      ],
+      watch: ['Where does the defending team start pressure: deep in the offensive zone, or at the red line?', 'How many players are in the neutral zone when the opponent breaks out?', 'How does the attacking team try to get through: carry, chip or stretch pass?'],
+      task: 'For one period, note where each team’s first pressure starts on the opponent’s breakouts: offensive zone, blue line or red line.',
+      src: [['Wikipedia: Neutral zone trap', 'https://en.wikipedia.org/wiki/Neutral_zone_trap'], ['NHL.com (Stan Fischler): The 1995 Final and Lemaire’s trap', 'https://www.nhl.com/devils/news/topic/sundays-with-stan/the-decisive-game-1-vs-detroit-sundays-with-stan-325757128'], ['Sports Illustrated: Did the Lightning trap the entire NHL?', 'https://www.si.com/nhl/2011/11/10/did-the-lightning-trap-the-entire-nhl']] },
+    scout: { lead: 'The scout looks for players who can beat a clogged neutral zone, and players who make a trap work.',
+      body: [
+        ['Beating the wall', `Against a set neutral zone, the valuable skills are quick, accurate first passes, skating with the puck at speed and the vision for a stretch pass. A defenceman who can move the puck before the forecheck sets is worth a lot against trapping teams.`],
+        ['Making the trap work', `A trap needs disciplined players who hold their lanes, read passes and turn turnovers into counters. Sports Illustrated described how Tampa’s 1-3-1 created transition chances from those turnovers.`],
+        ['Stick and angles', `In the neutral zone, the stick is the main defensive tool: an active stick in the passing lane, and skating angles that push the carrier to the boards.`],
+      ],
+      watch: ['Pick a defenceman: how quickly does he move the puck under pressure?', 'Pick a forward without the puck: does he hold his lane or chase the puck?'],
+      task: 'Scout one defenceman’s breakout passes for a period: how many went through the middle, how many up the wall, how many were chipped?',
+      src: [['Sports Illustrated Vault: Cracking the code (Tampa’s 1-3-1)', 'https://vault.si.com/vault/2011/05/16/cracking-the-code'], ['Sports Illustrated: What do scouts look for in an NHL prospect?', 'https://www.si.com/nhl/2015/06/24/nhl-draft-scout-assessing-prospect-talent-skill-speed-size']] },
+    analyst: { lead: 'The analyst measures the neutral zone through entries: how often and how a team gets in, and what it allows.',
+      body: [
+        ['Entries predict goals', `A Hockey Graphs study found that a team’s rate of controlled entries predicts its future goals almost as well as shots do, while the rate of dump-ins has little to no predictive value. The neutral zone is where much of a team’s offence is decided.`],
+        ['Score changes the neutral zone', `Another Hockey Graphs piece showed that leading teams make a smaller share of entries, but carry the puck in more often on the entries they do make. Raw neutral-zone numbers need the score as context.`],
+        ['Defending entries', `For the defending team, the useful numbers are entries against, the share of those that were controlled, and the shots that followed. A trap works if it turns controlled entries into dump-ins or turnovers.`],
+      ],
+      watch: ['Log entries for both teams for a period: carry, pass or dump.', 'Note entries against that came straight through the middle.'],
+      task: 'Use the match notebook: tag “Carry-in entry”, “Dump-in” and “Neutral-zone turnover” for one period and compare the two teams.',
+      src: [['Hockey Graphs: Tactalytics, using data for neutral zone decisions', 'https://hockey-graphs.com/2016/08/03/tactalytics-using-data-to-inform-tactical-neutral-zone-decisions/'], ['Hockey Graphs: Neutral zone score effects', 'https://hockey-graphs.com/2015/10/02/neutral-zone-score-effects-how-does-the-game-score-affect-play-in-the-neutral-zone/']] } },
+
+  { id: 'dh-dzone', t: 'Defensive zone coverage', base: ['h-dzone', 'h-slot'], vids: [],
+    coach: { lead: 'The coach chooses a coverage system for the defensive zone: man-to-man, zone or a mix.',
+      body: [
+        ['Three families', `Man-to-man assigns each player a body to follow. Zone coverage assigns areas. Many NHL teams use a hybrid. Coaching resources sum it up: man-to-man rewards strong individual defenders and skating, zone rewards positional discipline and communication, hybrid rewards smart, adaptable players.`],
+        ['Box plus one', `The box plus one keeps four players in a box protecting the slot while one pressures the puck. Its strength is forcing play to the outside, into the “soft areas” where far fewer goals are scored.`],
+        ['Swarm', `A swarm coverage is high-pressure: several players collapse on the puck to kill the play quickly after an entry or a shot. When the puck escapes above the circles, the swarm turns into man-to-man.`],
+      ],
+      watch: ['When the puck is in the corner, how many defenders go there?', 'Who covers the net-front and the slot?', 'Do defenders follow their man up to the point, or stay in their area?'],
+      task: 'Watch three long defensive-zone shifts and decide: man, zone or hybrid. Write one clue for each.',
+      src: [['HockeyShare: Box plus one, D-zone coverage', 'https://v2.hockeyshare.com/blog/box-plus-one-d-zone-coverage'], ['The Coaches Site: What is hybrid defensive zone coverage?', 'https://members.thecoachessite.com/article/what-is-hybrid-defensive-zone-coverage-in-hockey'], ['The Coaches Site: What is defensive zone coverage?', 'https://members.thecoachessite.com/article/what-is-defensive-zone-coverage-in-hockey']] },
+    scout: { lead: 'The scout grades defensive play by the details that do not show up in the box score.',
+      body: [
+        ['Skating first', `Man-to-man coverage especially needs players with above-average skating and conditioning, because they have to follow their man everywhere. Scouts also look for gap control and backwards skating for defencemen.`],
+        ['Stick, body, head', `Good defenders keep an active stick in passing lanes, win board battles with body position, and shoulder-check to find the opponent who is sneaking into the slot.`],
+        ['Reading, not chasing', `The most common mistake is chasing the puck and leaving a man open in front of the net. Scouts value the forward who stays in his lane and the defenceman who knows when to leave the net-front.`],
+      ],
+      watch: ['Follow one defenceman for a shift: does he check over his shoulder?', 'Does a centre support low in the corner, or drift to the point too early?'],
+      task: 'Scout one defenceman for a period: count battles won, sticks in lanes and times he lost his man.',
+      src: [['The Coaches Site: What is man-to-man defensive zone coverage?', 'https://members.thecoachessite.com/article/what-is-man-to-man-defensive-zone-coverage-in-hockey'], ['The Hockey Writers: The art of scouting', 'https://thehockeywriters.com/the-art-of-scouting-2/']] },
+    analyst: { lead: 'The analyst measures coverage by what it allows: where shots come from, not how many there are.',
+      body: [
+        ['Quality over quantity', `A team can allow many shots and still defend well if they come from the outside. Expected goals against and the share of shots from the slot tell the real story.`],
+        ['Passes into the slot', `Hand-tracked data such as the All Three Zones project records passes, including those into the slot from behind the net or across it. These passes are the most dangerous and show where a coverage system breaks.`],
+        ['Hybrid in the data', `Jack Han’s analysis notes that many NHL teams use a hybrid coverage. In data terms, look for whether a team allows few slot shots but more point shots: that is the box plus one doing its job.`],
+      ],
+      watch: ['Mark the location of every shot against in a period on a rink sketch.', 'Note how many came after a pass into the slot.'],
+      task: 'Use the match notebook: tag “Slot chance” and “Point shot” for the team attacking your favourite team for a period. Which dominated?',
+      src: [['Jack Han: Man-on-man vs. zone defence', 'https://jhanhky.substack.com/p/man-on-man-vs-zone-defense'], ['All Three Zones: Passing project revisited', 'https://allthreezones.substack.com/p/passing-project-revisited'], ['Seattle Kraken: Analytics with Alison, expected goal models', 'https://www.nhl.com/kraken/news/seattle-kraken-analytics-with-alison-expected-goal-models-328756620']] } },
+
+  { id: 'dh-lines', t: 'Lines, matchups and deployment', base: ['h-lines'], vids: [],
+    coach: { lead: 'The coach decides who plays with whom, against whom, and where each shift starts.',
+      body: [
+        ['Building lines', `Lines combine roles: a playmaker with a shooter, a forechecker who retrieves pucks. Defence pairs often mix a puck mover with a stay-at-home partner. The aim is that every line has a clear job.`],
+        ['The last change', `At home, the coach changes after the visitors, so he can choose the matchup: for example, his best defensive pair against the opponent’s top line. On the road, he must react on the fly.`],
+        ['Zone starts', `Coaches send offensive players out for offensive-zone faceoffs and trusted defenders for defensive-zone draws. Most shifts, however, start on the fly, so deployment is more than faceoffs.`],
+      ],
+      watch: ['Which line goes out for a defensive-zone faceoff late in the game?', 'At home, which opponent line does your favourite team’s top pair face?', 'Do the lines change after a goal?'],
+      task: 'In a period, write down which line started each faceoff in each zone. Who does the coach trust?',
+      src: [['Wikipedia: Analytics (ice hockey), zone starts', 'https://en.wikipedia.org/wiki/Analytics_(ice_hockey)'], ['FiveThirtyEight: The people pushing the NHL into the advanced stats era', 'https://fivethirtyeight.com/features/the-people-pushing-the-nhl-into-the-advanced-stats-era']] },
+    scout: { lead: 'The scout judges a player in the context of the minutes he is given.',
+      body: [
+        ['Tough minutes', `A defenceman who plays the most minutes against the top lines will have worse raw numbers than one sheltered on the third pair. FiveThirtyEight’s example from the Flyers: their top pair played the most minutes, faced the toughest competition and still had the best shot-share numbers.`],
+        ['Who makes linemates better', `Scouts watch whether a player drives play or rides with good linemates. Moving a player to another line is a quick test.`],
+        ['Role projection', `A prospect who scores on the first line in junior may project as a checking forward in the NHL. Scouts ask which role he will realistically fill.`],
+      ],
+      watch: ['Who does your player share most of his shifts with?', 'Does the team still create chances when he is on a different line?'],
+      task: 'Pick one forward and describe his deployment: linemates, faceoff zones and opposing lines.',
+      src: [['FiveThirtyEight: The people pushing the NHL into the advanced stats era', 'https://fivethirtyeight.com/features/the-people-pushing-the-nhl-into-the-advanced-stats-era'], ['NHL.com: Central Scouting on how prospects are evaluated', 'https://www.nhl.com/news/nhl-central-scouting-players-watch-list-complementary-piece-for-teams']] },
+    analyst: { lead: 'The analyst adjusts for deployment, and knows which adjustments matter less than people think.',
+      body: [
+        ['Zone starts are overrated', `Matt Cane at Hockey Graphs found that for most players, zone starts have a relatively small effect on performance, even though writers often explain results with “sheltered minutes”. Most shifts begin on the fly, so faceoff location is only part of the picture.`],
+        ['With or without you', `Comparing a player’s results with and without each teammate shows who drives play. Hockey Graphs notes that people with basic analytics knowledge could build sensible defence pairs from these numbers alone.`],
+        ['Modern models', `Regularised adjusted plus-minus (RAPM) models adjust for teammates, opponents, score and zone all at once, which is the standard way public analysts handle deployment today.`],
+      ],
+      watch: ['Note the zone of each faceoff and who took it.', 'Count shifts that started on the fly versus at a faceoff.'],
+      task: 'Use the match notebook: tag “Offensive-zone faceoff” and “Defensive-zone faceoff” for one team for a period, and note which line took each one.',
+      src: [['Hockey Graphs: A new way to measure deployment', 'https://hockey-graphs.com/2015/10/19/a-new-way-to-measure-deployment-expected-faceoff-goal-differential/'], ['Hockey Graphs: Meatballs and the art of deployment', 'https://hockey-graphs.com/tag/deployment'], ['Evolving Hockey: Glossary', 'https://evolving-hockey.com/glossary/general-terms/']] } },
+
+  { id: 'dh-late', t: 'The late game and the empty net', base: ['h-late', 'h-score'], vids: [],
+    coach: { lead: 'The coach manages the last minutes: when to pull the goalie, who goes out, and how to protect a lead.',
+      body: [
+        ['Earlier than ever', `Patrick Roy, as Colorado coach in the 2014 playoffs, pulled his goalie on average about 90 seconds earlier than other coaches, according to FiveThirtyEight. Since then, early pulls have become common. Seattle coach Dave Hakstol has said there has been “a real trend” of pulling earlier.`],
+        ['More than a clock', `Hakstol also explained that timing depends on the situation: which players are available and rested, where the faceoff is, and the feel of the game. A coach may wait a few seconds for his best six to be ready.`],
+        ['The 6-on-5 setup', `With the extra attacker, teams usually set up a strong net-front presence and use the extra player to create a two-on-one somewhere in the zone. Protecting the lead, the defending team packs the slot and tries to clear the puck the length of the ice.`],
+      ],
+      watch: ['How much time is left when the goalie is pulled, and where is the faceoff?', 'Who are the six skaters? Is there a defenceman at all?', 'How does the leading team defend: box, or pressure?'],
+      task: 'Next close game: write down the time of the goalie pull and whether you agree with it, and why.',
+      src: [['FiveThirtyEight: NHL coaches are pulling goalies earlier than ever', 'https://fivethirtyeight.com/features/nhl-coaches-are-pulling-goalies-earlier-than-ever'], ['Seattle Kraken: Analytics with Alison, pulling the goaltender', 'https://www.nhl.com/kraken/news/analytics-with-alison-pulling-the-goaltender-327235290']] },
+    scout: { lead: 'The scout notes who coaches trust when the game is on the line.',
+      body: [
+        ['Trusted players', `The players on the ice in the last two minutes, at 6-on-5 or protecting a lead, are the ones the coach trusts most. For a scout, that is a signal about a player’s real standing in his team.`],
+        ['Specialist skills', `At 6-on-5, net-front strength, quick hands in tight and calm puck movement on the point matter. Protecting a lead calls for faceoff wins, shot blocking and clearing the puck under pressure.`],
+        ['Composure', `Late-game shifts show composure: does the player panic with the puck, or make the simple play?`],
+      ],
+      watch: ['Who is on the ice for the defensive-zone faceoff in the last minute?', 'Who stands in front of the net at 6-on-5?'],
+      task: 'List the six skaters used at 6-on-5 in one game and explain each one’s role in a few words.',
+      src: [['Seattle Kraken: Analytics with Alison, pulling the goaltender', 'https://www.nhl.com/kraken/news/analytics-with-alison-pulling-the-goaltender-327235290'], ['The Hockey Writers: The art of scouting', 'https://thehockeywriters.com/the-art-of-scouting-2/']] },
+    analyst: { lead: 'The analyst shows why pulling earlier is the right bet, even when it often fails.',
+      body: [
+        ['The models', `Asness and Brown’s 2018 study suggested pulling the goalie with about 6:10 left when down by one, and with as much as 13 minutes left when down by two. A model reported by FiveThirtyEight put the chance of tying at about 19–20% when pulling with 2½ minutes left, against 17% at the one-minute mark.`],
+        ['How it really works out', `In 2019-20, teams that pulled their goalie while trailing scored 8.7% of the time, according to the Kraken’s analytics writer. Most pulls fail, but losing by two counts the same as losing by one, so the extra risk costs little.`],
+        ['The side effect', `Empty-net goals have hit records: 477 in the 2021-22 regular season, according to ESPN. Travis Yost at TSN noted that coaches used to pull at around 70 seconds when down one; data has moved that earlier.`],
+      ],
+      watch: ['Log the time of each goalie pull and the outcome (goal for, goal against, nothing).', 'Count shots at 6-on-5.'],
+      task: 'Use the match notebook: tag “Goalie pulled” and “Goal” in close games; the timeline shows what happened after each pull.',
+      src: [['The Spokesman-Review: Why NHL teams are pulling goalies earlier (Asness and Brown)', 'https://www.spokesman.com/stories/2022/jun/21/heres-why-the-kraken-and-other-nhl-teams-are-pulli/'], ['ESPN: Why the 2022 playoffs set a new empty-net goals record', 'https://www.espn.com/nhl/story/_/id/34020506/why-2022-stanley-cup-playoffs-set-new-empty-net-goals-record'], ['TSN (Travis Yost): Data is influencing the strategy behind pulling goaltenders', 'https://tsn.ca/data-is-influencing-the-strategy-behind-pulling-goaltenders-1.1193806']] } },
+
+  { id: 'dh-score', t: 'Shot share and score effects', base: ['h-corsi', 'h-score'], vids: ['G47lU3CSbkE'],
+    coach: { lead: 'The coach knows that the score changes how both teams play, and plans for it.',
+      body: [
+        ['Protecting a lead', `Leading teams tend to sit back, chip pucks out and limit risk. Trailing teams push defencemen up and shoot more. This is why the team that is behind often dominates the shot count late in games.`],
+        ['Choosing when to sit back', `Some coaches keep pushing with a lead, others defend. Tampa’s Guy Boucher was happy to hold the dangerous Flyers “to only a handful of shots” with his 1-3-1, even if the game was dull.`],
+        ['Don’t over-react', `A coach who sees his team out-shot while leading by two should not panic: that is expected. The question is whether the shots against are dangerous.`],
+      ],
+      watch: ['After a goal, which team takes over the shot count?', 'Does the leading team still try to attack, or just clear?'],
+      task: 'Note shots for both teams in the ten minutes before and after the first goal.',
+      src: [['Evolving Hockey: Glossary, score and venue effects', 'https://evolving-hockey.com/glossary/general-terms/'], ['Sports Illustrated: Did the Lightning trap the entire NHL?', 'https://www.si.com/nhl/2011/11/10/did-the-lightning-trap-the-entire-nhl']] },
+    scout: { lead: 'The scout reads a player’s numbers with the score in mind.',
+      body: [
+        ['Context in the numbers', `A player who is often used to protect leads will have worse raw shot share than his real impact. A forward who plays a lot when his team is chasing may look better than he is.`],
+        ['Watch the right moments', `Scouts try to see a player in tied games as well as when leading or trailing, because tied games show how the coach really wants to play.`],
+        ['Beyond shots', `Shot share says who has the puck. The eye test adds how: through controlled entries and quick puck movement, or by dumping and grinding.`],
+      ],
+      watch: ['Note the score whenever your player is on the ice for a big chance.', 'Is he used more when leading or trailing?'],
+      task: 'Scout one player across a game and split your notes into tied, leading and trailing.',
+      src: [['FiveThirtyEight: The people pushing the NHL into the advanced stats era', 'https://fivethirtyeight.com/features/the-people-pushing-the-nhl-into-the-advanced-stats-era'], ['Hockey Graphs: Neutral zone score effects', 'https://hockey-graphs.com/2015/10/02/neutral-zone-score-effects-how-does-the-game-score-affect-play-in-the-neutral-zone/']] },
+    analyst: { lead: 'The analyst adjusts shot share for the score, because raw numbers mislead.',
+      body: [
+        ['Corsi in one line', `Corsi is simply shot attempts: goals, shots on goal, missed shots and blocked shots. Converted to a share (CF%), it is the foundation of modern hockey statistics.`],
+        ['Score adjustment', `Micah Blake McCurdy showed that adjusting shot share for the score predicts future results better than raw numbers, and much better than the older “score close” filter. Adjusting for the score matters far more than adjusting for home and away.`],
+        ['How it works', `Each shot attempt is weighted by how common it is in that score state: attempts by a trailing team count a little less, attempts by a leading team a little more. Most public stat sites now offer score- and venue-adjusted numbers by default.`],
+      ],
+      watch: ['Count shot attempts for both teams and split them by score state.', 'Note how long each team spent leading.'],
+      task: 'Use the match notebook: tag “Shot attempt” and “Goal” for both teams for a full game; the report compares the shot share before and after the first goal.',
+      src: [['Hockey Graphs (McCurdy): Adjusted possession measures', 'https://hockey-graphs.com/2014/11/13/adjusted-possession-measures/'], ['Evolving Hockey: Glossary', 'https://evolving-hockey.com/glossary/general-terms/']] } },
+
+  { id: 'dh-identity', t: 'Finding a team’s identity', base: ['h-pattern', 'h-live', 'h-explain'], vids: ['fA1Fc7MMIwI'],
+    coach: { lead: 'The coach builds an identity: a few habits the team shows every night, whatever the opponent.',
+      body: [
+        ['The modern mindset', `In theScore’s survey of coaches, Steve Yzerman described today’s attacking team as one that prioritises puck possession and motion in the offensive zone, with defencemen activating often. Most NHL coaches now think along similar lines.`],
+        ['Identity in a sentence', `Strong identities are simple: “we forecheck hard and shoot from everywhere”, “we play fast through the neutral zone”. Carolina under Rod Brind’Amour, champions in 2026, are a well-known example of an identity built on relentless pressure and shot volume, supported by the club’s analytics.`],
+        ['Systems serve the identity', `Forecheck, breakout, neutral-zone and defensive coverage are chosen to fit the identity and the players. A team that wants to play fast will choose systems that create turnovers and quick transitions.`],
+      ],
+      watch: ['After one period, describe the team in one sentence.', 'Which habits repeat every shift?', 'Does the identity change when they lead?'],
+      task: 'Watch one full game of your favourite team and write its identity in one sentence, with two examples.',
+      src: [['theScore: “No one fears a defensive team”, what coaches say', 'https://www.thescore.com/nhl/news/2599597/no-one-fears-a-defensive-team-whats-driving-hockeys-offensive-boom'], ['ESPN: How the Hurricanes’ jock-nerd alliance won the Stanley Cup', 'https://www.espn.com/nhl/story/_/id/49063240/nhl-2026-playoffs-stanley-cup-final-carolina-hurricanes-win-championship-rod-brindamour-eric-tulsky']] },
+    scout: { lead: 'The scout asks whether a player fits the team’s identity, not only whether he is good.',
+      body: [
+        ['Fit', `A slick puck carrier may struggle in a dump-and-chase team, and a pure grinder may be wasted in a possession team. Scouts match the player’s habits to the identity of the team that would sign him.`],
+        ['Skating decides a lot', `Sabres amateur scout Marty Stein puts it simply: if you cannot skate at a high level, you cannot make it. Modern identities built on pace make skating even more important.`],
+        ['Habits travel', `Work rate, puck support and decision speed tend to carry over between teams. Those are the traits scouts trust most when projecting a player into a new identity.`],
+      ],
+      watch: ['Pick a player and list three habits you saw more than once.', 'Would those habits fit your favourite team’s identity?'],
+      task: 'Write a short note on one player from another team: would he fit your favourite team, and why?',
+      src: [['University of Alberta: What scouts look for in hockey prospects', 'https://www.ualberta.ca/en/folio/2019/06/what-scouts-look-forand-watch-out-forin-hockey-prospects.html'], ['Hockey’s Arsenal: What do hockey scouts look for?', 'https://hockeysarsenal.substack.com/p/what-do-scouts-look-for-in-a-hockey']] },
+    analyst: { lead: 'The analyst describes identity with a handful of numbers that fit together.',
+      body: [
+        ['A style profile', `Useful markers are shot share, xG share, controlled entry and exit rates, dump-in rate, forecheck pressure and where shots come from. Together they show whether a team is a possession team, a forechecking team or a counter-attacking one.`],
+        ['Tracking data adds zone time', `NHL EDGE tracking now publishes offensive zone time and skating speed. Zone time complements shot share: a team can spend a lot of time in the zone but create little.`],
+        ['Tell the story', `The analyst’s report links numbers to the identity: “We dump in more than most teams, but we win most of those pucks back: that is our forecheck working.” A number without a story is easy to ignore.`],
+      ],
+      watch: ['Track one team’s entries, exits and shots for a period.', 'Check NHL EDGE for its zone time after the game.'],
+      task: 'Use the match notebook for a full game, then write a three-line identity report with a number in each line.',
+      src: [['Hockey Graphs: Tactalytics, using data for neutral zone decisions', 'https://hockey-graphs.com/2016/08/03/tactalytics-using-data-to-inform-tactical-neutral-zone-decisions/'], ['NHL EDGE glossary', 'https://www.nhl.com/nhl-edge/glossary'], ['The Analytical Darling: The one statistic powering the Canes', 'https://theanalyticaldarling.substack.com/p/the-one-statistic-powering-the-canes']] } },
 ];
 
 const LENSES = [['coach', 'Coach', 'What is the plan, and how is it trained?'], ['scout', 'Scout', 'Which players make it work, and how do you spot them?'], ['analyst', 'Data analyst', 'How is it measured, and what do the numbers miss?']];
@@ -2799,6 +3282,17 @@ document.addEventListener('click', (e) => {
   else if (a === 'setA') { S.pa = v; S.pb = null; render(); window.scrollTo(0, 0); }
 });
 document.addEventListener('input', (e) => { learnInput(e.target); });
+document.addEventListener('toggle', (e) => { if (e.target.classList?.contains('nblog')) S.nblog = e.target.open; if (e.target.classList?.contains('nbadjw')) S.nbadjo = e.target.open; }, true);
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('nbclock') || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const n = nbCur(LSP()); if (!n) return;
+  const fire = (act, v) => { const b = document.createElement('button'); b.dataset.act = act; if (v != null) b.dataset.v = v; b.style.display = 'none'; document.body.appendChild(b); b.click(); b.remove(); };
+  if (e.code === 'Space') { e.preventDefault(); fire('nbrun'); }
+  else if (e.key === 't' || e.key === 'T') fire('nbside', String(1 - n.side));
+  else if (e.key === 'u' || e.key === 'U') fire('nbundo');
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); fire('nbadj', '-10'); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); fire('nbadj', '10'); }
+});
 document.addEventListener('change', (e) => {
   const t = e.target;
   if (t.dataset.act === 'teampick') { S.team = t.value; render(); }

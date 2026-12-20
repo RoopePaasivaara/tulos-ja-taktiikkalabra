@@ -20,7 +20,7 @@ Avaa Lab sovelluksen yläkulman **Lab**-napista tai suoraan osoitteesta `https:/
 - **Teams:** tyylikartta, joukkueiden sormenjäljet, lähimmät tyylivastineet viidestä sarjasta ja odotettujen pisteiden taulukko.
 - **Matches:** Unitedin otteluraportit: xG-kulku, laukauskartat ja pelitapamittarit.
 - **Players:** kahden pelaajan vertailu prosenttipisteinä, viimeistely ja pelaajaprofiilit. Pelaaja B valitaan oletuksena tilastollisesti lähimmäksi vastineeksi.
-- **Learn:** analyytikkokurssi kumpaankin lajiin (22 oppituntia neljällä tasolla, tarkistettu valmennusliittojen ja analytiikkalähteiden aineistoja vasten). Jokaisessa oppitunnissa "Spot it live" -lista, "Say it like an analyst" -esimerkit, visa ja aiheen videot. Peruskurssin jälkeen avautuvat syventävät opinnot: kuusi aihetta per laji kolmen ammattilaisen silmin (valmentaja → scout → data-analyytikko), lähteet linkkeineen. Työkalut: xG-laskuri, maalipaikkasimulaattori, animoidut taktiikkataulut, ottelumuistio, videopankki (YouTube) ja sanastokortit. Edistyminen tallentuu selaimeen.
+- **Learn:** analyytikkokurssi kumpaankin lajiin (22 oppituntia neljällä tasolla, tarkistettu valmennusliittojen ja analytiikkalähteiden aineistoja vasten). Jokaisessa oppitunnissa "Spot it live" -lista, "Say it like an analyst" -esimerkit, visa ja aiheen videot. Peruskurssin jälkeen avautuvat syventävät opinnot: kaksitoista aihetta per laji kolmen ammattilaisen silmin (valmentaja → scout → data-analyytikko), lähteet linkkeineen. Työkalut: xG-laskuri, maalipaikkasimulaattori, animoidut taktiikkataulut, ottelumuistio (ottelukello sekunnin tarkkuudella, synkronointi TV-kuvaan, aikajana, momentumkaavio, muokattava tapahtumaloki, näppäinoikotiet koneella ja automaattinen raportti pelitavasta ajan yli), videopankki (YouTube) ja sanastokortit. Edistyminen tallentuu selaimeen.
 
 Datalähteet:
 
@@ -76,6 +76,12 @@ Muokkaa tiedostoa suoraan GitHubissa (kynä-ikoni) ja tallenna. Muutos päivitty
 - GitHub voi viivästyttää ajastettuja ajoja ruuhka-aikoina, joten päivitysväli vaihtelee käytännössä 15-30 minuutin välillä.
 - `keepalive.yml` tekee kerran kuussa pienen commitin, koska GitHub pysäyttää ajastetut ajot 60 päivän hiljaisuuden jälkeen.
 
+
+## Viikkokatsaus ja pelaajavertailu
+
+- **Viikkokatsaus:** `scripts/weekly.mjs` kokoaa joka päivityksessä edellisen kokonaisen viikon (ma–su Suomen aikaa) suosikkijoukkueista: tulokset, maalit, parhaat pelaajat otteluraporteista, NHL:ssä xG laukausdatasta, sarjasijoituksen muutos ja tämän viikon ottelut. Today-näkymässä kortti näkyy ylhäällä maanantaista keskiviikkoon ja muulloin taitettuna suosikkien alla. Sijoitushistoria (35 päivää) kulkee mukana `weekly.json`-tiedostossa.
+- **Pelaajavertailu:** pelaajasivulla "Compare with another player". Toinen pelaaja haetaan nimellä tai valitaan saman roolin joukkuetovereista. Vertailussa kauden luvut, per peli / per 90 -tahdit, rooli joukkueessa (peliaika ja maaliosuus) ja viimeiset 10 ottelua (NHL). Osoite `#pc/<joukkue>/<pelaaja>/<joukkue>/<pelaaja>` on jaettavissa.
+- **Suomalaiset NHL:ssä:** jos NHL:n tilastopalvelu ei vastaa, lista kootaan joukkueiden rostereista (syntymämaa FIN) ja joukkuetilastoista.
 
 ## Värit ja livetulos
 
