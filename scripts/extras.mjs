@@ -11,6 +11,7 @@
 
 import { writeFile, mkdir } from 'node:fs/promises';
 import { slug, teamKey } from './schedule-days.mjs';
+import { buildWeekly } from './weekly.mjs';
 import { nhlProjection, liigaProjection, footballProjection } from './projections.mjs';
 
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports';
@@ -375,6 +376,9 @@ export async function buildExtras({ data, outDir, fetchJSON, now = new Date(), s
   const players = [];
   for (const [k, R] of Object.entries(rosters)) for (const p of R.players) players.push([p.id, p.name, k, p.pos || p.g, R.lg === 'nhl' ? 'NHL' : R.lg === 'liiga' ? 'Liiga' : data.football?.leagues?.[R.lg]?.short || R.lg]);
   await writeFile(`${outDir}/search.json`, JSON.stringify({ teams: [...teams.values()], players }));
+
+  // viikkokatsaus suosikeista
+  try { log.push(await buildWeekly({ data, outDir, fetchJSON, site, now })); } catch (e) { log.push(`weekly failed (${e.message})`); }
 
   return log.join(', ');
 }
