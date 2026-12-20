@@ -110,8 +110,8 @@ const SIGMA = 0.5; // epävarmuus joukkueen todellisesta tasosta: hajonta = SIGM
 // Yhdistää ESPN:n joukkueet Labin (Understat) joukkueisiin nimen perusteella.
 const XG_ALIASES = { internazionale: 'inter', 'borussia monchengladbach': 'borussia m gladbach', '1 fc koln': 'fc cologne', 'fc koln': 'fc cologne', 'paris saint germain': 'paris saint germain', 'hamburg sv': 'hamburger sv', 'wolverhampton wanderers': 'wolverhampton wanderers', 'brighton hove albion': 'brighton', 'deportivo alaves': 'alaves', 'atletico madrid': 'atletico madrid', 'real sociedad': 'real sociedad', 'stade rennais': 'rennes', 'olympique lyonnais': 'lyon', 'olympique de marseille': 'marseille', 'as monaco': 'monaco', 'parma': 'parma calcio 1913', 'rb leipzig': 'rasenballsport leipzig' };
 const GEN = new Set(['fc', 'afc', 'cf', 'ac', 'as', 'sc', 'ssc', 'vfl', 'vfb', 'tsg', 'rcd', 'de', 'club', 'calcio', 'sv', 'hellas', 'ud', 'cd', 'rc', 'ogc', 'stade', 'losc', 'us', 'acf', 'bc', '1', '1899', '1913', '05', '04', 'hotspur', 'albion', 'and']);
-const nm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-const core = (s) => nm(s).split(' ').filter(w => !GEN.has(w)).join(' ');
+export const nm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+export const core = (s) => nm(s).split(' ').filter(w => !GEN.has(w)).join(' ');
 export function matchXgTeams(rows, labTeams) {
   const out = new Map(), taken = new Set();
   const L = (labTeams || []).map(t => ({ t, n: nm(t.title), c: core(t.title) }));

@@ -12,6 +12,7 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { slug, teamKey } from './schedule-days.mjs';
 import { buildWeekly } from './weekly.mjs';
+import { buildKits } from './kits.mjs';
 import { nhlProjection, liigaProjection, footballProjection } from './projections.mjs';
 
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports';
@@ -410,6 +411,9 @@ export async function buildExtras({ data, outDir, fetchJSON, now = new Date(), s
     } else log.push(`team colours reused (${Object.keys(col.teams).length})`);
     await writeFile(`${outDir}/colors.json`, JSON.stringify(col));
   } catch (e) { log.push(`team colours failed (${e.message})`); }
+
+  // ottelukohtaiset pelipaidat (Sofascore, kun kokoonpanot on julkistettu)
+  try { log.push(await buildKits({ data, outDir, fetchJSON, site, now, schedGames })); } catch (e) { log.push(`kits failed (${e.message})`); }
 
   // viikkokatsaus suosikeista
   try { log.push(await buildWeekly({ data, outDir, fetchJSON, site, now })); } catch (e) { log.push(`weekly failed (${e.message})`); }
