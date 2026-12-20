@@ -1326,7 +1326,7 @@ select.q { width: 100%; }
     const P = projOf(lg); if (!P?.ratings) return null;
     const A = P.ratings[hk], B = P.ratings[ak]; if (A == null || B == null) return null;
     if (lg === 'nhl' || lg === 'liiga') { const o = (A / (1 - A)) / (B / (1 - B)) * 1.12; const h = o / (1 + o); return { h, d: null, a: 1 - h }; }
-    const avg = P.model?.avg || 1.35, lh = avg * 1.12 * A[0] * B[1], la = avg * 0.89 * B[0] * A[1];
+    const avg = P.model?.avg || 1.35, [hf, af] = P.model?.home || [1.12, 0.89], lh = avg * hf * A[0] * B[1], la = avg * af * B[0] * A[1];
     let h = 0, d = 0, a = 0;
     for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) { const p = pois(lh, i) * pois(la, j); if (i > j) h += p; else if (i === j) d += p; else a += p; }
     const s = h + d + a; return { h: h / s, d: d / s, a: a / s, xh: lh, xa: la };
@@ -1417,7 +1417,8 @@ select.q { width: 100%; }
       h += `<div class="tbl-wrap"><table><thead><tr><th class="tl">Team</th><th>PTS</th><th class="hide-sm">Proj.</th><th>Win</th>${zs.map(z => `<th title="${esc(z.desc)}">${esc(zl(z))}</th>`).join('')}</tr></thead><tbody>${G.odds.map(o => { const fav = favOf({ id: o.key.slice(2), name: o.name }); return `<tr class="${fav ? 'fav-row' : ''}"${fav ? ` style="--team:${esc(teamColor(fav))}"` : ''}><td class="tl team">${teamBtn(o.key, esc(o.short))}</td><td>${o.pts}</td><td class="hide-sm">${o.proj}</td><td>${pctTxt(o.first)}</td>${zs.map((z, i) => `<td${/relegat/i.test(z.desc) ? '' : ' class="pts"'}>${pctTxt(o.z[G.zones.indexOf(z)])}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
       h += `<div class="legend">${zs.map(z => `<span>${esc(zl(z))} = ${esc(z.desc)}, places ${z.from}${z.to > z.from ? `–${z.to}` : ''}</span>`).join('')}</div>`;
     }
-    h += `<p class="note">${P.model.sims.toLocaleString('en-GB')} simulations of the remaining fixtures. Each team's attack and defence come from goals scored and conceded so far (pulled towards average early on), with home advantage. Zones follow the table notes, so they change if the league awards extra places.</p>`;
+    const M = P.model, xgAll = M.xg && M.xg === M.teams;
+    h += `<p class="note">${M.sims.toLocaleString('en-GB')} simulations of the remaining fixtures. ${M.xg ? `Each team's attack and defence are ${Math.round((M.xgW || 0.7) * 100)}% expected goals (Understat) and ${100 - Math.round((M.xgW || 0.7) * 100)}% actual goals${xgAll ? '' : ` (${M.xg} of ${M.teams} teams; the rest use goals only)`}, because xG predicts future goals better than goals do.` : `Each team's attack and defence come from goals scored and conceded so far; no xG data is available for this league.`} Ratings are pulled towards the league average early in the season. ${M.homeMeasured ? `Home advantage is measured from this season's ${M.homeN} games` : 'Home advantage uses a typical value'} (home teams score ${M.home ? Math.round((M.home[0] / M.home[1] - 1) * 100) : 26}% more than away teams). Every simulated season also draws each team's true level with some uncertainty, so the odds are not over-confident. Injuries, transfers and manager changes are not modelled. Zones follow the table notes.</p>`;
     return h;
   }
 
