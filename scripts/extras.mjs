@@ -341,11 +341,18 @@ export async function buildExtras({ data, outDir, fetchJSON, now = new Date(), s
   const proj = {};
   try { proj.nhl = nhlProjection(data.hockey?.nhl?.standings, { fixtures: pc.nhlFx }); } catch (e) { log.push(`NHL projection failed: ${e.message}`); }
   try { proj.liiga = liigaProjection(data.hockey?.liiga?.standings, { fixtures: (liigaAll || []).filter(g => !g.done && g.s !== 'post').map(g => [g.home.name, g.away.name]) }); } catch (e) { log.push(`Liiga projection failed: ${e.message}`); }
+  // xG-data Labista (Understat, viisi suurta sarjaa): päivittyy 6 tunnin välein julkaistulla sivustolla
+  let lab = null;
+  if (site) { try { lab = await fetchJSON(`${site}/lab/data.json`); } catch { lab = null; } }
+  const LAB_OF = { 'eng.1': 'EPL', 'esp.1': 'La_liga', 'ita.1': 'Serie_A', 'ger.1': 'Bundesliga', 'fra.1': 'Ligue_1' };
+  const xgLog = [];
   for (const [lg, L] of Object.entries(data.football?.leagues || {})) {
     if (L.cup) continue;
     const mine = schedGames.filter(g => g.lg === lg);
-    try { const pj = footballProjection(lg, L, { played: mine.filter(g => g.s === 'post' || g.s === 'in'), future: mine.filter(g => g.s === 'pre') }); if (pj) proj[lg] = pj; } catch (e) { log.push(`${lg} projection failed: ${e.message}`); }
+    const labTeams = lab?.leagues?.find(x => x.key === LAB_OF[lg])?.teams || null;
+    try { const pj = footballProjection(lg, L, { played: mine.filter(g => g.s === 'post' || g.s === 'in'), future: mine.filter(g => g.s === 'pre'), labTeams }); if (pj) { proj[lg] = pj; if (LAB_OF[lg]) xgLog.push(`${lg} xG ${pj.model.xg}/${pj.model.teams}`); } } catch (e) { log.push(`${lg} projection failed: ${e.message}`); }
   }
+  if (xgLog.length) log.push(xgLog.join(' '));
   log.push(`projections ${Object.keys(proj).filter(k => proj[k]).join(', ')} (NHL fixtures ${pc.nhlFx?.length || 0})`);
   await writeFile(`${outDir}/playoffs.json`, JSON.stringify({ gen: now.toISOString(), nhl: nb, liiga: lp, proj }));
 

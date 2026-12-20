@@ -66,11 +66,64 @@ export function hockeyWin(a, b, home = HOCKEY_MODEL.home) {
 }
 
 // ---------- jalkapallon voimaluvut ----------
-function footballRatings(rows) {
-  const K = 6;
+// Joukkueiden hyökkäys- ja puolustusluvut. Jos Labissa on xG-data (Understat), käytetään painotettua
+// yhdistelmää: XG_W * xG + (1 - XG_W) * maalit, koska xG ennustaa tulevia maaleja paremmin kuin toteutuneet maalit.
+// Luvut vedetään kohti sarjan keskiarvoa ikään kuin jokaisella olisi K keskinkertaista ottelua lisää.
+export const XG_W = 0.7;
+const K_SHRINK = 6;
+function footballRatings(rows, xgById = null) {
+  const K = K_SHRINK;
   const games = rows.reduce((s, r) => s + r.gp, 0);
   const avg = games ? rows.reduce((s, r) => s + r.gf, 0) / games : 1.35; // maaleja per joukkue per ottelu
-  return { avg, r: rows.map(r => ({ att: ((r.gf || 0) + avg * K) / (((r.gp || 0) + K) * avg), def: ((r.ga || 0) + avg * K) / (((r.gp || 0) + K) * avg) })) };
+  let used = 0;
+  const r = rows.map(row => {
+    let gf = row.gf || 0, ga = row.ga || 0;
+    const x = xgById?.get(String(row.team?.id));
+    if (x && x.gp > 0 && row.gp > 0) {
+      const sc = row.gp / x.gp; // Understatin ja ESPN:n ottelumäärä voi erota yhdellä
+      gf = XG_W * x.xg * sc + (1 - XG_W) * gf;
+      ga = XG_W * x.xga * sc + (1 - XG_W) * ga;
+      used++;
+    }
+    return { att: (gf + avg * K) / (((row.gp || 0) + K) * avg), def: (ga + avg * K) / (((row.gp || 0) + K) * avg), gp: row.gp || 0 };
+  });
+  return { avg, r, xgUsed: used };
+}
+// Kotietu mitataan kauden pelatuista otteluista ja vedetään kohti oletusta, kunnes otteluita on riittävästi.
+function homeAdvantage(played) {
+  let hg = 0, ag = 0, n = 0;
+  for (const g of played || []) {
+    if (g.s !== 'post') continue;
+    const h = Number(g.home?.score), a = Number(g.away?.score);
+    if (!Number.isFinite(h) || !Number.isFinite(a)) continue;
+    hg += h; ag += a; n++;
+  }
+  const def = FOOTBALL_MODEL;
+  if (n < 20 || hg + ag === 0) return { home: def.home, away: def.away, n, measured: false };
+  const m = (hg + ag) / (2 * n), hm = hg / n / m, am = ag / n / m;
+  const w = n / (n + 150);
+  return { home: w * hm + (1 - w) * def.home, away: w * am + (1 - w) * def.away, n, measured: true };
+}
+function gauss(rand) { let u = 0, v = 0; while (u === 0) u = rand(); while (v === 0) v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+const SIGMA = 0.5; // epävarmuus joukkueen todellisesta tasosta: hajonta = SIGMA / sqrt(ottelut + K)
+
+// Yhdistää ESPN:n joukkueet Labin (Understat) joukkueisiin nimen perusteella.
+const XG_ALIASES = { internazionale: 'inter', 'borussia monchengladbach': 'borussia m gladbach', '1 fc koln': 'fc cologne', 'fc koln': 'fc cologne', 'paris saint germain': 'paris saint germain', 'hamburg sv': 'hamburger sv', 'wolverhampton wanderers': 'wolverhampton wanderers', 'brighton hove albion': 'brighton', 'deportivo alaves': 'alaves', 'atletico madrid': 'atletico madrid', 'real sociedad': 'real sociedad', 'stade rennais': 'rennes', 'olympique lyonnais': 'lyon', 'olympique de marseille': 'marseille', 'as monaco': 'monaco', 'parma': 'parma calcio 1913', 'rb leipzig': 'rasenballsport leipzig' };
+const GEN = new Set(['fc', 'afc', 'cf', 'ac', 'as', 'sc', 'ssc', 'vfl', 'vfb', 'tsg', 'rcd', 'de', 'club', 'calcio', 'sv', 'hellas', 'ud', 'cd', 'rc', 'ogc', 'stade', 'losc', 'us', 'acf', 'bc', '1', '1899', '1913', '05', '04', 'hotspur', 'albion', 'and']);
+const nm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const core = (s) => nm(s).split(' ').filter(w => !GEN.has(w)).join(' ');
+export function matchXgTeams(rows, labTeams) {
+  const out = new Map(), taken = new Set();
+  const L = (labTeams || []).map(t => ({ t, n: nm(t.title), c: core(t.title) }));
+  const tryMatch = (row, test) => { const cand = L.filter(x => !taken.has(x.t.title) && test(x)); if (cand.length === 1) { out.set(String(row.team.id), cand[0].t); taken.add(cand[0].t.title); return true; } return false; };
+  const pending = rows.filter(r => r.team && r.team.id != null);
+  for (const pass of [
+    (r) => (x) => x.n === nm(r.team.name) || x.n === nm(XG_ALIASES[nm(r.team.name)] || ''),
+    (r) => (x) => x.c && x.c === core(r.team.name),
+    (r) => (x) => { const a = core(r.team.name), b = x.c; return a.length >= 4 && b.length >= 4 && (a.includes(b) || b.includes(a)); },
+    (r) => (x) => { const a = core(r.team.short || ''), b = x.c; return a.length >= 4 && b.length >= 4 && (a === b || a.includes(b) || b.includes(a)); },
+  ]) for (const r of pending) if (!out.has(String(r.team.id))) tryMatch(r, pass(r));
+  return out;
 }
 function poisson(l, rand) { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= rand(); } while (p > L && k < 15); return k - 1; }
 
@@ -225,11 +278,15 @@ function zonesOf(rows) {
 }
 
 // lg = sarjan avain, L = data.football.leagues[lg], played = pelatut ottelut [{home:{id}, away:{id}, s}], future = tulevat
-export function footballProjection(lg, L, { sims = 10000, played = [], future = [] } = {}) {
+export function footballProjection(lg, L, { sims = 10000, played = [], future = [], labTeams = null } = {}) {
   if (!L || L.cup || !L.standings?.length) return null;
   const groups = [];
   const allRows = L.standings.flatMap(g => g.rows || []);
-  const R = footballRatings(allRows);
+  const xgById = labTeams?.length ? matchXgTeams(allRows, labTeams) : null;
+  const R = footballRatings(allRows, xgById);
+  const ids = new Set(allRows.map(r => String(r.team?.id)));
+  const nowD = new Date(), seasonStart = lg === 'usa.1' ? Date.UTC(nowD.getUTCFullYear(), 0, 1) : Date.UTC(nowD.getUTCMonth() >= 6 ? nowD.getUTCFullYear() : nowD.getUTCFullYear() - 1, 6, 1);
+  const HA = homeAdvantage(played.filter(g => ids.has(String(g.home?.id)) && ids.has(String(g.away?.id)) && new Date(g.t).getTime() >= seasonStart));
   const rIdx = new Map(allRows.map((r, i) => [String(r.team.id), R.r[i]]));
   const total = L.totalGames || null;
   const pairsPlayed = new Map();
@@ -256,19 +313,21 @@ export function footballProjection(lg, L, { sims = 10000, played = [], future = 
     usedFx += fx.length;
     const zones = zonesOf(rows);
     const rr = rows.map(r => rIdx.get(String(r.team.id)) || { att: 1, def: 1 });
-    const lam = fx.map(([i, j]) => [R.avg * FOOTBALL_MODEL.home * rr[i].att * rr[j].def, R.avg * FOOTBALL_MODEL.away * rr[j].att * rr[i].def]);
-    const lamGen = rr.map(x => [R.avg * x.att, R.avg * x.def]);
     const rand = rng(seedOf(rows) + lg.length);
+    const sig = rr.map(x => SIGMA / Math.sqrt((x.gp || 0) + K_SHRINK));
+    const mA = new Array(n), mD = new Array(n);
     const cnt = { first: new Array(n).fill(0), pts: new Array(n).fill(0), z: rows.map(() => new Array(zones.length).fill(0)) };
     const pts = new Array(n), gd = new Array(n), gf = new Array(n);
     for (let s = 0; s < sims; s++) {
       for (let i = 0; i < n; i++) { pts[i] = rows[i].pts; gd[i] = rows[i].gd ?? (rows[i].gf - rows[i].ga); gf[i] = rows[i].gf; }
+      // joukkueiden taso arvotaan joka kaudelle erikseen, jotta epävarmuus omasta tasosta näkyy todennäköisyyksissä
+      for (let i = 0; i < n; i++) { mA[i] = rr[i].att * Math.exp(sig[i] * gauss(rand) - sig[i] * sig[i] / 2); mD[i] = rr[i].def * Math.exp(sig[i] * gauss(rand) - sig[i] * sig[i] / 2); }
       for (let k = 0; k < fx.length; k++) {
-        const [i, j] = fx[k], a = poisson(lam[k][0], rand), b = poisson(lam[k][1], rand);
+        const [i, j] = fx[k], a = poisson(R.avg * HA.home * mA[i] * mD[j], rand), b = poisson(R.avg * HA.away * mA[j] * mD[i], rand);
         gd[i] += a - b; gd[j] += b - a; gf[i] += a; gf[j] += b;
         if (a > b) pts[i] += 3; else if (b > a) pts[j] += 3; else { pts[i]++; pts[j]++; }
       }
-      for (let i = 0; i < n; i++) for (let g = 0; g < left[i]; g++) { const a = poisson(lamGen[i][0], rand), b = poisson(lamGen[i][1], rand); gd[i] += a - b; gf[i] += a; pts[i] += a > b ? 3 : a === b ? 1 : 0; }
+      for (let i = 0; i < n; i++) for (let g = 0; g < left[i]; g++) { const a = poisson(R.avg * mA[i], rand), b = poisson(R.avg * mD[i], rand); gd[i] += a - b; gf[i] += a; pts[i] += a > b ? 3 : a === b ? 1 : 0; }
       const ord = rows.map((r, i) => i).sort((x, y) => pts[y] - pts[x] || gd[y] - gd[x] || gf[y] - gf[x] || rand() - 0.5);
       ord.forEach((i, k) => {
         cnt.pts[i] += pts[i];
@@ -283,5 +342,5 @@ export function footballProjection(lg, L, { sims = 10000, played = [], future = 
   }
   if (!groups.length || !anyLeft) return null;
   const ratings = Object.fromEntries(allRows.map((r, i) => [`f_${r.team.id}`, [r3(R.r[i].att), r3(R.r[i].def)]]));
-  return { model: { sims, fixtures: usedFx, avg: r3(R.avg) }, groups, ratings };
+  return { model: { sims, fixtures: usedFx, avg: r3(R.avg), xg: R.xgUsed, teams: allRows.length, xgW: R.xgUsed ? XG_W : 0, home: [r3(HA.home), r3(HA.away)], homeN: HA.n, homeMeasured: HA.measured, sigma: SIGMA }, groups, ratings };
 }
