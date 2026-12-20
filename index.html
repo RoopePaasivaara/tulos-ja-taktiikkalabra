@@ -111,6 +111,7 @@ h3 { font: 600 17px/1.2 var(--cond); margin: 18px 0 6px; color: var(--muted); le
 
 /* favourites hero */
 .favs { display: grid; gap: 10px; margin-top: 8px; }
+.livestamp { color: var(--live) !important; font-weight: 600; }
 .wkgrid { display: grid; gap: 10px; margin-top: 8px; } @media (min-width: 900px) { .wkgrid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; } }
 .wkrec { font: 700 22px var(--cond); font-variant-numeric: tabular-nums; }
 .wkline { font-size: 14.5px; line-height: 1.45; margin: 8px 0 0; }
@@ -461,6 +462,7 @@ select.q { width: 100%; }
     return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   };
   const fmtWhen = (t) => `${fmtDayLabel(t)}, ${fmtTime(t)}`;
+  const agoS = (t) => { const sec = Math.round((Date.now() - new Date(t)) / 1000); return sec < 60 ? `${Math.max(1, sec)} s ago` : ago(t); };
   const ago = (t) => {
     if (!t) return '';
     const m = Math.round((Date.now() - new Date(t)) / 60000);
@@ -877,6 +879,7 @@ select.q { width: 100%; }
     if (sheetKey === key && sheetData !== null) { renderSheet(lg, id); return; }
     sheetKey = key; sheetData = null;
     renderSheet(lg, id);
+    pollSoon();
     const req = ++sheetReq;
     fetch(`games/${encodeURIComponent(key)}.json?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : null)).catch(() => null)
@@ -992,14 +995,18 @@ select.q { width: 100%; }
   }
   function renderSheet(lg, id) {
     const g0 = findGame(lg, id);
-    const d = sheetData || null;
+    let d = sheetData || null;
+    const ldk = `${lg}_${id}`, ld = LIVEDET[ldk];
+    if (ld && ld.at > (Date.parse(d?.gen) || 0) && (ld.events?.length || ld.stats)) d = { ...(d || { sport: 'football', lg, id, home: {}, away: {} }), home: { ...(d?.home || {}), ...(ld.hs != null ? { score: ld.hs } : {}) }, away: { ...(d?.away || {}), ...(ld.as != null ? { score: ld.as } : {}) }, events: ld.events, stats: ld.stats || d?.stats, status: ld.status || d?.status, state: ld.state || d?.state, gen: new Date(ld.at).toISOString(), _live: true };
+    const gLive = g0 && (g0.s === 'in' || LIVE[ldk]?.s === 'in' || (g0.s === 'pre' && Date.now() >= Date.parse(g0.t) - 60000 && Date.now() - Date.parse(g0.t) < 4 * 3600000));
+    if (gLive && lg !== 'nhl' && lg !== 'liiga') setTimeout(() => fetchLiveDetail(lg, id), 0);
     const g = d ? { ...g0, ...d, home: { ...(g0?.home || {}), ...d.home, logo: d.home.logo || g0?.home?.logo }, away: { ...(g0?.away || {}), ...d.away, logo: d.away.logo || g0?.away?.logo }, s: d.state || g0?.s, t: d.t || g0?.t } : g0;
     sheetTtl.textContent = LG_NAME(lg);
     if (!g) { sheetBody.innerHTML = '<p class="empty">This game is not in the current data any more.</p>'; return; }
     // fresher live score fetched in the browser wins over the detail file
     const lv = LIVE[`${lg}_${id}`];
     let liveSt = null;
-    if (lv && lv.at > (Date.parse(d?.gen) || 0) && (RANK[g.s || g.state] ?? 0) <= (RANK[lv.s] ?? 0)) { g.s = lv.s; g.state = lv.s; g.home = { ...g.home, score: lv.hs }; g.away = { ...g.away, score: lv.as }; liveSt = lv.d || null; }
+    if (lv && lv.at > Math.max(Date.parse(sheetData?.gen) || 0, d?._live ? Date.parse(d.gen) - 1 : 0) && (RANK[g.s || g.state] ?? 0) <= (RANK[lv.s] ?? 0)) { g.s = lv.s; g.state = lv.s; g.home = { ...g.home, score: lv.hs }; g.away = { ...g.away, score: lv.as }; liveSt = lv.d || null; }
     const st = g.s || g.state;
     const played = st === 'post' || st === 'in';
     const statusTxt = st === 'in' ? (liveSt || d?.status || liveText(g)) : st === 'post' ? (liveSt || d?.status || g.d || 'Final') : st === 'off' ? 'Postponed' : fmtWhen(g.t);
@@ -1010,8 +1017,9 @@ select.q { width: 100%; }
       ${d?.venue || g.t ? `<div class="mmeta">${esc([played ? fmtWhen(g.t) : null, d?.venue, d?.city, d?.attendance ? `${Number(d.attendance).toLocaleString('en-GB')} fans` : null].filter(Boolean).join(' · '))}</div>` : ''}
       ${d?.ref ? `<div class="mmeta">Referee: ${esc(d.ref)}</div>` : ''}
       <div class="hl">${played ? `<a class="yt" href="${href(ytLink(g, lg))}" target="_blank" rel="noopener">▶ Highlights on YouTube</a>` : ''}${(d?.videos || []).map(v => `<a href="${href(v.url)}" target="_blank" rel="noopener">▶ ${esc(v.title.length > 34 ? v.title.slice(0, 32) + '…' : v.title)}</a>`).join('')}</div></section>`;
-    if (sheetData === null && g0) h += '<p class="note" style="text-align:center">Loading match details…</p>';
-    if (sheetData === false) h += `<p class="note" style="text-align:center">${played ? 'Detailed stats for this game are added on the next update, usually within 15 minutes.' : 'Line-ups and the season series are added two days before the game.'}</p>`;
+    if (d?._live) h += `<p class="note" style="text-align:center">Live from ESPN, updated ${esc(agoS(d.gen))}. Refreshes every 15 seconds while the game is on.</p>`;
+    if (sheetData === null && g0 && !d?._live) h += '<p class="note" style="text-align:center">Loading match details…</p>';
+    if (sheetData === false && !d?._live) h += `<p class="note" style="text-align:center">${played ? 'Detailed stats for this game are added on the next update, usually within 15 minutes.' : 'Line-ups and the season series are added two days before the game.'}</p>`;
     if (d) {
       if (d.periods?.length) h += `<section class="sc-card"><h3>By period</h3><table class="mt"><thead><tr><th class="tl">Team</th>${d.periods.map(p => `<th>${esc(p[0])}</th>`).join('')}<th>T</th></tr></thead><tbody>
         <tr><td class="tl"><b>${esc(g.home.short || g.home.name)}</b></td>${d.periods.map(p => `<td>${esc(p[1])}</td>`).join('')}<td class="pts">${esc(g.home.score)}</td></tr>
@@ -1682,7 +1690,7 @@ select.q { width: 100%; }
     applyTheme();
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.v === S.tab ? 'page' : 'false'));
     if (!DATA) { view.innerHTML = '<p class="empty">Loading the latest scores…</p>'; return; }
-    stampEl.textContent = `Updated ${ago(DATA.generatedAt)}`;
+    stampNow();
     ({ today: renderToday, hockey: renderHockey, football: renderFootball, news: renderNews, deep: renderDeep }[S.tab] || renderToday)();
     groupBlocks();
     rerenderSheet();
@@ -1757,14 +1765,59 @@ select.q { width: 100%; }
     loadDayIndex();
     render();
     if (/^#([gtp]\/|s$)/.test(location.hash) && sheet.hidden) routeHash();
-    scheduleLive();
+    pollSoon();
   }
 
   // ---------- live scores (browser fetch straight from ESPN and Liiga while games are on) ----------
   // Fresh results are kept in LIVE and laid over every copy of the game (data.json, day files, team pages),
   // so a slightly older data.json from the 10-minute build does not roll the score back.
   const LIVE = {};
-  let liigaLiveOff = false, liveFails = 0;
+  let liigaLiveOff = false, liveFails = 0, liveOffUntil = 0, lastLiveOk = 0, lastPoll = 0;
+  const LIVEDET = {}, LIVEDETREQ = {};
+  const FB_STATS_L = [['possessionPct', 'Possession', 'pct'], ['totalShots', 'Shots'], ['shotsOnTarget', 'Shots on target'], ['wonCorners', 'Corners'], ['totalPasses', 'Passes'], ['passPct', 'Pass accuracy', 'pct1'], ['totalCrosses', 'Crosses'], ['totalTackles', 'Tackles'], ['interceptions', 'Interceptions'], ['effectiveClearance', 'Clearances'], ['saves', 'Saves'], ['foulsCommitted', 'Fouls'], ['offsides', 'Offsides'], ['yellowCards', 'Yellow cards'], ['redCards', 'Red cards']];
+  const numL = (v) => { const x = parseFloat(String(v ?? '').replace('%', '')); return Number.isFinite(x) ? x : null; };
+  // live match events and stats straight from ESPN's summary while a football game is on
+  function parseLiveFootball(j) {
+    const comp = j.header?.competitions?.[0] || {}, cs = comp.competitors || [];
+    const H = cs.find(t => t.homeAway === 'home') || {}, A = cs.find(t => t.homeAway === 'away') || {};
+    const hid = String(H.team?.id ?? ''), aid = String(A.team?.id ?? '');
+    const sideOf = (id) => (String(id) === hid ? 'h' : String(id) === aid ? 'a' : null);
+    const st = comp.status?.type || {};
+    const ev = []; const sc = [0, 0];
+    for (const e of j.keyEvents || []) {
+      const tt = `${e.type?.type || ''} ${e.type?.text || ''}`.toLowerCase(), side = sideOf(e.team?.id);
+      const names = (e.participants || []).map(p => p.athlete?.displayName).filter(Boolean);
+      let kind = null;
+      if (/substitution/.test(tt)) kind = 'sub';
+      else if (/own.?goal/.test(tt)) kind = 'og';
+      else if (/penalty/.test(tt) && /miss|saved/.test(tt)) kind = 'penmiss';
+      else if (/goal|penalty.*scored/.test(tt) && !/disallow|no goal|kick/.test(tt)) kind = /penalty/.test(tt) ? 'pen' : 'goal';
+      else if (/red card|second yellow/.test(tt)) kind = 'red';
+      else if (/yellow/.test(tt)) kind = 'yellow';
+      if (!kind || !side) continue;
+      const x = { min: e.clock?.displayValue || '', side, kind, main: names[0] || '', sub: '' };
+      if (kind === 'sub') { const m = String(e.text || '').match(/\.\s*([^.]+?) replaces ([^.]+?)\.?$/); if (m) { x.main = m[1].trim(); x.sub = m[2].trim(); } else { x.sub = names[1] || ''; } }
+      if (kind === 'goal' || kind === 'pen' || kind === 'og') { if (kind === 'goal') x.sub = names[1] || ''; if (side === 'h') sc[0]++; else sc[1]++; x.score = `${sc[0]}–${sc[1]}`; }
+      ev.push(x);
+    }
+    const box = {};
+    for (const t of j.boxscore?.teams || []) { const sd = sideOf(t.team?.id); if (sd) box[sd] = Object.fromEntries((t.statistics || []).map(x => [x.name, x.displayValue ?? x.value])); }
+    const stats = box.h && box.a ? FB_STATS_L.filter(([k]) => box.h[k] != null && box.a[k] != null).map(([k, l, f]) => [l, numL(box.h[k]), numL(box.a[k]), f || '']) : null;
+    return { state: st.state || null, status: st.detail || st.shortDetail || '', hs: numL(H.score), as: numL(A.score), events: ev, stats };
+  }
+  async function fetchLiveDetail(lg, id) {
+    const key = `${lg}_${id}`;
+    if (lg === 'nhl' || lg === 'liiga' || LIVEDETREQ[key] || Date.now() - (LIVEDET[key]?.at || 0) < 12000 || Date.now() - (LIVEDETREQ[`${key}!`] || 0) < 30000) return;
+    LIVEDETREQ[key] = true;
+    let ok = false;
+    try {
+      const r = await fetch(`${ESPN}/soccer/${lg}/summary?event=${encodeURIComponent(id)}`, { cache: 'no-store' });
+      if (r.ok) { const x = parseLiveFootball(await r.json()); LIVEDET[key] = { ...x, at: Date.now() }; lastLiveOk = Date.now(); ok = true; if (x.state) setLive(key, { id: String(id), s: x.state, done: x.state === 'post', d: x.status, hs: x.hs, as: x.as }); }
+    } catch { /* stays on the scheduled data */ }
+    delete LIVEDETREQ[key];
+    if (!ok) { LIVEDETREQ[`${key}!`] = Date.now(); return; }
+    if (!sheet.hidden && sheetMode === 'game' && sheetKey === key) { applyLive(); renderSheet(lg, id); render(); }
+  }
   const RANK = { pre: 0, in: 1, post: 2, off: 2 };
   function patchGame(g, gen) {
     const p = LIVE[`${g.lg}_${g.id}`]; if (!p || p.at <= gen) return;
@@ -1807,6 +1860,8 @@ select.q { width: 100%; }
     if (!targets.length || document.hidden) return scheduleLive();
     let changed = false;
     const espnLgs = [...new Set(targets.filter(g => g.lg !== 'liiga').map(g => g.lg))];
+    lastPoll = Date.now();
+    if (liveOff && Date.now() > liveOffUntil) { liveOff = false; liveFails = 0; }
     if (!liveOff) for (const lg of espnLgs) {
       try {
         const r = await fetch(`${ESPN}/${lg === 'nhl' ? 'hockey/nhl' : `soccer/${lg}`}/scoreboard`, { cache: 'no-store' });
@@ -1814,8 +1869,8 @@ select.q { width: 100%; }
         const j = await r.json();
         const want = new Set(targets.filter(g => g.lg === lg).map(g => String(g.id)));
         for (const ev of j.events || []) { const f = normEspn(ev); if (want.has(f.id) && setLive(`${lg}_${f.id}`, f)) changed = true; }
-        liveFails = 0;
-      } catch { if (++liveFails >= 4) { liveOff = true; break; } } // repeated failures: the browser blocks it, rely on the scheduled updates
+        liveFails = 0; lastLiveOk = Date.now();
+      } catch { if (++liveFails >= 4) { liveOff = true; liveOffUntil = Date.now() + 5 * 60000; break; } } // repeated failures: pause for five minutes, then try again
     }
     const season = DATA.hockey?.liiga?.season;
     if (!liigaLiveOff && season) for (const g of targets.filter(x => x.lg === 'liiga')) {
@@ -1830,17 +1885,28 @@ select.q { width: 100%; }
       } catch { liigaLiveOff = true; break; }
     }
     if (changed) { applyLive(); render(); if (!sheet.hidden && sheetMode === 'game') rerenderSheet(); }
+    if (!sheet.hidden && sheetMode === 'game' && sheetKey) { const i = sheetKey.indexOf('_'), slg = sheetKey.slice(0, i), sid = sheetKey.slice(i + 1); if (targets.some(g => `${g.lg}_${g.id}` === sheetKey)) fetchLiveDetail(slg, sid); }
+    stampNow();
     scheduleLive();
   }
+  function stampNow() {
+    if (!DATA) return;
+    const live = liveTargets().some(g => g.s === 'in') && Date.now() - lastLiveOk < 90000;
+    stampEl.textContent = live ? `Live · ${agoS(lastLiveOk)}` : `Updated ${ago(DATA.generatedAt)}`;
+    stampEl.classList.toggle('livestamp', live);
+  }
+  function pollSoon() { if (Date.now() - lastPoll > 8000) { clearTimeout(liveTimer); pollLive(); } }
   function scheduleLive() {
     clearTimeout(liveTimer);
-    liveTimer = setTimeout(pollLive, liveTargets().length ? 45000 : 5 * 60000);
+    const t = liveTargets();
+    liveTimer = setTimeout(pollLive, t.some(g => g.s === 'in') ? 15000 : t.length ? 30000 : 5 * 60000);
   }
 
   // refresh data.json every 5 minutes while open, and when the app comes back to the foreground
   setInterval(() => { if (!document.hidden) load(); }, 5 * 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && DATA && Date.now() - new Date(DATA.generatedAt) > 4 * 60000) load(); });
-  setInterval(() => { if (DATA) stampEl.textContent = `Updated ${ago(DATA.generatedAt)}`; }, 30000);
+  setInterval(stampNow, 10000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && DATA) pollSoon(); });
 
   const cached = store.get('data', null);
   if (cached) { DATA = cached; render(); }
