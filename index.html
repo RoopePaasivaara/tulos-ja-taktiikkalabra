@@ -335,6 +335,7 @@ td.team .tlink.tm { display: flex; align-items: center; gap: 7px; }
 .q { width: 100%; font: 500 17px var(--sans, inherit); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--board-2); color: var(--ink); }
 .pitch { width: 100%; max-width: 420px; display: block; margin: 0 auto; }
 :root { --grass: #2E7D4F; --grass-line: rgba(255,255,255,.55); }
+.lukey { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; font-size: 13.5px; margin: 2px 0 10px; } .lukey i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; border: 1px solid rgba(0,0,0,.15); } .lukey b { font: 700 15px var(--cond); }
 .po { display: grid; gap: 12px; }
 .po-r { display: grid; gap: 6px; }
 .po-s { background: var(--board); border-radius: 10px; padding: 6px 10px; display: grid; gap: 2px; }
@@ -1172,7 +1173,7 @@ select.q { width: 100%; }
 
   // ---------- rosters, players, leaders, search, playoffs ----------
   const ROSTERS = {}, ROSTERREQ = {};
-  let LEADERS, PLAYOFFS, SEARCH, WEEKLY;
+  let LEADERS, PLAYOFFS, SEARCH, WEEKLY, COLORS;
   const once = {};
   function loadOnce(name, url, set) {
     if (once[name]) return;
@@ -1644,10 +1645,31 @@ select.q { width: 100%; }
       || '<p class="empty">Nothing found.</p>';
   }
   // ---------- line-ups ----------
+  // Team colours from ESPN. Home team plays in its main colour. If the away colour is too close (Arsenal v Man Utd, both red),
+  // the away team is drawn white with a ring and number in its own colour, so both keep their identity.
+  const rgbOf = (h) => { const m = String(h || '').match(/^#?([0-9a-f]{6})$/i); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const cdist = (a, b) => { const x = rgbOf(a), y = rgbOf(b); if (!x || !y) return 999; const rm = (x[0] + y[0]) / 2, dr = x[0] - y[0], dg = x[1] - y[1], db = x[2] - y[2]; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db); };
+  const lumOf = (h) => { const c = rgbOf(h); if (!c) return 0; const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const GRASS = '#2e7d4f';
+  function kitFor(lg, hk, ak) {
+    if (COLORS === undefined) { loadOnce('colors', 'colors.json', j => { COLORS = j; }); }
+    const T = COLORS?.teams || {};
+    const usable = (c) => c && cdist(c, GRASS) > 110;
+    const pick = (k) => { const x = T[k]; if (!x) return null; return usable(x[0]) ? x[0] : usable(x[1]) ? x[1] : '#ffffff'; };
+    const solid = (c) => ({ fill: c, ring: lumOf(c) > 0.6 ? '#1b1b1b' : '#ffffff', txt: lumOf(c) > 0.45 ? '#111111' : '#ffffff', dot: c });
+    const hc = pick(hk), ac = pick(ak);
+    if (!hc || !ac) return { h: solid(hc || 'var(--rink)'), a: solid(ac || 'var(--otl)'), real: false };
+    const home = solid(hc);
+    if (cdist(hc, ac) > 150) return { h: home, a: solid(ac), real: true };
+    // clash: the away team keeps its own colour as a thick ring and number on white, so both teams still look like themselves
+    if (lumOf(hc) > 0.6) { const alt = (T[ak] || [])[1]; const c = alt && usable(alt) && lumOf(alt) < 0.5 && cdist(alt, hc) > 150 ? alt : '#1b1b1b'; return { h: home, a: solid(c), real: true }; }
+    const deep = lumOf(ac) > 0.6 ? '#1b1b1b' : ac;
+    return { h: home, a: { fill: '#ffffff', ring: deep, txt: deep, dot: deep, outline: true }, real: true };
+  }
   function pitchLineup(d, g) {
     const L = d.lineups; if (!L?.h?.start?.length && !L?.a?.start?.length) return '';
     const rank = (pos) => { const p = String(pos || '').toUpperCase(); if (/^G/.test(p)) return 0; if (/^(CD|CB|LB|RB|D|SW|LWB|RWB|WB)|B(-[LR])?$/.test(p)) return 1; if (/^DM/.test(p)) return 2; if (/^(AM|LM|RM|LW|RW|W)/.test(p)) return 4; if (/^(F|CF|ST|S)/.test(p)) return 5; return 3; };
-    const lr = (pos) => { const p = String(pos || '').toUpperCase(); return /(^L|-L$)/.test(p) ? 0 : /(^R|-R$)/.test(p) ? 2 : 1; };
+    const lr = (pos) => { const p = String(pos || '').toUpperCase(); if (/^L(B|WB|M|W|F)?$|^LW?B/.test(p) || /^L[MWF]/.test(p)) return 0; if (/-L$/.test(p)) return 1; if (/^R(B|WB|M|W|F)?$|^RW?B/.test(p) || /^R[MWF]/.test(p)) return 4; if (/-R$/.test(p)) return 3; return 2; };
     const place = (team, bottom) => {
       const st = team.start.map(p => ({ no: p[0], name: p[1], pos: p[2], out: p[3], g: p[4], y: p[5], r: p[6], fp: p[7] ?? 99 }));
       const gk = st.filter(p => rank(p.pos) === 0)[0] || st[0];
@@ -1655,22 +1677,25 @@ select.q { width: 100%; }
       let counts = String(team.formation || '').split('-').map(Number).filter(n => n > 0);
       if (counts.reduce((a, b) => a + b, 0) !== rest.length) { counts = []; for (const p of rest) { const r = rank(p.pos); const last = counts.at(-1); if (last && last.r === r) last.n++; else counts.push({ r, n: 1 }); } counts = counts.map(c => c.n); }
       const lines = []; let i = 0; for (const n of counts) { lines.push(rest.slice(i, i + n).sort((a, b) => lr(a.pos) - lr(b.pos) || a.fp - b.fp)); i += n; }
-      const out = [{ p: gk, x: 160, y: bottom ? 432 : 28 }];
-      lines.forEach((ln, li) => { const y = bottom ? 380 - li * (150 / Math.max(1, lines.length - 1 || 1)) : 80 + li * (150 / Math.max(1, lines.length - 1 || 1)); ln.forEach((p, k) => out.push({ p, x: bottom ? 30 + (k + 0.5) * 260 / ln.length : 290 - (k + 0.5) * 260 / ln.length, y })); });
+      // each team stays in its own half: the front line ends well short of the halfway line (y 230)
+      const out = [{ p: gk, x: 160, y: bottom ? 426 : 30 }];
+      const span = 124, step = lines.length > 1 ? span / (lines.length - 1) : 0;
+      lines.forEach((ln, li) => { const y = bottom ? 384 - li * step : 76 + li * step; ln.forEach((p, k) => out.push({ p, x: bottom ? 30 + (k + 0.5) * 260 / ln.length : 290 - (k + 0.5) * 260 / ln.length, y })); });
       return out;
     };
     const short = (n) => { const w = String(n).split(' '); return w.length > 1 ? w.slice(1).join(' ') : n; };
     let s = `<svg class="pitch" viewBox="0 0 320 460" role="img" aria-label="Starting line-ups"><rect x="4" y="4" width="312" height="452" rx="8" fill="var(--grass)"/><g fill="none" stroke="var(--grass-line)" stroke-width="1.5"><rect x="12" y="12" width="296" height="436" rx="2"/><line x1="12" y1="230" x2="308" y2="230"/><circle cx="160" cy="230" r="38"/><rect x="88" y="12" width="144" height="56"/><rect x="124" y="12" width="72" height="20"/><rect x="88" y="392" width="144" height="56"/><rect x="124" y="428" width="72" height="20"/></g>`;
-    for (const [team, bottom, col] of [[L.h, true, 'var(--rink)'], [L.a, false, 'var(--otl)']]) {
+    const lgK = d.lg || g.lg, kit = kitFor(lgK, tKey(lgK, g.home), tKey(lgK, g.away));
+    for (const [team, bottom, k] of [[L.h, true, kit.h], [L.a, false, kit.a]]) {
       if (!team?.start?.length) continue;
       for (const { p, x, y } of place(team, bottom)) {
-        s += `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="${col}" stroke="#fff" stroke-width="1.5"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${esc(p.no)}</text>
+        s += `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="${k.fill}" stroke="${k.ring}" stroke-width="${k.outline ? 3 : 1.5}"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${k.txt}">${esc(p.no)}</text>
           <text x="${x.toFixed(1)}" y="${(y + 24).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="2.5" paint-order="stroke">${esc(short(p.name).slice(0, 14))}${p.g ? ' ⚽' : ''}${p.r ? ' 🟥' : p.y ? ' 🟨' : ''}${p.out ? ' ▼' : ''}</text></g>`;
       }
     }
     s += '</svg>';
     const subs = (team) => (team?.bench?.length ? team.bench.map(p => `${esc(p[1])}${p[4] ? ' ⚽' : ''}`).join(', ') : '–');
-    return `<section class="sc-card"><h3>Line-ups</h3><div class="sbar" style="margin-bottom:8px"><div class="h"><b>${esc(L.h?.formation || '')}</b><span>${esc(g.away.short || g.away.name)} top, ${esc(g.home.short || g.home.name)} bottom</span><b>${esc(L.a?.formation || '')}</b></div></div>${s}
+    return `<section class="sc-card"><h3>Line-ups</h3><div class="lukey"><span><i style="background:${kit.h.dot}"></i>${esc(g.home.short || g.home.name)} <b>${esc(L.h?.formation || '')}</b> · bottom</span><span><i style="background:${kit.a.outline ? '#fff' : kit.a.dot};${kit.a.outline ? `box-shadow:inset 0 0 0 3px ${kit.a.ring}` : ''}"></i>${esc(g.away.short || g.away.name)} <b>${esc(L.a?.formation || '')}</b> · top</span></div>${s}
       <p class="note" style="margin-top:8px"><b>${esc(g.home.short || g.home.name)} subs used:</b> ${subs(L.h)}</p><p class="note"><b>${esc(g.away.short || g.away.name)} subs used:</b> ${subs(L.a)}</p></section>`;
   }
   function nhlLineup(d, g) {
